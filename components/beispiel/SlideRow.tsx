@@ -12,7 +12,10 @@ export default function SlideRow({
   label,
   auto,
   arrowClass = "top-1/2",
+  perRow = 3,
 }: {
+  /** Cards side by side on a desktop. */
+  perRow?: 3 | 4;
   children: ReactNode;
   /** Name of the row for screen readers. */
   label: string;
@@ -80,7 +83,16 @@ export default function SlideRow({
         className="flex snap-x snap-mandatory gap-7 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {Children.map(children, (child) => (
-          <li className="w-[82%] shrink-0 snap-start min-[861px]:w-[calc((100%-56px)/3)]">{child}</li>
+          <li
+            className={cn(
+              "shrink-0 snap-start",
+              perRow === 4
+                ? "w-[68%] min-[600px]:w-[calc((100%-28px)/2)] min-[861px]:w-[calc((100%-84px)/4)]"
+                : "w-[82%] min-[861px]:w-[calc((100%-56px)/3)]",
+            )}
+          >
+            {child}
+          </li>
         ))}
       </ul>
       <button type="button" aria-label="Zurück" disabled={atStart} onClick={() => step(-1)} className={cn(arrow, arrowClass, "-left-[21px]")}>

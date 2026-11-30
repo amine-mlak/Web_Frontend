@@ -21,8 +21,8 @@ const CLOSE = "ease-[cubic-bezier(0.64,0,0.78,0)]";
 
 /**
  * The site header in the simple form of the client's draft: always white, one menu (`dropdown`)
- * that opens on a click with the site's own panel (MegaPanel), every other entry a plain link to
- * its page. Used by the example start page only.
+ * that opens when the mouse comes onto it (a tap on touch screens) with the site's own panel
+ * (MegaPanel), every other entry a plain link to its page. Used by the example pages only.
  */
 export default function ClickMenu({
   panels,
@@ -64,14 +64,30 @@ export default function ClickMenu({
     setMobileSection(null);
   }
 
+  // With a mouse the menu opens when the pointer comes onto its entry and closes shortly after
+  // the pointer has left the header; a tap or the keyboard opens and closes it.
+  const pointer = useRef("");
+  const closeTimer = useRef(0);
+
+  const stay = () => window.clearTimeout(closeTimer.current);
+  const show = (id: string) => {
+    stay();
+    setShown(id);
+    setOpen(id);
+  };
+  const leave = () => {
+    stay();
+    closeTimer.current = window.setTimeout(() => setOpen(null), 180);
+  };
   const toggle = (id: string) => {
     if (open === id) {
       setOpen(null);
       return;
     }
-    setShown(id);
-    setOpen(id);
+    show(id);
   };
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   // A click beside the menu or Escape closes it.
   useEffect(() => {
@@ -104,6 +120,10 @@ export default function ClickMenu({
       ref={rootRef}
       className="relative w-full border-b border-line/60 bg-white"
       data-header-lock={open !== null || mobileOpen ? "true" : "false"}
+      onPointerEnter={stay}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse" && open !== null) leave();
+      }}
     >
       {/* Desktop bar */}
       <div className="relative z-10 hidden h-14 w-full grid-cols-[1fr_auto_1fr] items-center px-8 xl:grid">
@@ -118,6 +138,9 @@ export default function ClickMenu({
                 key={panel.id}
                 href={panel.href}
                 onClick={closeAll}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse" && open !== null) leave();
+                }}
                 className="type-nav inline-flex h-full items-center whitespace-nowrap px-3.5 !text-[18px] font-normal text-black transition-opacity hover:opacity-60"
               >
                 {panel.label}
@@ -128,7 +151,17 @@ export default function ClickMenu({
               type="button"
               aria-expanded={open === panel.id}
               aria-controls={`${sheetId}-desktop`}
-              onClick={() => toggle(panel.id)}
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse") show(panel.id);
+              }}
+              onPointerDown={(event) => {
+                pointer.current = event.pointerType;
+              }}
+              onClick={(event) => {
+                // A mouse click on the entry it already opened by pointing leaves it open.
+                if (event.detail !== 0 && pointer.current === "mouse") show(panel.id);
+                else toggle(panel.id);
+              }}
               className="type-nav inline-flex h-full cursor-pointer items-center gap-1.5 whitespace-nowrap px-3.5 !text-[18px] font-normal text-black"
             >
               {panel.label}
