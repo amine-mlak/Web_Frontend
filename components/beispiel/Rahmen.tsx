@@ -13,7 +13,7 @@ import { fetchFooter, fetchHeader } from "@/lib/strapi";
  * Header of the example pages: the site's menu in the form of BEER's templates. Always white,
  * only "Küchen" opens; in that menu the outdoor photo gives way to the planner.
  */
-export async function BeispielHeader() {
+export async function BeispielHeader({ actions = "beer" }: { actions?: "beer" | "termin" } = {}) {
   const header = await fetchHeader();
   const panels = header?.panels?.length ? header.panels : menuPanels;
   const planerFoto = panels.find((panel) => /planen/i.test(panel.label))?.teasers?.[0];
@@ -33,6 +33,7 @@ export async function BeispielHeader() {
     <SiteHeader>
       <header>
         <ClickMenu
+          actions={actions}
           panels={menu}
           dropdown={menu.find((panel) => /^küchen$/i.test(panel.label))?.id ?? menu[0]?.id ?? ""}
           logoSrc={header?.logo || "/logo.png"}

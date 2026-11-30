@@ -17,6 +17,8 @@ import { fetchHomeCms } from "@/lib/strapi";
  * The opening is the one of today's start page with new words; the Küchenwelten cards give way
  * to "BEER Collection entdecken" and "Farben"; the references are a row of five. Everything is
  * read from the CMS as it is; what the CMS does not hold yet stands below as stand-in data.
+ * Only what BEER asked for (change list, Jane's draft and templates, Christian's mail) belongs on
+ * this page; ideas of our own go to /beispiel2.
  */
 export const revalidate = 120;
 
@@ -83,52 +85,14 @@ const ALLE_FARBEN = {
   foto: "salbei-schrankwand-lange-insel",
 };
 
-/** Projects picked by hand for the example: the five of the row. */
+/** Projects picked by hand for the example: the five of the row. No project with an old
+ * collection name in its title ("Pure Nature" etc., BEER-54). */
 const REFERENZEN = [
-  "pure-nature-eichenwand-lange-insel",
+  "graue-insel-weisse-schrankwand",
   "salbei-schrankwand-lange-insel",
   "schwarz-gas-eichenstufen-insel",
   "runde-insel-eichenstaebe-stein",
   "koenigsblau-landhaus-leder",
-];
-
-/**
- * BEER's Google profile as read on 26 Nov 2026. The site has no connection to Google yet, so the
- * two figures are typed in, and the reviews are four from the profile, word for word as their
- * authors wrote them.
- */
-const GOOGLE = {
-  rating: "5,0",
-  count: 175,
-  href: "https://www.google.com/maps?cid=14286197608992594529",
-};
-
-const BEWERTUNGEN = [
-  {
-    name: "Sabrina Gath",
-    text: [
-      "Wir haben uns bewusst für Beer-Küchen entschieden. Eine individuell gestaltete Küche, genau nach unserem Geschmack! Ein absolutes Raumwunder, da jeder Zentimeter verplant wurde!",
-      "Vielen Dank an das Team und vor allem an Herrn Pecho, der all seine Erfahrung einbrachte und uns somit unsere Traumküche umgesetzt hat! Kann man nur weiter empfehlen! Herzlichsten Dank",
-    ],
-  },
-  {
-    name: "Rudolf Huber",
-    text: [
-      "Wir sind echt begeistert von der gelieferten Küche von Beer. Die ganze Lieferkette, von der Planung, der Fertigung und von der exakten Montage haben wir so noch nirgends bekommen. Die ganze Darbietung ist außergewöhnlich. Wir haben unsere individuell gefertigte Küche in kürzester Lieferzeit erhalten. Die Qualität jedes Details ist hervorragend und wir wissen nach mehreren gekauften Küchen bei sogennannten Küchenspezialisten von was wir sprechen. Wir sind froh bei Ihnen gekauft zu haben, solche Arbeit ist es Wert. Danke.",
-    ],
-  },
-  {
-    name: "Michael Neubauer",
-    text: [
-      "Die Beer Küchenmanufaktur ist eine wunderbare Adresse für individuelle Küchen. Sehr gute Beratung, transparente Angebote mit übersichtlichen und aussagekräftigen Entwurfszeichnungen. Termintreu und absolut zuverlässig mit 1a-Arbeit. Uneingeschränkte Weiterempfehlung!",
-    ],
-  },
-  {
-    name: "Ingrid Vocht",
-    text: [
-      "Sehr gute Beratung, individuelle Küchen, versiertes Einbaupersonal, insgesamt problemlose Kommunikation.Sehr zu empfehlen.Perfektes Ergebnis, ich würde auch 10 Sterne vergeben.",
-    ],
-  },
 ];
 
 function stilLine(project: Project) {
@@ -348,41 +312,6 @@ export default async function BeispielStartseite() {
                 und begleiten Ihr Projekt von Erding bis Dachau, von Pfaffenhofen bis München.
               </p>
             </div>
-          </div>
-        </section>
-
-        {/* Google-Bewertungen */}
-        <section className="px-5 pt-24 md:px-12 md:pt-[120px]">
-          <div className={wrap}>
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-6 md:mb-14">
-              <div>
-                <p className={`${eyebrow} mb-4`}>Google-Bewertungen</p>
-                <h2 className={`${h2} text-[34px] leading-[1.15] md:text-[42px]`}>
-                  Was unsere Kunden <em style={kursiv}>sagen</em>
-                </h2>
-              </div>
-              <a href={GOOGLE.href} target="_blank" rel="noreferrer" className="font-sans text-[15px] text-[#4A4A46]">
-                <span className="font-serif text-[30px] text-ink">{GOOGLE.rating}</span>
-                <span className="mx-2.5 tracking-[2px] text-messing">★★★★★</span>
-                {GOOGLE.count} Rezensionen bei Google
-              </a>
-            </div>
-            <SlideRow label="Google-Bewertungen">
-              {BEWERTUNGEN.map((review) => (
-                <figure key={review.name} className="flex h-full min-h-[260px] flex-col bg-karte p-8">
-                  <div className="flex items-center justify-between">
-                    <span className="tracking-[2px] text-messing" aria-label="5 von 5 Sternen">★★★★★</span>
-                    <span className="font-sans text-[12px] text-[#8A867E]">Google</span>
-                  </div>
-                  <blockquote className="mt-5 space-y-3 font-sans text-[15px] font-light leading-[1.7] text-[#4A4A46]">
-                    {review.text.map((paragraph) => (
-                      <p key={paragraph}>{paragraph}</p>
-                    ))}
-                  </blockquote>
-                  <figcaption className="mt-auto pt-6 font-sans text-[14px] text-ink">{review.name}</figcaption>
-                </figure>
-              ))}
-            </SlideRow>
           </div>
         </section>
 

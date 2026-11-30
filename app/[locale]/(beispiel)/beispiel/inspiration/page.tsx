@@ -96,7 +96,10 @@ export default async function BeispielInspiration() {
   const bySlug = (slug: string) => projects.find((project) => project.slug === slug);
   const heroFotos = HERO_PROJEKTE.flatMap((slug) => {
     const project = bySlug(slug);
-    return project ? [{ src: wide(project.image), alt: project.title }] : [];
+    if (!project) return [];
+    // The project title still carries an old collection name ("Pure Nature", BEER-54).
+    const alt = /pure nature/i.test(project.title) ? "Küche mit Eichenwand und langer grauer Insel" : project.title;
+    return [{ src: wide(project.image), alt }];
   });
   if (!heroFotos.length && projects[0]) heroFotos.push({ src: wide(projects[0].image), alt: projects[0].title });
   const band = bySlug(BAND_PROJEKT) ?? projects[1];

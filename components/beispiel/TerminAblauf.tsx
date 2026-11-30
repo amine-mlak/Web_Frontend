@@ -23,13 +23,17 @@ const ARTEN: Record<Art, { title: string; text: string; meta: string }> = {
   },
 };
 
-/** SAMPLE TIMES of the example: the same for every day, one of them already taken. */
-const ZEITEN = [
-  { t: "09:00", frei: true },
-  { t: "11:00", frei: false },
-  { t: "13:30", frei: true },
-  { t: "15:30", frei: true },
-];
+/** SAMPLE TIMES as in BEER's template: per kind of appointment, Saturdays shorter, Sundays closed. */
+const ZEITEN: Record<Art, { slots: string[]; sat: string[] }> = {
+  showroom: { slots: ["09:00", "11:00", "13:30", "15:30"], sat: ["10:00", "12:30"] },
+  tel: { slots: ["09:00", "09:30", "10:00", "11:00", "13:00", "14:00", "15:30", "16:30"], sat: [] },
+};
+
+/** Which sample times show as taken: the template's own rule, so the calendar looks the same. */
+function belegt(day: Date, index: number, berater: number | null) {
+  const seed = day.getDate() * 7 + day.getMonth() * 3 + index * 5 + (berater === null ? 0 : (berater + 1) * 2);
+  return seed % (berater === null ? 6 : 4) === 0;
+}
 
 const WOCHENTAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 const eyebrow = "font-sans text-[11px] uppercase tracking-[3px] text-bronze";
@@ -91,7 +95,12 @@ export default function TerminAblauf({
     return [...Array<null>(lead).fill(null), ...Array.from({ length: count }, (_, day) => new Date(monat.year, monat.month, day + 1))];
   }, [monat]);
 
-  const frei = (day: Date) => day > heute && day.getDay() !== 0;
+  const beraterIndex = wer === null ? null : Math.max(0, berater.findIndex((item) => item.name === wer));
+  const zeitenAm = (day: Date) => {
+    const typ = ZEITEN[art ?? "showroom"];
+    return day.getDay() === 6 ? typ.sat : day.getDay() === 0 ? [] : typ.slots;
+  };
+  const frei = (day: Date) => day > heute && zeitenAm(day).some((_, index) => !belegt(day, index, beraterIndex));
   const amAnfang = monat.year === start.year && monat.month === start.month;
   const person = berater.find((item) => item.name === wer);
   const wann = tag && zeit ? `${langesDatum.format(tag)}, ${zeit} Uhr` : "";
@@ -103,7 +112,7 @@ export default function TerminAblauf({
   const buchen = (event: FormEvent) => {
     event.preventDefault();
     if (!kontakt.name.trim() || !/^\S+@\S+\.\S+$/.test(kontakt.email.trim()) || !kontakt.tel.trim()) {
-      setFehler("Bitte füllen Sie Name, E-Mail und Telefon aus.");
+      setFehler("Bitte Name, eine gültige E-Mail-Adresse und Telefonnummer angeben.");
       return;
     }
     setFehler("");
@@ -335,25 +344,28 @@ export default function TerminAblauf({
                   <>
                     <p className="mt-3.5 font-serif text-[26px] font-medium text-ink md:text-[30px]">{langesDatum.format(tag)}</p>
                     <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3" role="group" aria-label="Uhrzeit">
-                      {ZEITEN.map((slot) => (
-                        <button
-                          key={slot.t}
-                          type="button"
-                          disabled={!slot.frei}
-                          aria-pressed={zeit === slot.t}
-                          onClick={() => setZeit(slot.t)}
-                          className={cn(
-                            "rounded-full border py-3.5 font-sans text-[15px]",
-                            zeit === slot.t
-                              ? "border-ink bg-ink text-paper"
-                              : slot.frei
-                                ? "cursor-pointer border-[#E0DAD0] bg-white text-ink hover:border-ink"
-                                : "border-[#EEEAE3] text-[#C9C4BA] line-through",
-                          )}
-                        >
-                          {slot.t}
-                        </button>
-                      ))}
+                      {zeitenAm(tag).map((t, index) => {
+                        const offen = !belegt(tag, index, beraterIndex);
+                        return (
+                          <button
+                            key={t}
+                            type="button"
+                            disabled={!offen}
+                            aria-pressed={zeit === t}
+                            onClick={() => setZeit(t)}
+                            className={cn(
+                              "rounded-full border py-3.5 font-sans text-[15px]",
+                              zeit === t
+                                ? "border-ink bg-ink text-paper"
+                                : offen
+                                  ? "cursor-pointer border-[#E0DAD0] bg-white text-ink hover:border-ink"
+                                  : "border-[#EEEAE3] text-[#C9C4BA] line-through",
+                            )}
+                          >
+                            {t}
+                          </button>
+                        );
+                      })}
                     </div>
                     <p className="mt-7 font-sans text-[14px] font-light text-[#4A4A46]">
                       {art === "tel"

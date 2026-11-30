@@ -1,10 +1,10 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, MapPin, Phone } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import BrandLogo from "@/components/BrandLogo";
-import HeaderActions from "@/components/HeaderActions";
+import HeaderActions, { LOCATION_HREF, PHONE_HREF, PHONE_LABEL } from "@/components/HeaderActions";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import LocaleLink from "@/components/LocaleLink";
 import { useLocale } from "@/components/LocaleProvider";
@@ -15,6 +15,35 @@ import { MAIN_ACTIONS, ctaHref } from "@/lib/cta";
 import { chromeCopy } from "@/lib/i18n";
 import type { MenuPanel } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
+
+/** The right side of the header in BEER's templates: a round black map pin and a black pill with
+ * the phone number. On phones the pill becomes a round phone button. */
+function BeerActions({ compact = false }: { compact?: boolean }) {
+  const locale = useLocale();
+  const copy = chromeCopy[locale];
+  const round = "inline-flex size-[42px] shrink-0 items-center justify-center rounded-full bg-ink !text-white transition-opacity hover:opacity-85";
+  return (
+    <div className="flex items-center gap-2.5">
+      <a href={LOCATION_HREF} target="_blank" rel="noopener noreferrer" aria-label={copy.location} className={round}>
+        <MapPin className="size-4" strokeWidth={1.8} />
+      </a>
+      {compact ? (
+        <a href={PHONE_HREF} aria-label={`${copy.call} ${PHONE_LABEL}`} className={round}>
+          <Phone className="size-4" strokeWidth={1.8} />
+        </a>
+      ) : (
+        <a
+          href={PHONE_HREF}
+          aria-label={`${copy.call} ${PHONE_LABEL}`}
+          className="inline-flex h-[42px] items-center gap-2.5 rounded-full bg-ink px-[22px] font-sans text-[14px] whitespace-nowrap !text-white transition-opacity hover:opacity-85"
+        >
+          <Phone className="size-[15px]" strokeWidth={1.8} />
+          {PHONE_LABEL}
+        </a>
+      )}
+    </div>
+  );
+}
 
 const OPEN = "ease-[cubic-bezier(0.22,1,0.36,1)]";
 const CLOSE = "ease-[cubic-bezier(0.64,0,0.78,0)]";
@@ -30,7 +59,11 @@ export default function ClickMenu({
   logoSrc,
   wordmarkSrc,
   logoAlt,
+  actions = "beer",
 }: {
+  /** "beer": round map pin and black phone pill as in all of BEER's templates; "termin": the
+   * appointment pill used on the other ideas (/beispiel2). */
+  actions?: "beer" | "termin";
   panels: MenuPanel[];
   /** Id of the one panel that opens as a menu; the others link straight to their page. */
   dropdown: string;
@@ -177,11 +210,17 @@ export default function ClickMenu({
 
         <div className="flex items-center justify-end gap-3">
           <LanguageSwitcher />
-          <HeaderActions compact location={false} className="min-[1700px]:hidden" />
-          <HeaderActions className="hidden min-[1700px]:flex" />
-          <LocaleLink href={termin.href} className="pill pill-primary !px-5 !py-2 !text-[14px] whitespace-nowrap">
-            {termin.label[locale]}
-          </LocaleLink>
+          {actions === "beer" ? (
+            <BeerActions />
+          ) : (
+            <>
+              <HeaderActions compact location={false} className="min-[1700px]:hidden" />
+              <HeaderActions className="hidden min-[1700px]:flex" />
+              <LocaleLink href={termin.href} className="pill pill-primary !px-5 !py-2 !text-[14px] whitespace-nowrap">
+                {termin.label[locale]}
+              </LocaleLink>
+            </>
+          )}
         </div>
       </div>
 
@@ -204,10 +243,16 @@ export default function ClickMenu({
         <BrandLogo src={logoSrc} alt={logoAlt} wordmarkSrc={wordmarkSrc} />
         <div className="flex items-center gap-2">
           <LanguageSwitcher />
-          <HeaderActions compact />
-          <LocaleLink href={termin.href} className="pill pill-primary hidden !px-4 !py-2 !text-[14px] whitespace-nowrap md:inline-flex">
-            {termin.label[locale]}
-          </LocaleLink>
+          {actions === "beer" ? (
+            <BeerActions compact />
+          ) : (
+            <>
+              <HeaderActions compact />
+              <LocaleLink href={termin.href} className="pill pill-primary hidden !px-4 !py-2 !text-[14px] whitespace-nowrap md:inline-flex">
+                {termin.label[locale]}
+              </LocaleLink>
+            </>
+          )}
           <Button
             size="icon"
             variant="outline"
@@ -280,9 +325,11 @@ export default function ClickMenu({
               );
             })}
             <div className="mt-6 flex flex-col gap-4">
-              <LocaleLink href={termin.href} onClick={closeAll} className="pill pill-primary w-full">
-                {termin.label[locale]}
-              </LocaleLink>
+              {actions === "termin" ? (
+                <LocaleLink href={termin.href} onClick={closeAll} className="pill pill-primary w-full">
+                  {termin.label[locale]}
+                </LocaleLink>
+              ) : null}
               <HeaderActions className="w-full" onNavigate={closeAll} />
             </div>
           </div>
