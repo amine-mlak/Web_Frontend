@@ -252,7 +252,7 @@ export default async function BeispielReferenz() {
             <div className={wrapWide}>
               <p className={`${eyebrow} mb-4`}>Weitere Küchen mit Kochinsel</p>
               <h2 className={`${h2} mb-10 text-[30px] md:mb-12 md:text-[40px]`}>Das könnte Ihnen auch gefallen</h2>
-              <ul className="grid gap-x-7 gap-y-12 sm:grid-cols-2 min-[961px]:grid-cols-3">
+              <ul className="grid gap-x-7 gap-y-12 min-[600px]:grid-cols-2 min-[961px]:grid-cols-3">
                 {weitere.map(({ project: other, kollektion }) => (
                   <li key={other.slug}>
                     <LocaleLink href={projectHref(other.slug)} className="block">

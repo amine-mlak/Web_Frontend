@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Abschluss, BeispielFooter, BeispielHeader } from "@/components/beispiel/Rahmen";
 import { body, eyebrow, h2, kursiv, wide } from "@/components/beispiel/stil";
 import CmsImage from "@/components/CmsImage";
+import FotoWechsel from "@/components/beispiel/FotoWechsel";
 import InstagramFeed from "@/components/InstagramFeed";
 import LocaleLink from "@/components/LocaleLink";
 import { fetchProjects } from "@/lib/catalog-api";
@@ -20,8 +21,16 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** STAND-IN DATA: the projects whose photos stand in for the template's pictures. */
-const HERO_PROJEKT = "pure-nature-eichenwand-lange-insel";
+/** STAND-IN DATA: the projects whose photos stand in for the template's pictures. The opening
+ * shows six photos one after another, as the template's six dots suggest. */
+const HERO_PROJEKTE = [
+  "pure-nature-eichenwand-lange-insel",
+  "runde-insel-eichenstaebe-stein",
+  "salbei-schrankwand-lange-insel",
+  "eichenlamellen-ziegelgewoelbe",
+  "taubenblau-messinggriffe-insel",
+  "muenchen-weiss-grifflos",
+];
 const BAND_PROJEKT = "greige-schwarzer-stein-vorkueche";
 
 /** STAND-IN DATA from the template: three ideas, each with the kitchen it leads to. */
@@ -85,7 +94,11 @@ function Filmfeld({ className }: { className: string }) {
 export default async function BeispielInspiration() {
   const projects = (await fetchProjects()).filter((project) => project.image);
   const bySlug = (slug: string) => projects.find((project) => project.slug === slug);
-  const hero = bySlug(HERO_PROJEKT) ?? projects[0];
+  const heroFotos = HERO_PROJEKTE.flatMap((slug) => {
+    const project = bySlug(slug);
+    return project ? [{ src: wide(project.image), alt: project.title }] : [];
+  });
+  if (!heroFotos.length && projects[0]) heroFotos.push({ src: wide(projects[0].image), alt: projects[0].title });
   const band = bySlug(BAND_PROJEKT) ?? projects[1];
   const ideen = IDEEN.flatMap((idee) => {
     const project = bySlug(idee.projekt);
@@ -101,8 +114,7 @@ export default async function BeispielInspiration() {
 
       <main>
         {/* Kopf: Foto mit Textkarte */}
-        <section data-site-hero="" className="relative h-[max(110vw,30rem)] overflow-hidden bg-nacht sm:h-[max(min(60vw,100svh-3.5rem),26rem)] lg:h-[660px]">
-          {hero ? <CmsImage src={wide(hero.image)} alt={hero.title} fill priority sizes="100vw" className="object-cover" /> : null}
+        <FotoWechsel fotos={heroFotos}>
           <div className="relative flex h-full flex-col justify-end px-5 pb-7 md:px-12 md:pb-[84px]">
             <div className="max-w-[594px] self-start bg-[rgba(18,17,15,0.16)] px-[18px] py-5 backdrop-blur-[10px] backdrop-saturate-[1.05] md:px-7 md:py-7">
               <p className="mb-3 font-sans text-[10px] uppercase tracking-[3px] text-[#F6F3EC] md:mb-[18px] md:text-[11px]">Küche planen · Inspiration</p>
@@ -117,7 +129,7 @@ export default async function BeispielInspiration() {
               </a>
             </div>
           </div>
-        </section>
+        </FotoWechsel>
 
         {/* Inspiration in Bewegung */}
         <section id="ideen" className="scroll-mt-16 px-5 pt-20 md:px-12 md:pt-[110px]">

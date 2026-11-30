@@ -287,10 +287,9 @@ export default async function BeispielStartseite() {
         {/* Referenzen */}
         <section className="px-5 pt-24 pb-[72px] md:px-12 md:pt-[120px]">
           <div className={wrap}>
-            <p className={`${eyebrow} mb-4`}>Referenzen</p>
-            <h2 className={`${h2} mb-10 text-[34px] md:mb-14 md:text-[42px]`}>
-              Zuletzt <em style={kursiv}>gebaut</em>
-            </h2>
+            {/* Change list of 26.11.: title "Referenzen", the line "Zuletzt gebaut" above it. */}
+            <p className={`${eyebrow} mb-4`}>Zuletzt gebaut</p>
+            <h2 className={`${h2} mb-10 text-[34px] md:mb-14 md:text-[42px]`}>Referenzen</h2>
             <SlideRow label="Zuletzt gebaute Küchen" arrowClass="top-[130px]" perRow={4}>
               {referenzen.map((project) => (
                 <LocaleLink key={project.slug} href={projectHref(project.slug)} className="block">
@@ -313,7 +312,8 @@ export default async function BeispielStartseite() {
           </div>
         </section>
 
-        {/* So entsteht Ihre Küche: the round fields wait for the icons BEER sends */}
+        {/* So entsteht Ihre Küche: kept as on the example (change list: "übernehmen"); the numbers
+            give way to BEER's icons when they arrive. */}
         <section className="bg-paper px-5 pt-[72px] pb-24 md:px-12 md:pb-[110px]">
           <div className={wrap}>
             <p className={`${eyebrow} mb-4`}>Der Weg</p>
@@ -323,11 +323,8 @@ export default async function BeispielStartseite() {
             <ol className="grid grid-cols-2 gap-x-8 gap-y-11 min-[861px]:grid-cols-4 min-[861px]:gap-11">
               {steps.map((step, index) => (
                 <li key={step.title}>
-                  <span
-                    className="mb-5 flex size-12 items-center justify-center rounded-full border border-messing font-serif text-[20px] text-bronze"
-                    aria-hidden
-                  >
-                    {index + 1}
+                  <span className="mb-4 block font-serif text-[30px] leading-none text-messing" aria-hidden>
+                    {String(index + 1).padStart(2, "0")}
                   </span>
                   <p className="mb-2 font-sans text-[16px] text-ink">{step.title}</p>
                   <p className="font-sans text-[15px] font-light leading-[1.7] text-[#8A867E]">{plain(step.description)}</p>

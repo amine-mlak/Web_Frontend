@@ -165,9 +165,6 @@ export default function TerminAblauf({
             <div className="-mt-px h-0.5 bg-messing transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${schritt * 20}%` }} />
           </div>
         </div>
-        <p className="mx-auto mt-6 max-w-[944px] font-sans text-[13px] text-[#8A867E]">
-          Beispielseite: Tage und Uhrzeiten sind Beispielwerte. Es wird kein Termin gebucht und nichts gesendet.
-        </p>
 
         {schritt > 1 ? (
           <button type="button" onClick={() => go(schritt - 1)} className="mt-9 flex cursor-pointer items-center gap-2.5 font-sans text-[14px] text-[#4A4A46] hover:text-ink">
@@ -427,6 +424,11 @@ export default function TerminAblauf({
             </div>
           </form>
         ) : null}
+
+        {/* Below the steps, so each step opens as in the template. */}
+        <p className="mx-auto mt-16 max-w-[944px] border-t border-[#E5E1DA] pt-5 text-center font-sans text-[12px] text-[#A39D92]">
+          Beispielseite: Tage und Uhrzeiten sind Beispielwerte. Es wird kein Termin gebucht und nichts gesendet.
+        </p>
       </div>
     </div>
   );
