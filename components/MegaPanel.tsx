@@ -186,18 +186,17 @@ export default function MegaPanel({
             ) : null}
 
             {primary && !twoParts ? (
-              // One list: it takes the left of the two columns, under the same small name.
-              <div className="grid grid-cols-2 gap-x-10">
-                <div>
-                  <p className={groupTitle}>{primaryTitle}</p>
-                  <ul className="space-y-4">
-                    {primary.links.map((link) => (
-                      <li key={link.label}>
-                        <PanelLink link={link} large onNavigate={onNavigate} />
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+              // One list: its small name runs across both columns and the links fill them from the
+              // top of the left one, so no empty column stands between the list and the pictures.
+              <div>
+                <p className={groupTitle}>{primaryTitle}</p>
+                <ul className="columns-2 gap-x-10">
+                  {primary.links.map((link) => (
+                    <li key={link.label} className="mb-4 break-inside-avoid">
+                      <PanelLink link={link} large onNavigate={onNavigate} />
+                    </li>
+                  ))}
+                </ul>
               </div>
             ) : null}
 

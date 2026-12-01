@@ -189,7 +189,7 @@ export default async function Home() {
       {/* Einleitung */}
       <section className="px-5 pt-24 md:px-12 md:pt-[110px]">
         <div className={wrap}>
-          <div className="max-w-[680px]">
+          <div className="mx-auto max-w-[680px] text-center">
             {start.intro.eyebrow ? <p className={`${eyebrow} mb-4`}>{start.intro.eyebrow}</p> : null}
             <h2 className={`${h2} mb-[18px] text-[30px] leading-[1.25] md:text-[34px]`}>
               {start.intro.title} {start.intro.emphasis ? <em style={kursiv}>{start.intro.emphasis}</em> : null}
@@ -319,7 +319,7 @@ export default async function Home() {
       {/* Ausstellung und Region */}
       <section className="bg-cream px-5 py-20 md:px-12 md:py-24">
         <div className={wrap}>
-          <div className="max-w-[680px]">
+          <div className="mx-auto max-w-[680px] text-center">
             {start.region.eyebrow ? <p className={`${eyebrow} mb-4`}>{start.region.eyebrow}</p> : null}
             <h2 className={`${h2} mb-[18px] text-[30px] leading-[1.25] md:text-[34px]`}>
               {start.region.title} {start.region.emphasis ? <em style={kursiv}>{start.region.emphasis}</em> : null}
