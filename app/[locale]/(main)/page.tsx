@@ -215,7 +215,8 @@ export default async function Home() {
       {farben.length ? (
         <section className="px-5 py-24 md:px-12 md:py-[120px]">
           <div className={wrap}>
-            <div className="mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 md:mb-14">
+            {/* The link stands on the title's text line. */}
+            <div className="mb-10 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-4 md:mb-14">
               <h2 className={`${h2} text-[34px] leading-[1.15] md:text-[42px]`}>
                 {(fromCmsForm && home.entdecken?.coloursTitle) || "Farben"}
               </h2>

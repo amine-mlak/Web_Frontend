@@ -63,7 +63,9 @@ export default function FarbenWahl({ farben, groupLabel }: { farben: FarbWahl[];
             <div
               key={farbe.name}
               inert={index !== active}
-              className={`[grid-area:1/1] transition-opacity duration-500 motion-reduce:transition-none ${
+              // Every colour fills the same box and its link sits on the box's last line, so the link
+              // stays in one place whichever colour is chosen.
+              className={`flex flex-col items-start [grid-area:1/1] transition-opacity duration-500 motion-reduce:transition-none ${
                 index === active ? "opacity-100 delay-150" : "opacity-0"
               }`}
             >
@@ -76,7 +78,7 @@ export default function FarbenWahl({ farben, groupLabel }: { farben: FarbWahl[];
               <LocaleLink
                 href={farbe.href}
                 aria-label={`${farbe.name}: ${farbe.linkLabel ?? "Ansehen"}`}
-                className="mt-5 inline-block font-sans text-[15px] !text-current underline decoration-current/40 underline-offset-[5px] hover:decoration-current"
+                className="mt-auto inline-block pt-5 font-sans text-[15px] !text-current underline decoration-current/40 underline-offset-[5px] hover:decoration-current"
               >
                 {farbe.linkLabel ?? "Ansehen"}
               </LocaleLink>
