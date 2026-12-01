@@ -80,7 +80,8 @@ export default function HeaderActions({
         aria-label={copy.location}
         data-umami-event="cta_location"
         data-umami-event-placement="header"
-        className={cn(actionClass, "w-9")}
+        // In the open phone menu the pin starts on the same line as the links above it.
+        className={cn(actionClass, compact ? "w-9" : "pr-3")}
       >
         <MapPin className="size-4" strokeWidth={2} />
       </a>

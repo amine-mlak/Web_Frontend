@@ -337,7 +337,8 @@ export default function MegaMenu({
               id={`${panelId}-mobile`}
               className="min-h-0 overflow-hidden bg-white"
             >
-              <div className="max-h-[min(80vh,640px)] overflow-y-auto p-6 md:px-7">
+              {/* Same side margin as the bar above, so the menu lines up under the logo. */}
+              <div className="max-h-[min(80vh,640px)] overflow-y-auto px-5 pb-6 pt-2 md:px-7">
                 <div className="flex flex-col justify-between gap-6">
                   <div>
                     {panels.map((panel) => {
@@ -346,7 +347,7 @@ export default function MegaMenu({
                         <div key={panel.id} className="border-b border-line/80 py-4">
                           <button
                             type="button"
-                            className="flex w-full items-center justify-between px-2 py-1 text-left"
+                            className="flex w-full items-center justify-between py-1 text-left"
                             aria-expanded={expanded}
                             onClick={() =>
                               setMobileSection((current) =>
@@ -420,7 +421,7 @@ export default function MegaMenu({
                       <LocaleLink href={termin.href} onClick={closeMobile} className="pill pill-primary w-full" data-umami-event={termin.event} data-umami-event-placement="menu">
                         {termin.label[locale]}
                       </LocaleLink>
-                      <LocaleLink href={planner.href} onClick={closeMobile} className="btn-quiet self-center" data-umami-event={planner.event} data-umami-event-placement="menu">
+                      <LocaleLink href={planner.href} onClick={closeMobile} className="btn-quiet self-start" data-umami-event={planner.event} data-umami-event-placement="menu">
                         {planner.label[locale]}
                       </LocaleLink>
                     </div>
@@ -437,7 +438,10 @@ export default function MegaMenu({
       <div className="relative z-10 flex h-14 w-full items-center justify-between gap-2 px-5 md:px-7 xl:hidden">
         <BrandLogo src={logoSrc} alt={logoAlt} wordmarkSrc={wordmarkSrc} />
         <div className="flex items-center gap-2">
-          <LanguageSwitcher />
+          {/* On phones DE | EN sits in the open menu; in the bar it pushed the menu button off the screen. */}
+          <div className="hidden sm:block">
+            <LanguageSwitcher />
+          </div>
           <HeaderActions look="pill" compact />
           <Button
             size="icon"
