@@ -328,7 +328,10 @@ function mapProjectBlocks(row: Record<string, unknown> | null, locale: "de" | "e
   return {
     source: "cms",
     hero: { photo: titelfoto, detailLeft: mapFrame(kopf?.detailfotoLinks), detailRight: mapFrame(kopf?.detailfotoRechts) },
-    facts: flattenCollection(row?.eckdaten)
+    // "Daten & Fakten" inside the block "Text und Daten"; the old "Eckdaten" until a kitchen is moved.
+    facts: flattenCollection(
+      flattenCollection(textUndDaten(row)?.datenFakten).length ? textUndDaten(row)?.datenFakten : row?.eckdaten,
+    )
       .map((item) => ({ label: text(item, "bezeichnung"), value: text(item, "wert") }))
       .filter((item) => item.label && item.value),
     intro: flattenCollection(row?.einleitung).map(mapSection).find(Boolean) ?? undefined,
@@ -654,11 +657,22 @@ function mapProject(entry: unknown): Project | null {
   };
 }
 
+/** The block "Text und Daten" of a Referenzküche (Aufgabe, Lösung, Besonderheiten, Daten & Fakten). */
+function textUndDaten(row: Record<string, unknown> | null) {
+  const block = row?.textUndDaten;
+  return block && typeof block === "object" ? (block as Record<string, unknown>) : null;
+}
+
 /** Collection, designer and the reference page's own texts of a project. */
 function mapReference(row: Record<string, unknown> | null) {
   const collection = flattenEntity(row?.kollektion);
   const person = flattenEntity(row?.designer);
-  const lines = text(row, "besonderheiten")
+  // The texts from the block "Text und Daten"; the old flat fields until a kitchen is moved.
+  const block = textUndDaten(row);
+  const source = block && ["aufgabe", "loesung", "besonderheiten"].some((key) => text(block, key)) ? block : row;
+  const photos = Array.isArray(row?.bildergalerie) ? (row.bildergalerie as unknown[]) : [];
+  const image = (row?.image ?? null) as Record<string, unknown> | null;
+  const lines = text(source, "besonderheiten")
     .split(/\r?\n/)
     .map((line) => line.replace(/^[-–•*]\s*/, "").trim())
     .filter(Boolean);
@@ -667,13 +681,16 @@ function mapReference(row: Record<string, unknown> | null) {
       ? { slug: text(collection, "slug"), name: text(collection, "name"), line: text(collection, "zeile"), text: text(collection, "text") }
       : undefined,
     designer: text(person, "name") ? { name: text(person, "name"), role: text(person, "rolle") } : undefined,
-    aufgabeTitel: text(row, "aufgabeTitel") || undefined,
-    aufgabe: text(row, "aufgabe") || undefined,
-    loesungTitel: text(row, "loesungTitel") || undefined,
-    loesung: text(row, "loesung") || undefined,
+    aufgabeTitel: text(source, "aufgabeTitel") || undefined,
+    aufgabe: text(source, "aufgabe") || undefined,
+    loesungTitel: text(source, "loesungTitel") || undefined,
+    loesung: text(source, "loesung") || undefined,
     besonderheiten: lines.length ? lines : undefined,
     stimme: text(row, "stimme") || undefined,
     stimmeVon: text(row, "stimmeVon") || undefined,
+    // Titelfoto and Bildergalerie: once set, the page shows exactly these.
+    imageAlt: text(image, "alternativeText") || text(image, "caption") || undefined,
+    bildergalerie: photos.flatMap((item) => mapFrame(item) ?? []),
   };
 }
 
@@ -850,6 +867,8 @@ const PROJECT_POPULATE = {
   "populate[einleitung][populate]": "*",
   "populate[abschnitte][populate]": "*",
   "populate[weitereFotos]": "true",
+  "populate[textUndDaten][populate][datenFakten]": "true",
+  "populate[bildergalerie]": "true",
   "populate[aehnlicheHaeuser][populate][haus][fields][0]": "slug",
   "populate[schluss][populate]": "*",
 };

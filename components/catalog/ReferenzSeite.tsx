@@ -182,8 +182,10 @@ export default function ReferenzSeite({
     seen.add(photo.src);
     return true;
   });
-  const large = photos[0] ?? { src: project.image, alt: project.title };
-  const gallery = photos.slice(1, 13);
+  // A moved kitchen: exactly its Titelfoto and its Bildergalerie from the CMS. Otherwise the old blocks.
+  const moved = Boolean(project.bildergalerie?.length);
+  const large = moved ? { src: project.image, alt: project.imageAlt ?? project.title } : (photos[0] ?? { src: project.image, alt: project.title });
+  const gallery = moved ? (project.bildergalerie ?? []) : photos.slice(1, 13);
 
   const head = [
     form ? { label: copy.form, value: form, href: undefined as string | undefined } : null,

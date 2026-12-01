@@ -138,6 +138,10 @@ export type Project = {
   besonderheiten?: string[];
   stimme?: string;
   stimmeVon?: string;
+  /** The Titelfoto's description from the media library, shown under it on the reference page. */
+  imageAlt?: string;
+  /** The field "Bildergalerie": every photo after the Titelfoto, in order. Empty until a kitchen is moved. */
+  bildergalerie?: ProjectFrame[];
   gallery: ProjectFrame[];
   topics: KitchenTopic[];
   brands: Brand[];
