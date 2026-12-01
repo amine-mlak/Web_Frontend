@@ -96,7 +96,7 @@ export default function StartHero({
       `}</style>
       <div className="absolute inset-0 flex items-end px-3 pb-3 sm:px-5 sm:pb-8 md:px-10 md:pb-12 lg:pb-16">
         {/* The words sit on frosted glass so they read on any photo. */}
-        <div className="relative max-w-[44rem] px-5 py-7 text-paper sm:px-8 sm:py-9 md:px-10 md:py-11">
+        <div className="relative max-w-[40rem] px-5 py-7 text-paper sm:px-8 sm:py-9 md:px-10 md:py-11">
           <div
             className="start-hero-glass absolute inset-0 rounded-[6px] border border-white/15 bg-[rgb(28_24_20/0.22)] backdrop-blur-[14px] [-webkit-backdrop-filter:blur(14px)]"
             aria-hidden="true"
@@ -105,7 +105,7 @@ export default function StartHero({
           <p className="start-hero-rise mb-4 font-sans text-[10px] uppercase tracking-[3px] text-[#F6F3EC] md:mb-5 md:text-[11px]" style={{ animationDelay: "150ms" }}>
             {line}
           </p>
-          <h1 className="start-hero-rise font-serif text-[36px] font-medium leading-[1.08] text-paper md:text-[48px] xl:text-[58px]" style={{ animationDelay: "300ms" }}>
+          <h1 className="start-hero-rise font-serif text-[32px] font-medium leading-[1.1] text-paper md:text-[42px] xl:text-[50px]" style={{ animationDelay: "300ms" }}>
             {title} <em style={{ fontStyle: "italic" }}>{emphasis}</em>
           </h1>
           <p
