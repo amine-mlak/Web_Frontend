@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import ReferenzPage from "@/components/catalog/ReferenzPage";
+import ReferenzSeite from "@/components/catalog/ReferenzSeite";
 import { projectBlocks } from "@/lib/project-blocks";
 import { findBySlug, type Project } from "@/lib/catalog";
 import { fetchProjects } from "@/lib/catalog-api";
 import { seoFor } from "@/lib/cms-seo";
+import { fetchTeamMembers } from "@/lib/team-members";
 import { getRequestLocale } from "@/lib/locale";
 import { brandedTitle, pageMetadata } from "@/lib/seo";
 
@@ -42,7 +43,7 @@ export default async function ProjectPage({
 }) {
   const { slug } = await params;
   const locale = await getRequestLocale();
-  const projects = await fetchProjects();
+  const [projects, team] = await Promise.all([fetchProjects(), fetchTeamMembers(locale)]);
   const project = findBySlug(projects, slug);
   if (!project) {
     notFound();
@@ -53,5 +54,5 @@ export default async function ProjectPage({
     .map((item) => findBySlug(projects, item))
     .filter((item): item is Project => Boolean(item));
 
-  return <ReferenzPage project={project} blocks={blocks} others={others} locale={locale} />;
+  return <ReferenzSeite project={project} blocks={blocks} others={others} team={team} locale={locale} />;
 }

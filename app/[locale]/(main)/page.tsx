@@ -181,6 +181,7 @@ export default async function Home() {
         text={plain(hero.text)}
         primary={{ href: MAIN_ACTIONS.planner.href, label: MAIN_ACTIONS.planner.label[locale] }}
         second={{ href: MAIN_ACTIONS.termin.href, label: MAIN_ACTIONS.termin.label[locale] }}
+        shade="bottom"
       />
 
       {/* Einleitung */}

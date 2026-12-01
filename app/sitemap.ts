@@ -26,6 +26,7 @@ const HUBS = [
   "/ratgeber",
   "/ueber",
   "/team",
+  "/inspiration",
   "/nachhaltigkeit",
   "/karriere",
   "/ausstellung",

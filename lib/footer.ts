@@ -50,7 +50,7 @@ export const footerColumns: FooterColumn[] = [
   {
     title: "KÜCHE PLANEN",
     links: [
-      { href: "/ratgeber", label: "Inspiration" },
+      { href: "/inspiration", label: "Inspiration" },
       { href: "/ausstellung", label: "Ausstellung Wolfersdorf" },
       { href: "/beratung", label: "Küchenplaner" },
       { href: "/katalog", label: "Katalog bestellen" },
@@ -171,7 +171,7 @@ const englishFooter: FooterContent = {
     {
       title: "PLAN A KITCHEN",
       links: [
-        { href: "/ratgeber", label: "Inspiration" },
+        { href: "/inspiration", label: "Inspiration" },
         { href: "/ausstellung", label: "Wolfersdorf showroom" },
         { href: "/beratung", label: "Kitchen planner" },
         { href: "/katalog", label: "Order a catalogue" },

@@ -21,7 +21,10 @@ export default function StartHero({
   text,
   primary,
   second,
+  shade = "corner",
 }: {
+  /** "bottom": the soft shade from below that the start page had before (.hero-scrim). */
+  shade?: "corner" | "bottom";
   slides: HeroSlide[];
   line: string;
   title: string;
@@ -74,9 +77,13 @@ export default function StartHero({
         );
       })}
 
-      {/* Shade only in the lower left corner, where the words sit. */}
+      {/* Shade only in the lower left corner, where the words sit; "bottom" is the start page's own. */}
       <div
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top_right,rgb(0_0_0/0.62)_0%,rgb(0_0_0/0.24)_40%,rgb(0_0_0/0)_64%)]"
+        className={
+          shade === "bottom"
+            ? "hero-scrim pointer-events-none absolute inset-0"
+            : "pointer-events-none absolute inset-0 bg-[linear-gradient(to_top_right,rgb(0_0_0/0.62)_0%,rgb(0_0_0/0.24)_40%,rgb(0_0_0/0)_64%)]"
+        }
         aria-hidden="true"
       />
       <div className="absolute inset-0 flex items-end px-5 pb-10 md:px-12 md:pb-16 lg:pb-20">

@@ -126,6 +126,18 @@ export type Project = {
   contentLocale?: string;
   /** The page blocks from the CMS, once the project has been moved into them. */
   blocks?: ProjectBlocks;
+  /** BEER Collection the kitchen belongs to (Pure, Pro or Premium), once it is picked in the CMS. */
+  kollektion?: { slug: string; name: string; line: string; text: string };
+  /** Who planned the kitchen: an entry of the CMS collection Team. */
+  designer?: { name: string; role: string };
+  /** The reference page's own texts; the page falls back to the sections while they are empty. */
+  aufgabeTitel?: string;
+  aufgabe?: string;
+  loesungTitel?: string;
+  loesung?: string;
+  besonderheiten?: string[];
+  stimme?: string;
+  stimmeVon?: string;
   gallery: ProjectFrame[];
   topics: KitchenTopic[];
   brands: Brand[];

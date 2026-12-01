@@ -650,6 +650,30 @@ function mapProject(entry: unknown): Project | null {
     specs: mapSpecs(row),
     gallery: projectGalleryFor(slug, mapGallery(row)),
     blocks: mapProjectBlocks(row, copy.contentLocale === "en" ? "en" : "de"),
+    ...mapReference(row),
+  };
+}
+
+/** Collection, designer and the reference page's own texts of a project. */
+function mapReference(row: Record<string, unknown> | null) {
+  const collection = flattenEntity(row?.kollektion);
+  const person = flattenEntity(row?.designer);
+  const lines = text(row, "besonderheiten")
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^[-–•*]\s*/, "").trim())
+    .filter(Boolean);
+  return {
+    kollektion: text(collection, "name")
+      ? { slug: text(collection, "slug"), name: text(collection, "name"), line: text(collection, "zeile"), text: text(collection, "text") }
+      : undefined,
+    designer: text(person, "name") ? { name: text(person, "name"), role: text(person, "rolle") } : undefined,
+    aufgabeTitel: text(row, "aufgabeTitel") || undefined,
+    aufgabe: text(row, "aufgabe") || undefined,
+    loesungTitel: text(row, "loesungTitel") || undefined,
+    loesung: text(row, "loesung") || undefined,
+    besonderheiten: lines.length ? lines : undefined,
+    stimme: text(row, "stimme") || undefined,
+    stimmeVon: text(row, "stimmeVon") || undefined,
   };
 }
 
@@ -813,6 +837,12 @@ const PROJECT_POPULATE = {
   "populate[materials][populate]": "image",
   "populate[appliances][populate]": "image",
   "populate[regions][populate]": "image",
+  "populate[kollektion][fields][0]": "name",
+  "populate[kollektion][fields][1]": "slug",
+  "populate[kollektion][fields][2]": "zeile",
+  "populate[kollektion][fields][3]": "text",
+  "populate[designer][fields][0]": "name",
+  "populate[designer][fields][1]": "rolle",
   ...SEO_POPULATE,
   // The page blocks (lib/project-blocks.ts).
   "populate[kopf][populate]": "*",
