@@ -29,6 +29,8 @@ export type TeamPerson = { name: string; role?: string; photo?: string; photoSrc
 
 /** The four kitchen designers in the order of BEER's booking template. */
 const DESIGNER_ORDER = ["Robert Stauber", "Christian Fellner", "Johannes Sperrer", "Robert Pecho"];
+/** Bookings questions that ask for a code (Empfehlungscode, Gutscheincode …): answered in one line. */
+const SHORT_ANSWER = /code|gutschein/i;
 /** Portraits are upright with the head in the upper third: the round cut is drawn in on the face and keeps it in the middle. */
 const FACE = "object-cover object-[50%_18%] origin-[50%_26%] translate-y-[16%] scale-[1.65]";
 export type Vorfreude = { title: string; text: string; href: string; image: string; alt: string };
@@ -700,7 +702,7 @@ export default function TerminBuchung({
   const progress = ui.progress.replace("{n}", String(index + 1)).replace("{total}", String(total));
 
   return (
-    <section id="termin" className="scroll-mt-14 px-5 pt-12 pb-24 md:px-12 md:pt-[90px] md:pb-[130px]">
+    <section id="termin" className="scroll-mt-14 px-5 pt-7 pb-24 md:px-12 md:pt-10 md:pb-[130px]">
       <div className="mx-auto max-w-[1024px]">
         {setup === null ? (
           <div className="mx-auto max-w-[640px] text-center">
@@ -935,15 +937,29 @@ export default function TerminBuchung({
                         <span className="sr-only"> ({ui.required})</span>
                       </>
                     ) : null}
-                    <textarea
-                      id={`${baseId}-q-${question.id}`}
-                      rows={3}
-                      maxLength={1000}
-                      required={question.required}
-                      value={answers[question.id] ?? ""}
-                      onChange={(event) => setAnswers((current) => ({ ...current, [question.id]: event.target.value }))}
-                      className={fieldBox}
-                    />
+                    {SHORT_ANSWER.test(question.text) ? (
+                      // A code is one word: a single line, not a field for a paragraph.
+                      <input
+                        id={`${baseId}-q-${question.id}`}
+                        type="text"
+                        maxLength={120}
+                        autoComplete="off"
+                        required={question.required}
+                        value={answers[question.id] ?? ""}
+                        onChange={(event) => setAnswers((current) => ({ ...current, [question.id]: event.target.value }))}
+                        className={`${fieldBox} max-w-[320px]`}
+                      />
+                    ) : (
+                      <textarea
+                        id={`${baseId}-q-${question.id}`}
+                        rows={3}
+                        maxLength={1000}
+                        required={question.required}
+                        value={answers[question.id] ?? ""}
+                        onChange={(event) => setAnswers((current) => ({ ...current, [question.id]: event.target.value }))}
+                        className={fieldBox}
+                      />
+                    )}
                   </label>
                 ))}
                 <div className="mt-12 text-center">
