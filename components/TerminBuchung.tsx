@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode, typ
 import CmsImage from "@/components/CmsImage";
 import LocaleLink from "@/components/LocaleLink";
 import { eyebrow, kursiv } from "@/components/beispiel/stil";
-import { beraterSlug } from "@/lib/berater";
 import type { BookingDays, BookingService, BookingSetup } from "@/lib/bookings";
 import { conversionContext } from "@/lib/conversion";
 import { BOOKING_URL } from "@/lib/cta";
@@ -20,7 +19,7 @@ import { cn } from "@/lib/utils";
  * adviser, day and time, contact details, confirmation). Services, people and free times are read
  * live from the team's Microsoft Bookings calendar through /api/booking (lib/bookings.ts), and the
  * booking lands in that calendar. Look and texts follow components/beispiel/TerminAblauf.tsx, data
- * and sending follow components/BookingPanel.tsx.
+ * and sending are the same as in the earlier four-step panel.
  *
  * A link can name an adviser (/kontakt?berater=robert-stauber#termin, see lib/berater.ts): the
  * booking then opens on the calendar with that person's free times.
@@ -291,20 +290,16 @@ export default function TerminBuchung({
   team,
   vorfreude,
   showroomFoto,
-  preselect,
 }: {
   locale: Locale;
   team: TeamPerson[];
   vorfreude: Vorfreude[];
   showroomFoto?: { src: string; alt: string };
-  /** An adviser to open the calendar with (name or slug); `?berater=` in the address comes first. */
-  preselect?: { berater?: string };
 }) {
   const ui = COPY[locale];
   const tr = (value: string) => (locale === "en" ? (EN_TEXT[value] ?? value) : value);
   const baseId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
-  const wished = useRef(preselect?.berater ?? "");
   const loadedAt = useRef(0);
   const browsed = useRef(false);
   const moved = useRef(false);
@@ -326,7 +321,7 @@ export default function TerminBuchung({
   const [today] = useState(() => new Date());
   const [step, setStep] = useState<Step>("service");
 
-  // Services and people. A link that names an adviser opens on the calendar with that person.
+  // Services and people.
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
@@ -336,17 +331,6 @@ export default function TerminBuchung({
       const staff = Array.isArray(data?.staff) ? (data.staff as BookingSetup["staff"]) : [];
       setSetup(services.length > 0 ? { services, staff } : null);
 
-      const wish = beraterSlug(new URLSearchParams(window.location.search).get("berater") || wished.current);
-      const person = wish ? staff.find((item) => beraterSlug(item.name) === wish) : undefined;
-      if (!person) return;
-      const offered = services.filter((item) => item.staff.includes(person.id));
-      // The planning in the showroom (a service with a place) before a call.
-      const chosen = offered.find((item) => item.place) ?? offered[0];
-      if (!chosen) return;
-      setServiceId(chosen.id);
-      setStaffId(person.id);
-      setMonth(monthOf(new Date()));
-      setStep("when");
     };
     void load();
     return () => {
@@ -413,7 +397,7 @@ export default function TerminBuchung({
   const people = peopleOf(service);
   // With one person only there is nobody to choose between, so that person is shown.
   const person = people.find((item) => item.id === staffId) ?? (people.length === 1 ? people[0] : undefined);
-  const portraitOf = (name: string) => team.find((item) => beraterSlug(item.name) === beraterSlug(name));
+  const portraitOf = (name: string) => team.find((item) => item.name.trim().toLowerCase() === name.trim().toLowerCase());
 
   // The adviser step only exists when the chosen service (or, before a choice, any service) has more
   // than one person. The count shows the steps the visitor really gets: "of 5" with it, "of 4" without.
@@ -838,12 +822,6 @@ export default function TerminBuchung({
                   {ui.title3}
                 </NumberedTitle>
                 <p className={`${lead} mt-3`}>{ui.hint3}</p>
-                {/* Whose calendar this is, when one person was chosen (also by a link from a project page). */}
-                {staffId && person ? (
-                  <p className="mt-2 font-sans text-[14px] text-ink">
-                    {locale === "en" ? `Free times of ${person.name}` : `Freie Termine von ${person.name}`}
-                  </p>
-                ) : null}
                 <div className="mt-11 grid gap-12 min-[861px]:grid-cols-2 min-[861px]:gap-20">
                   {calendar()}
                   <div aria-live="polite">

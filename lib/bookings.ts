@@ -3,7 +3,7 @@
  *
  * These are the addresses Microsoft's own public booking page uses, and they answer without a
  * sign-in: services, people, questions, free and busy times of every person, and the booking
- * itself. The site shows that in its own design (components/BookingPanel.tsx) and nothing is
+ * itself. The site shows that in its own design (components/TerminBuchung.tsx) and nothing is
  * kept twice: services, people, durations, buffers and working hours are all set in Microsoft
  * Bookings.
  *

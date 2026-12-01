@@ -165,7 +165,9 @@ export default async function Home() {
   };
 
   const steps = (home.ablauf?.steps ?? []).slice(0, 4);
-  const zitat = home.faq?.quote ? { text: home.faq.quote, source: home.faq.quoteSource } : null;
+  // The quote sits in the CMS block "So entsteht Ihre Küche"; the questions block held it before.
+  const quoteText = home.ablauf?.quote || home.faq?.quote;
+  const zitat = quoteText ? { text: quoteText, source: home.ablauf?.quote ? home.ablauf.quoteSource : home.faq?.quoteSource } : null;
   const fragen = (home.faq?.items ?? []).slice(0, 5);
 
   return (

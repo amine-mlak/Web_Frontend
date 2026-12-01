@@ -9,7 +9,7 @@ import { fetchTeamMembers } from "@/lib/team-members";
 /**
  * Example only, not linked anywhere: booking an appointment in the five steps of BEER's template
  * "BEER Beratung". Nothing is connected: the days and times are sample values and the last step
- * sends nothing. The real calendar stays components/BookingPanel.tsx on /kontakt#termin.
+ * sends nothing. The real calendar stays components/TerminBuchung.tsx on /kontakt#termin.
  */
 export const revalidate = 120;
 
