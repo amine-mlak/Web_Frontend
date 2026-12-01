@@ -8,6 +8,7 @@ import LocaleLink from "@/components/LocaleLink";
 import { fetchProjects } from "@/lib/catalog-api";
 import { projectHref } from "@/lib/catalog";
 import { fetchInspiration } from "@/lib/inspiration";
+import FragenListe from "@/components/beispiel/FragenListe";
 import { pageMetadata } from "@/lib/seo";
 
 export const revalidate = 120;
@@ -163,19 +164,7 @@ export default async function InspirationPage() {
             <h2 className={`${h2} mb-10 text-[32px] md:mb-12 md:text-[42px]`}>
               {content.questionsTitle} {content.questionsEmphasis ? <em style={kursiv}>{content.questionsEmphasis}</em> : null}
             </h2>
-            {content.questions.map((item) => (
-              <details key={item.q} className="group border-t border-[#E5E1DA]">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-[22px] font-sans text-[16px] text-ink [&::-webkit-details-marker]:hidden">
-                  <span>{item.q}</span>
-                  <span aria-hidden className="font-sans text-[18px] font-light text-bronze">
-                    <span className="group-open:hidden">+</span>
-                    <span className="hidden group-open:inline">–</span>
-                  </span>
-                </summary>
-                <p className="pr-10 pb-6 font-sans text-[15px] font-light leading-[1.7] text-[#4A4A46]">{item.a}</p>
-              </details>
-            ))}
-            <div className="border-t border-[#E5E1DA]" />
+            <FragenListe items={content.questions.map((item) => ({ question: item.q, answer: item.a }))} />
           </div>
         </section>
       ) : null}

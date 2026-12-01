@@ -15,6 +15,7 @@ import { MAIN_ACTIONS } from "@/lib/cta";
 import { fetchHomeStart, HOME_COLOUR_FALLBACK, HOME_REFERENCE_FALLBACK } from "@/lib/home-start";
 import { getRequestLocale } from "@/lib/locale";
 import { pageMetadata } from "@/lib/seo";
+import FragenListe from "@/components/beispiel/FragenListe";
 import { fetchHomeCms, type HeroIntroContent, type HomeCms } from "@/lib/strapi";
 
 export const revalidate = 120;
@@ -362,19 +363,7 @@ export default async function Home() {
             <h2 className={`${h2} mb-10 text-[34px] md:mb-12 md:text-[42px]`}>
               Häufige <em style={kursiv}>Fragen</em>
             </h2>
-            {fragen.map((item) => (
-              <details key={item.question} className="group border-t border-[#E5E1DA]">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-[22px] font-sans text-[16px] text-ink [&::-webkit-details-marker]:hidden">
-                  <span>{item.question}</span>
-                  <span aria-hidden className="font-sans text-[18px] font-light text-bronze">
-                    <span className="group-open:hidden">+</span>
-                    <span className="hidden group-open:inline">–</span>
-                  </span>
-                </summary>
-                <p className="pr-10 pb-6 font-sans text-[15px] font-light leading-[1.7] text-[#4A4A46]">{plain(item.answer)}</p>
-              </details>
-            ))}
-            <div className="border-t border-[#E5E1DA]" />
+            <FragenListe items={fragen.map((item) => ({ question: item.question, answer: plain(item.answer) }))} />
           </div>
         </section>
       ) : null}

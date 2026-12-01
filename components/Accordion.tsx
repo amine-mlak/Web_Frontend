@@ -43,11 +43,14 @@ export default function Accordion({
                 <span className="font-sans text-[16px] leading-snug font-normal text-ink">
                   {item.question}
                 </span>
-                <span
-                  className="shrink-0 font-sans text-[1.35rem] leading-none font-light text-ink/55"
-                  aria-hidden="true"
-                >
-                  {open ? "–" : "+"}
+                {/* A plus whose upright bar folds away into the minus, in step with the answer. */}
+                <span className="relative size-3.5 shrink-0 text-ink/55" aria-hidden="true">
+                  <span className="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 bg-current" />
+                  <span
+                    className={`absolute top-0 left-1/2 h-full w-px -translate-x-1/2 bg-current transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                      open ? "scale-y-0" : "scale-y-100"
+                    }`}
+                  />
                 </span>
               </button>
             </Heading>
