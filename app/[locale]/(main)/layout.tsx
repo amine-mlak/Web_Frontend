@@ -1,4 +1,5 @@
 import AnnouncementBar from "@/components/AnnouncementBar";
+import FloatingCta from "@/components/FloatingCta";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { PreviewBanner } from "@/components/PreviewBanner";
@@ -23,6 +24,7 @@ export default async function MainLayout({
       </SiteHeader>
       {children}
       <Footer />
+      <FloatingCta />
     </>
   );
 }

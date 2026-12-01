@@ -32,7 +32,7 @@ export default async function Footer() {
   const copyright = footer.copyright.replace("{year}", String(year));
 
   return (
-    <footer className="bg-nacht text-[#e4e0d8]">
+    <footer data-site-footer className="bg-nacht text-[#e4e0d8]">
       <div className="mx-auto max-w-6xl px-6 pt-16 pb-14 md:px-10 md:pt-20 md:pb-16">
         <div className="flex justify-center">
           <LocaleLink href="/" className="inline-flex" aria-label={copy.home}>
@@ -100,7 +100,7 @@ export default async function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/15">
+      <div data-site-legal className="border-t border-white/15">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-6 md:grid md:grid-cols-3 md:items-center md:px-10">
           <nav aria-label={footer.legalAria}>
             <ul className="flex flex-wrap gap-x-5 gap-y-2">

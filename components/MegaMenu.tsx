@@ -309,12 +309,8 @@ export default function MegaMenu({
 
             <div className="flex items-center justify-end gap-3">
               <LanguageSwitcher />
-              {/* The number is written out only where the row has room for it beside the button. */}
-              <HeaderActions compact location={false} className="min-[1700px]:hidden" />
-              <HeaderActions className="hidden min-[1700px]:flex" />
-              <LocaleLink href={termin.href} className="pill pill-primary !px-5 !py-2 !text-[14px] whitespace-nowrap" data-umami-event={termin.event} data-umami-event-placement="header">
-                {termin.label[locale]}
-              </LocaleLink>
+              {/* Pin and phone as in BEER's draft; the appointment is the floating button (FloatingCta). */}
+              <HeaderActions look="pill" />
             </div>
           </div>
         </div>
@@ -442,10 +438,7 @@ export default function MegaMenu({
         <BrandLogo src={logoSrc} alt={logoAlt} wordmarkSrc={wordmarkSrc} />
         <div className="flex items-center gap-2">
           <LanguageSwitcher />
-          <HeaderActions compact />
-          <LocaleLink href={termin.href} className="pill pill-primary hidden !px-4 !py-2 !text-[14px] whitespace-nowrap md:inline-flex" data-umami-event={termin.event} data-umami-event-placement="header">
-            {termin.label[locale]}
-          </LocaleLink>
+          <HeaderActions look="pill" compact />
           <Button
             size="icon"
             variant="outline"

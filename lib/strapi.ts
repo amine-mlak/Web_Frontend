@@ -47,6 +47,8 @@ export type KachelTile = {
   srcSet?: string;
   alt: string;
   color: string;
+  /** Second colour of a field that stands for several colours ("Alle Farben"). */
+  color2?: string;
 };
 
 export type KachelnContent = {
@@ -83,6 +85,8 @@ export type EntdeckenContent = {
 
 /** Start page: the words around the three newest projects. */
 export type HomeProjectsContent = {
+  /** The small line above the heading. */
+  eyebrow?: string;
   title?: string;
   text?: string;
   linkLabel?: string;
@@ -195,6 +199,7 @@ type StrapiColorTile = {
   href?: string;
   alt?: string;
   color?: string;
+  color2?: string;
   image?: StrapiMedia;
 };
 
@@ -278,6 +283,7 @@ type StrapiLandingEntry = {
     colors?: StrapiColorTile[];
   };
   projekte?: {
+    eyebrow?: string;
     title?: string;
     text?: string;
     linkLabel?: string;
@@ -627,6 +633,7 @@ function mapColorTiles(tiles?: StrapiColorTile[]): KachelTile[] {
         srcSet: image.srcSet,
         alt: tile.alt?.trim() || tile.title?.trim() || "",
         color: tile.color?.trim() || "",
+        color2: tile.color2?.trim() && isHexColor(tile.color2.trim()) ? tile.color2.trim() : undefined,
       };
     })
     .filter((tile) => tile.title && tile.image && isHexColor(tile.color));
@@ -676,12 +683,13 @@ function mapPicks(rows?: StrapiPick[]): string[] {
 }
 
 function mapProjekteContent(data?: StrapiLandingEntry["projekte"] | null): HomeProjectsContent | null {
+  const eyebrow = data?.eyebrow?.trim();
   const title = data?.title?.trim();
   const text = data?.text?.trim();
   const linkLabel = data?.linkLabel?.trim();
   const picks = mapPicks(data?.auswahl);
-  return title || text || linkLabel || picks.length
-    ? { title, text, linkLabel, picks: picks.length > 0 ? picks : undefined }
+  return eyebrow || title || text || linkLabel || picks.length
+    ? { eyebrow, title, text, linkLabel, picks: picks.length > 0 ? picks : undefined }
     : null;
 }
 
