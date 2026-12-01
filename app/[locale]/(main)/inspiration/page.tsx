@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import FotoWechsel from "@/components/beispiel/FotoWechsel";
+import StartHero from "@/components/beispiel/StartHero";
 import { Abschluss } from "@/components/beispiel/Rahmen";
 import { body, eyebrow, h2, kursiv, wide } from "@/components/beispiel/stil";
 import CmsImage from "@/components/CmsImage";
@@ -68,25 +68,16 @@ export default async function InspirationPage() {
 
   return (
     <main className="bg-paper">
-      {/* Kopf: Fotos mit Textkarte */}
-      <FotoWechsel fotos={heroPhotos}>
-        <div className="relative flex h-full flex-col justify-end px-5 pb-7 md:px-12 md:pb-[84px]">
-          <div className="max-w-[594px] self-start bg-[rgba(18,17,15,0.16)] px-[18px] py-5 backdrop-blur-[10px] backdrop-saturate-[1.05] md:px-7 md:py-7">
-            {content.head.line ? (
-              <p className="mb-3 font-sans text-[10px] uppercase tracking-[3px] text-[#F6F3EC] md:mb-[18px] md:text-[11px]">{content.head.line}</p>
-            ) : null}
-            <h1 className="mb-3 font-serif text-[32px] font-medium leading-[1.12] text-paper md:mb-4 md:text-[50px]">
-              {content.head.title} {content.head.emphasis ? <em style={kursiv}>{content.head.emphasis}</em> : null}
-            </h1>
-            {content.head.text ? (
-              <p className="mb-5 max-w-[500px] font-sans text-[15px] font-light leading-[1.7] text-[#F1EEE7] md:mb-7 md:text-[17px]">{content.head.text}</p>
-            ) : null}
-            <a href="#ideen" className="inline-block rounded-full bg-paper px-[26px] py-3 font-sans text-[14px] !text-ink transition-colors hover:bg-white">
-              {content.head.button}
-            </a>
-          </div>
-        </div>
-      </FotoWechsel>
+      {/* Kopf: the start page's opening (same height, glass panel, entrance and photo change). */}
+      <StartHero
+        slides={heroPhotos}
+        line={content.head.line}
+        title={content.head.title}
+        emphasis={content.head.emphasis}
+        text={content.head.text}
+        primary={{ href: "#ideen", label: content.head.button }}
+        shade="bottom"
+      />
 
       {/* Inspiration in Bewegung */}
       <section id="ideen" className="scroll-mt-16 px-5 pt-20 md:px-12 md:pt-[110px]">

@@ -26,12 +26,13 @@ export default function StartHero({
   /** "bottom": the soft shade from below that the start page had before (.hero-scrim). */
   shade?: "corner" | "bottom";
   slides: HeroSlide[];
-  line: string;
+  line?: string;
   title: string;
-  emphasis: string;
-  text: string;
+  emphasis?: string;
+  text?: string;
   primary: { href: string; label: string };
-  second: { href: string; label: string };
+  /** Left out on pages with one button (the inspiration page). */
+  second?: { href: string; label: string };
 }) {
   const [index, setIndex] = useState(0);
   // Photos load one ahead of the one on screen and stay once loaded.
@@ -102,18 +103,22 @@ export default function StartHero({
             aria-hidden="true"
           />
           <div className="relative">
-          <p className="start-hero-rise mb-4 font-sans text-[10px] uppercase tracking-[3px] text-[#F6F3EC] md:mb-5 md:text-[11px]" style={{ animationDelay: "150ms" }}>
-            {line}
-          </p>
+          {line ? (
+            <p className="start-hero-rise mb-4 font-sans text-[10px] uppercase tracking-[3px] text-[#F6F3EC] md:mb-5 md:text-[11px]" style={{ animationDelay: "150ms" }}>
+              {line}
+            </p>
+          ) : null}
           <h1 className="start-hero-rise font-serif text-[32px] font-medium leading-[1.1] text-paper md:text-[42px] xl:text-[50px]" style={{ animationDelay: "300ms" }}>
-            {title} <em style={{ fontStyle: "italic" }}>{emphasis}</em>
+            {title} {emphasis ? <em style={{ fontStyle: "italic" }}>{emphasis}</em> : null}
           </h1>
-          <p
-            className="start-hero-rise mt-4 max-w-[32rem] font-sans text-[15px] font-light leading-[1.7] text-[#F1EEE7] md:mt-5 md:text-[17px]"
-            style={{ animationDelay: "500ms" }}
-          >
-            {text}
-          </p>
+          {text ? (
+            <p
+              className="start-hero-rise mt-4 max-w-[32rem] font-sans text-[15px] font-light leading-[1.7] text-[#F1EEE7] md:mt-5 md:text-[17px]"
+              style={{ animationDelay: "500ms" }}
+            >
+              {text}
+            </p>
+          ) : null}
           <div className="start-hero-rise mt-7 flex flex-wrap items-center gap-x-7 gap-y-4" style={{ animationDelay: "700ms" }}>
             <LocaleLink
               href={primary.href}
@@ -121,9 +126,11 @@ export default function StartHero({
             >
               {primary.label}
             </LocaleLink>
-            <LocaleLink href={second.href} className="border-b border-paper/70 pb-[3px] font-sans text-[14px] !text-paper hover:border-paper">
-              {second.label}
-            </LocaleLink>
+            {second ? (
+              <LocaleLink href={second.href} className="border-b border-paper/70 pb-[3px] font-sans text-[14px] !text-paper hover:border-paper">
+                {second.label}
+              </LocaleLink>
+            ) : null}
           </div>
           </div>
         </div>
