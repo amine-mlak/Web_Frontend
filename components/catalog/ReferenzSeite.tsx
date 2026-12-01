@@ -1,6 +1,6 @@
 import BildGalerie from "@/components/beispiel/BildGalerie";
 import { Abschluss } from "@/components/beispiel/Rahmen";
-import { body, eyebrow, h2, plain, quietLink, wide } from "@/components/beispiel/stil";
+import { body, eyebrow, h2, kursiv, plain, quietLink, wide } from "@/components/beispiel/stil";
 import CmsImage from "@/components/CmsImage";
 import LocaleLink from "@/components/LocaleLink";
 import { projectHref, type Project } from "@/lib/catalog";
@@ -44,6 +44,8 @@ const COPY = {
     closeText: "Unverbindlich, am Telefon oder bei uns im Showroom in Wolfersdorf.",
     closeButton: "Beratung anfragen",
     more: "Weitere Küchen",
+    moreWith: (word: string) => (word === "U-Form" ? `Weitere Küchen in ${word}` : `Weitere Küchen mit ${word}`),
+    inPlace: (place: string) => (/^(Raum|Landkreis|Großraum)\s/.test(place) ? `im ${place}` : `in ${place}`),
     moreTitle: "Das könnte Ihnen auch gefallen",
     all: "Alle Referenzen ansehen",
   },
@@ -72,6 +74,8 @@ const COPY = {
     closeText: "No obligation, by phone or in our showroom in Wolfersdorf.",
     closeButton: "Request a consultation",
     more: "More kitchens",
+    moreWith: (word: string) => `More kitchens: ${word}`,
+    inPlace: (place: string) => `in ${place}`,
     moreTitle: "You might also like",
     all: "See all references",
   },
@@ -86,6 +90,53 @@ function paragraphs(text: string) {
 
 function topicNames(project: Project, cluster: string) {
   return project.topics.filter((topic) => topic.cluster === cluster).map((topic) => topic.name);
+}
+
+/**
+ * The rows of "Daten & Fakten" in the order and with the names of BEER's template. The CMS keeps
+ * its short list words (Form, Kochen, Spüle); the page shows the template's names for them. Rows
+ * the template does not have (Insel, Nische, Außerdem …) follow "Spüle & Armatur" as written.
+ */
+const FACT_ORDER = [
+  "Fronten",
+  "Arbeitsplatte & Rückwand",
+  "Arbeitsplatte",
+  "Rückwand",
+  "Kochfeld & Abzug",
+  "Geräte",
+  "Spüle & Armatur",
+];
+const FACT_NAME: Record<string, string> = {
+  form: "Küchenform",
+  küchenform: "Küchenform",
+  stil: "Stil",
+  ort: "Ort",
+  fronten: "Fronten",
+  "arbeitsplatte & rückwand": "Arbeitsplatte & Rückwand",
+  kochen: "Kochfeld & Abzug",
+  kochfeld: "Kochfeld & Abzug",
+  "kochfeld & abzug": "Kochfeld & Abzug",
+  geräte: "Geräte",
+  spüle: "Spüle & Armatur",
+  "spüle & armatur": "Spüle & Armatur",
+};
+
+function factValue(rows: { label: string; value: string }[], label: string) {
+  return rows.find((row) => row.label.toLowerCase() === label.toLowerCase())?.value ?? "";
+}
+
+/**
+ * The kitchen's form in one word, as the template's "Weitere Küchen mit Kochinsel" and the card
+ * line "Kochinsel · Ort" use it: read from the "Form" row, else from the picked form.
+ */
+export function kuechenformWort(project: Project) {
+  const form = factValue(project.specs, "Form");
+  const tags = project.topics.filter((topic) => topic.cluster === "formen").map((topic) => topic.name);
+  if (/kochinsel/i.test(form)) return "Kochinsel";
+  if (/^U-Form/i.test(form) || tags.includes("U-Form")) return "U-Form";
+  if (/halbinsel/i.test(form)) return "Halbinsel";
+  if (/insel/i.test(form) || tags.includes("Küche mit Insel")) return "Insel";
+  return "";
 }
 
 function specLine(project: Project) {
@@ -112,7 +163,8 @@ export default function ReferenzSeite({
   const collection = project.kollektion;
   const designer = project.designer;
   const portrait = designer ? team.find((person) => person.name === designer.name) : undefined;
-  const form = topicNames(project, "formen").join(", ");
+  // Küchenform is the kitchen's own words from its "Form" row; the picked form only stands in.
+  const form = factValue(blocks.facts, "Form") || factValue(blocks.facts, "Küchenform") || topicNames(project, "formen").join(", ");
   const style = topicNames(project, "stile").join(", ");
 
   // Every photo of the kitchen once, in page order; the first is the large one under the title.
@@ -140,21 +192,45 @@ export default function ReferenzSeite({
     designer ? { label: copy.design, value: designer.name, href: "/team" } : null,
   ].filter((item): item is NonNullable<typeof item> => Boolean(item));
 
-  // Daten & Fakten: form, collection, style and place first, then the project's own facts.
+  // Daten & Fakten in the template's order: Küchenform, Kollektion, Stil, Ort, Fronten, Arbeitsplatte &
+  // Rückwand, Kochfeld & Abzug, Geräte, Spüle & Armatur, the kitchen's other rows, Küchendesign last.
   const facts: { label: string; value: string }[] = [];
   const addFact = (label: string, value?: string) => {
     if (value && !facts.some((fact) => fact.label.toLowerCase() === label.toLowerCase())) facts.push({ label, value });
   };
+  const de = locale !== "en";
+  const rows = new Map<string, string>();
+  for (const fact of blocks.facts) {
+    const label = (de && FACT_NAME[fact.label.toLowerCase()]) || fact.label;
+    if (!rows.has(label)) rows.set(label, fact.value);
+  }
+  const worktop = rows.get("Arbeitsplatte");
+  const backsplash = rows.get("Rückwand");
+  if (de && worktop && backsplash && !rows.has("Arbeitsplatte & Rückwand")) {
+    // Both written: one row, as in the template.
+    rows.set("Arbeitsplatte & Rückwand", worktop === backsplash ? worktop : `${worktop}, Rückwand ${backsplash}`);
+    rows.delete("Arbeitsplatte");
+    rows.delete("Rückwand");
+  }
+  // The template writes "Pro – unsere Manufaktur-Kollektion" after the dash.
+  const line = collection?.line.replace(/^Unsere\s/, "unsere ") ?? "";
   addFact(copy.form, form);
-  addFact(copy.collection, collection ? [collection.name, collection.line].filter(Boolean).join(" – ") : "");
-  addFact(copy.style, style);
-  addFact(copy.place, project.place);
-  for (const fact of blocks.facts) addFact(fact.label, fact.value);
+  addFact(copy.collection, collection ? [collection.name, line].filter(Boolean).join(" – ") : "");
+  addFact(copy.style, rows.get("Stil") || style);
+  addFact(copy.place, project.place || rows.get("Ort"));
+  for (const label of FACT_ORDER) addFact(label, rows.get(label));
+  for (const [label, value] of rows) {
+    if (!["Form", "Küchenform", "Ort", "Stil"].includes(label)) addFact(label, value);
+  }
   addFact(copy.design, designer?.name);
 
   const hasOwnTexts = Boolean(project.aufgabe || project.loesung);
   const sections = [blocks.intro, ...blocks.sections].filter((section): section is NonNullable<typeof section> => Boolean(section?.text));
   const wrapWide = "mx-auto max-w-[1200px]";
+  // "Weitere Küchen mit Kochinsel" only when every card shown is one; each card names its own form.
+  const shown = others.slice(0, 3);
+  const words = shown.map(kuechenformWort);
+  const moreWord = words.length && words.every((word) => word && word === words[0]) ? words[0] : "";
 
   return (
     <main className="bg-paper">
@@ -165,7 +241,16 @@ export default function ReferenzSeite({
             {copy.reference}
             {collection ? ` · ${copy.collection} ${collection.name}` : ""}
           </p>
-          <h1 className="max-w-[760px] font-serif text-[38px] font-medium leading-[1.12] text-ink md:text-[58px]">{project.title}</h1>
+          <h1 className="max-w-[760px] font-serif text-[38px] font-medium leading-[1.12] text-ink md:text-[58px]">
+            {project.title}
+            {/* The template sets the place in italics after the title: "… mit Kochinsel in Freising". */}
+            {project.place && !project.title.includes(project.place) ? (
+              <>
+                {" "}
+                <em style={kursiv}>{copy.inPlace(project.place)}</em>
+              </>
+            ) : null}
+          </h1>
           {project.intro ? <p className={`${body} mt-7 max-w-[760px]`}>{plain(project.intro)}</p> : null}
           {head.length ? (
             <dl className="mt-12 grid grid-cols-2 gap-x-8 gap-y-7 border-t border-[#D9CFC0] pt-7 md:grid-cols-4">
@@ -359,10 +444,10 @@ export default function ReferenzSeite({
       {others.length ? (
         <section className="px-5 py-24 md:px-12 md:py-[120px]">
           <div className={wrapWide}>
-            <p className={`${eyebrow} mb-4`}>{copy.more}</p>
+            <p className={`${eyebrow} mb-4`}>{moreWord ? copy.moreWith(moreWord) : copy.more}</p>
             <h2 className={`${h2} mb-10 text-[30px] md:mb-12 md:text-[40px]`}>{copy.moreTitle}</h2>
             <ul className="grid gap-x-7 gap-y-12 min-[600px]:grid-cols-2 min-[961px]:grid-cols-3">
-              {others.slice(0, 3).map((other) => (
+              {shown.map((other, index) => (
                 <li key={other.slug}>
                   <LocaleLink href={projectHref(other.slug)} className="block">
                     <div className="relative aspect-[4/3] bg-karte">
@@ -373,7 +458,9 @@ export default function ReferenzSeite({
                         </span>
                       ) : null}
                     </div>
-                    {other.place ? <p className={`${eyebrow} mt-5`}>{other.place}</p> : null}
+                    {words[index] || other.place ? (
+                      <p className={`${eyebrow} mt-5`}>{[words[index], other.place].filter(Boolean).join(" · ")}</p>
+                    ) : null}
                     <p className="mt-2.5 font-serif text-[22px] font-medium leading-[1.25] text-ink md:text-[24px]">{other.title}</p>
                     {specLine(other) ? <p className="mt-2 font-sans text-[14px] font-light text-[#4A4A46]">{specLine(other)}</p> : null}
                   </LocaleLink>

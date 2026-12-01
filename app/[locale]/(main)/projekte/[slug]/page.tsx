@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import ReferenzSeite from "@/components/catalog/ReferenzSeite";
-import { projectBlocks } from "@/lib/project-blocks";
+import ReferenzSeite, { kuechenformWort } from "@/components/catalog/ReferenzSeite";
+import { projectBlocks, similarProjects } from "@/lib/project-blocks";
 import { findBySlug, type Project } from "@/lib/catalog";
 import { fetchProjects } from "@/lib/catalog-api";
 import { seoFor } from "@/lib/cms-seo";
@@ -50,9 +50,18 @@ export default async function ProjectPage({
   }
 
   const blocks = projectBlocks(project, projects, locale === "en" ? "en" : "de");
-  const others = blocks.similar
-    .map((item) => findBySlug(projects, item))
-    .filter((item): item is Project => Boolean(item));
+  // Three kitchens picked in the CMS; else, as in the template ("Weitere Küchen mit Kochinsel"),
+  // the closest kitchens of the same form first, topped up with the closest of all.
+  const picked = blocks.source === "cms" ? blocks.similar : [];
+  let others = picked.map((item) => findBySlug(projects, item)).filter((item): item is Project => Boolean(item));
+  if (!others.length) {
+    const word = kuechenformWort(project);
+    const sameForm = word ? projects.filter((item) => item.slug !== project.slug && kuechenformWort(item) === word) : [];
+    const seen = new Set<string>();
+    others = [...similarProjects(project, sameForm), ...similarProjects(project, projects)]
+      .filter((item) => !seen.has(item.slug) && Boolean(seen.add(item.slug)))
+      .slice(0, 3);
+  }
 
   return <ReferenzSeite project={project} blocks={blocks} others={others} team={team} locale={locale} />;
 }
