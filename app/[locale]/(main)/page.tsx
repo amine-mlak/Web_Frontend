@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import FarbenWahl, { type FarbWahl } from "@/components/beispiel/FarbenWahl";
 import KollektionStreifenReihe from "@/components/beispiel/KollektionStreifen";
 import SlideRow from "@/components/beispiel/SlideRow";
@@ -157,6 +158,11 @@ export default async function Home() {
   const referencePicks = fromCmsForm && home.projekte?.picks?.length ? home.projekte.picks : HOME_REFERENCE_FALLBACK;
   const picked = referencePicks.map(bySlug).filter((project): project is Project => Boolean(project));
   const referenzen = [...picked, ...withPhoto.filter((project) => !picked.includes(project))].slice(0, 5);
+  // Panel row of Jane's draft: the tall cabinet with glass cabinets and wine cabinet of the greige kitchen.
+  const tafelKueche = bySlug("greige-schwarzer-stein-vorkueche");
+  const tafelFoto =
+    tafelKueche?.bildergalerie?.find((photo) => /Weinkühlschrank|Glasvitrine/.test(photo.alt)) ??
+    (tafelKueche ? { src: tafelKueche.image, alt: tafelKueche.title } : undefined);
   const referenceWords = {
     eyebrow: home.projekte?.eyebrow || "Zuletzt gebaut",
     title: (fromCmsForm && home.projekte?.title) || "Referenzen",
@@ -244,6 +250,25 @@ export default async function Home() {
         </section>
       ) : null}
 
+      {/* Farbtafel of Jane's draft: photo, the bronze panel "Vintage Love", the drawn kitchen. */}
+      {tafelFoto ? (
+        <section className="grid min-[861px]:min-h-[520px] min-[861px]:grid-cols-[2fr_1fr_1fr]">
+          <div className="relative min-h-[320px]">
+            <CmsImage src={wide(tafelFoto.src, 1600)} alt={tafelFoto.alt} fill sizes="(min-width:861px) 50vw, 100vw" className="object-cover" />
+          </div>
+          <div className="flex flex-col items-center justify-center gap-[18px] bg-bronze-tafel px-10 py-16 text-center text-[#FBF9F5]">
+            <p className="font-sans text-[11px] uppercase tracking-[3px] opacity-85">Vintage Love</p>
+            <p className="font-serif text-[32px] font-medium italic leading-[1.3]">Warm, echt, gemütlich.</p>
+            <p className="max-w-[280px] font-sans text-[15px] font-light leading-[1.7] opacity-90">
+              Eine Küche, die nach Zuhause aussieht – gebaut aus Eiche, Messing und Zeit.
+            </p>
+          </div>
+          <div className="relative hidden min-h-[320px] bg-espresso min-[861px]:block">
+            <Image src="/beispiel-assets/kueche-skizze-espresso.webp" alt="" fill sizes="25vw" className="object-cover" />
+          </div>
+        </section>
+      ) : null}
+
       {/* Küchenplaner */}
       <section className="bg-cream">
         <div className={`${wrap} flex flex-wrap items-center justify-between gap-7 px-5 py-20 md:px-12 md:py-24`}>
@@ -268,25 +293,25 @@ export default async function Home() {
       {referenzen.length ? (
         <section className="px-5 pt-24 pb-[72px] md:px-12 md:pt-[120px]">
           <div className={wrap}>
-            {/* Change list of 26.11.: title "Referenzen", the line "Zuletzt gebaut" above it. */}
-            <p className={`${eyebrow} mb-4`}>{referenceWords.eyebrow}</p>
-            <h2 className={`${h2} mb-10 text-[34px] md:mb-14 md:text-[42px]`}>{referenceWords.title}</h2>
-            <SlideRow label={referenceWords.eyebrow} arrowClass="top-[130px]" perRow={4}>
+            {/* As in Jane's draft: the small line "Referenzen", the title "Zuletzt gebaut" with "gebaut" in
+                italics, three large square photos at a time, the black "Alle Referenzen" button in the middle. */}
+            <p className={`${eyebrow} mb-4`}>{referenceWords.title}</p>
+            <h2 className={`${h2} mb-10 text-[34px] md:mb-14 md:text-[48px]`}>
+              {referenceWords.eyebrow.split(" ").slice(0, -1).join(" ")} <em style={kursiv}>{referenceWords.eyebrow.split(" ").slice(-1)[0]}</em>
+            </h2>
+            <SlideRow label={referenceWords.title} arrowClass="top-[calc(50%-40px)]" perRow={3}>
               {referenzen.map((project) => (
                 <LocaleLink key={project.slug} href={projectHref(project.slug)} className="block">
-                  <div className="relative aspect-square">
-                    <CmsImage src={project.image} alt={project.title} fill sizes="(min-width:861px) 260px, 68vw" className="object-cover" />
+                  <div className="relative aspect-square bg-karte">
+                    <CmsImage src={project.image} alt={project.title} fill sizes="(min-width:861px) 380px, 80vw" className="object-cover" />
                   </div>
-                  <p className="mt-3.5 font-sans text-[14px] text-ink">{project.title}</p>
-                  <p className="mt-[3px] font-sans text-[12px] text-[#8A867E]">
-                    {[project.place, stilLine(project)].filter((part) => part && part !== project.title).join(" · ")}
-                  </p>
+                  <p className="mt-5 font-sans text-[17px] text-ink">{project.place || stilLine(project)}</p>
+                  <p className="mt-1 font-sans text-[15px] font-light text-[#8A867E]">{project.title}</p>
                 </LocaleLink>
               ))}
             </SlideRow>
-            <div className="mt-12">
-              <p className={`${body} mb-5 max-w-[620px]`}>{referenceWords.text}</p>
-              <LocaleLink href="/projekte" className={quietLink}>
+            <div className="mt-14 text-center">
+              <LocaleLink href="/projekte" className={blackPill}>
                 {referenceWords.link}
               </LocaleLink>
             </div>
