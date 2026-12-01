@@ -11,8 +11,9 @@ const LABEL = { de: "Beratung anfragen", en: "Request a consultation" } as const
 const HIDDEN_ON = ["/kontakt", "/beratung"];
 
 /**
- * The round "Beratung anfragen" button of BEER's draft, on every page: it appears after the first
- * scroll, turns light over the dark footer and leaves at the legal line.
+ * The round "Beratung anfragen" button of BEER's draft, on every page: it appears once the opening
+ * photo is scrolled away (else after the first scroll), turns light over the dark footer and leaves
+ * at the legal line.
  */
 export default function FloatingCta() {
   const locale = useLocale();
@@ -29,7 +30,11 @@ export default function FloatingCta() {
       const overFooter = footer ? footer.getBoundingClientRect().top < window.innerHeight - 40 : false;
       const overLegal = legal ? legal.getBoundingClientRect().top < window.innerHeight - 20 : false;
       setAtFooter(overFooter);
-      setVisible(window.scrollY > 400 && !overLegal && !HIDDEN_ON.includes(path));
+      // On a page with a large opening photo (data-site-hero), the button comes once that photo and its
+      // own "Beratung" button have scrolled away; elsewhere after the first scroll.
+      const hero = document.querySelector("[data-site-hero]");
+      const pastHero = hero ? hero.getBoundingClientRect().bottom < 80 : window.scrollY > 400;
+      setVisible(pastHero && !overLegal && !HIDDEN_ON.includes(path));
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(update);

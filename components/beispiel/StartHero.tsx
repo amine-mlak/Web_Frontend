@@ -86,14 +86,35 @@ export default function StartHero({
         }
         aria-hidden="true"
       />
-      <div className="absolute inset-0 flex items-end px-5 pb-10 md:px-12 md:pb-16 lg:pb-20">
-        <div className="max-w-[40rem] text-paper">
-          <p className="mb-4 font-sans text-[10px] uppercase tracking-[3px] text-[#F6F3EC] md:mb-5 md:text-[11px]">{line}</p>
-          <h1 className="font-serif text-[36px] font-medium leading-[1.08] text-paper md:text-[48px] xl:text-[58px]">
+      {/* One entrance when the page opens: the frosted panel, then line, headline, sentence and buttons. */}
+      <style>{`
+        @keyframes start-hero-rise { from { opacity: 0; transform: translateY(22px); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+        @keyframes start-hero-glass { from { opacity: 0; } to { opacity: 1; } }
+        .start-hero-rise { animation: start-hero-rise 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+        .start-hero-glass { animation: start-hero-glass 1200ms ease-out both; }
+        @media (prefers-reduced-motion: reduce) { .start-hero-rise, .start-hero-glass { animation: none; } }
+      `}</style>
+      <div className="absolute inset-0 flex items-end px-3 pb-3 sm:px-5 sm:pb-8 md:px-10 md:pb-12 lg:pb-16">
+        {/* The words sit on frosted glass so they read on any photo. */}
+        <div className="relative max-w-[44rem] px-5 py-7 text-paper sm:px-8 sm:py-9 md:px-10 md:py-11">
+          <div
+            className="start-hero-glass absolute inset-0 rounded-[6px] border border-white/15 bg-[rgb(28_24_20/0.22)] backdrop-blur-[14px] [-webkit-backdrop-filter:blur(14px)]"
+            aria-hidden="true"
+          />
+          <div className="relative">
+          <p className="start-hero-rise mb-4 font-sans text-[10px] uppercase tracking-[3px] text-[#F6F3EC] md:mb-5 md:text-[11px]" style={{ animationDelay: "150ms" }}>
+            {line}
+          </p>
+          <h1 className="start-hero-rise font-serif text-[36px] font-medium leading-[1.08] text-paper md:text-[48px] xl:text-[58px]" style={{ animationDelay: "300ms" }}>
             {title} <em style={{ fontStyle: "italic" }}>{emphasis}</em>
           </h1>
-          <p className="mt-4 max-w-[30rem] font-sans text-[15px] font-light leading-[1.7] text-[#F1EEE7] md:mt-5 md:text-[17px]">{text}</p>
-          <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+          <p
+            className="start-hero-rise mt-4 max-w-[32rem] font-sans text-[15px] font-light leading-[1.7] text-[#F1EEE7] md:mt-5 md:text-[17px]"
+            style={{ animationDelay: "500ms" }}
+          >
+            {text}
+          </p>
+          <div className="start-hero-rise mt-7 flex flex-wrap items-center gap-x-7 gap-y-4" style={{ animationDelay: "700ms" }}>
             <LocaleLink
               href={primary.href}
               className="inline-block rounded-full bg-paper px-[26px] py-3 font-sans text-[14px] !text-ink transition-colors hover:bg-white"
@@ -103,6 +124,7 @@ export default function StartHero({
             <LocaleLink href={second.href} className="border-b border-paper/70 pb-[3px] font-sans text-[14px] !text-paper hover:border-paper">
               {second.label}
             </LocaleLink>
+          </div>
           </div>
         </div>
       </div>
