@@ -54,7 +54,11 @@ function TeaserStrip({
     <ul
       className={cn(
         "grid aspect-[16/9] w-full gap-3 lg:gap-4",
-        teasers.length === 3 ? "grid-cols-3" : teasers.length === 2 ? "grid-cols-2" : "grid-cols-1",
+        teasers.length === 3
+          ? "grid-cols-3"
+          : teasers.length === 2
+            ? "grid-cols-2"
+            : "grid-cols-1",
       )}
     >
       {teasers.map((teaser) => (
@@ -75,7 +79,13 @@ function TeaserStrip({
               loading="lazy"
               // Tall tiles crop landscape photos to their height, so the photo shown is wider than the
               // tile: ask for that width, or the browser loads a small version and it looks soft.
-              sizes={single ? "(max-width: 1024px) 80vw, 55vw" : teasers.length === 2 ? "(max-width: 1024px) 50vw, 38vw" : "(max-width: 1024px) 40vw, 26vw"}
+              sizes={
+                single
+                  ? "(max-width: 1024px) 80vw, 55vw"
+                  : teasers.length === 2
+                    ? "(max-width: 1024px) 50vw, 38vw"
+                    : "(max-width: 1024px) 40vw, 26vw"
+              }
               className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
               style={{ objectPosition: teaser.objectPosition ?? "center" }}
             />
@@ -84,7 +94,10 @@ function TeaserStrip({
               // zu Ihnen?") carries it as a large white line, magazine style. The caption stays in
               // the CMS, so it is editable and translated; tiles named like their menu stay clean.
               <>
-                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/60 via-black/25 to-transparent" />
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/60 via-black/25 to-transparent"
+                />
                 <span
                   aria-hidden="true"
                   className="absolute bottom-5 left-5 max-w-[70%] font-serif text-[30px] leading-[1.05] font-medium tracking-[-0.01em] text-white lg:bottom-7 lg:left-7 lg:text-[40px] xl:text-[48px]"
@@ -93,7 +106,10 @@ function TeaserStrip({
                 </span>
               </>
             ) : (
-              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/35 to-transparent" />
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/35 to-transparent"
+              />
             )}
             <span
               aria-hidden="true"
@@ -125,8 +141,13 @@ export default function MegaPanel({
   const primary = panel.groups[0];
   const secondary = panel.groups[1];
   const hasTeasers = Boolean(panel.teasers?.length);
-  // Both groups carry a name: they are two equal parts, not a main list with a footnote row.
-  const twoParts = Boolean(primary?.title && secondary?.title);
+  // Every list stands under a small name, so the first link sits at the same height in every
+  // menu. A first list without a name of its own takes the menu's name.
+  const primaryTitle = primary?.title || panel.title || panel.label;
+  // A second list with a name stands beside the first as an equal part (Küchen | Ausstattung).
+  const twoParts = Boolean(primary && secondary?.title);
+  const groupTitle =
+    "mb-5 border-b border-line pb-3 font-sans text-[14px] text-muted";
 
   return (
     <div className="bg-transparent">
@@ -138,18 +159,24 @@ export default function MegaPanel({
               : "max-w-xl"
           }
         >
-          <div className={hasTeasers ? (twoParts ? "lg:col-span-6" : "lg:col-span-5") : undefined}>
+          <div className={hasTeasers ? "lg:col-span-6" : undefined}>
             {twoParts ? (
               // Two named parts of one menu (e.g. Küchen and Ausstattung): side by side, each under
               // its name, both in the large menu type.
               <div className="grid grid-cols-2 gap-x-10">
-                {[primary, secondary].map((group) => (
-                  <div key={group.title}>
-                    <p className="mb-5 border-b border-line pb-3 font-sans text-[14px] text-muted">{group.title}</p>
+                {[primary, secondary].map((group, index) => (
+                  <div key={group.title || index}>
+                    <p className={groupTitle}>
+                      {index === 0 ? primaryTitle : group.title}
+                    </p>
                     <ul className="space-y-4">
                       {group.links.map((link) => (
                         <li key={link.label}>
-                          <PanelLink link={link} large onNavigate={onNavigate} />
+                          <PanelLink
+                            link={link}
+                            large
+                            onNavigate={onNavigate}
+                          />
                         </li>
                       ))}
                     </ul>
@@ -159,17 +186,19 @@ export default function MegaPanel({
             ) : null}
 
             {primary && !twoParts ? (
-              <ul className="space-y-4">
-                {primary.links.map((link) => (
-                  <li key={link.label}>
-                    <PanelLink
-                      link={link}
-                      large
-                      onNavigate={onNavigate}
-                    />
-                  </li>
-                ))}
-              </ul>
+              // One list: it takes the left of the two columns, under the same small name.
+              <div className="grid grid-cols-2 gap-x-10">
+                <div>
+                  <p className={groupTitle}>{primaryTitle}</p>
+                  <ul className="space-y-4">
+                    {primary.links.map((link) => (
+                      <li key={link.label}>
+                        <PanelLink link={link} large onNavigate={onNavigate} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             ) : null}
 
             {secondary && !twoParts ? (
@@ -189,7 +218,7 @@ export default function MegaPanel({
           </div>
 
           {hasTeasers ? (
-            <div className={twoParts ? "lg:col-span-6" : "lg:col-span-7"}>
+            <div className="lg:col-span-6">
               <TeaserStrip panel={panel} onNavigate={onNavigate} />
             </div>
           ) : null}
