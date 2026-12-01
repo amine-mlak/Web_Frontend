@@ -3,7 +3,6 @@ import { Abschluss } from "@/components/beispiel/Rahmen";
 import { body, eyebrow, h2, plain, quietLink, wide } from "@/components/beispiel/stil";
 import CmsImage from "@/components/CmsImage";
 import LocaleLink from "@/components/LocaleLink";
-import { beraterSlug } from "@/lib/berater";
 import { projectHref, type Project } from "@/lib/catalog";
 import { TERMIN_HREF } from "@/lib/cta";
 import type { Locale } from "@/lib/i18n";
@@ -325,9 +324,9 @@ export default function ReferenzSeite({
                   <h2 className={`${h2} text-[28px] md:text-[32px]`}>{designer.name}</h2>
                   {designer.role ? <p className="mt-1 font-sans text-[14px] text-[#4A4A46]">{designer.role}</p> : null}
                   <p className={`${body} mt-5 max-w-[420px] !text-[15px]`}>{copy.designerText(designer.name)}</p>
-                  {/* Opens the booking on the calendar of this person (components/TerminBuchung.tsx). */}
+                  {/* The booking from its first step: visitors choose the kind of appointment and the adviser themselves. */}
                   <LocaleLink
-                    href={`/kontakt?berater=${beraterSlug(designer.name)}#termin`}
+                    href={TERMIN_HREF}
                     className="mt-7 inline-block bg-ink px-7 py-4 font-sans text-[12px] uppercase tracking-[2px] !text-[#FBF9F5] transition-colors hover:bg-black"
                     data-umami-event="cta_termin"
                     data-umami-event-placement="project_designer"

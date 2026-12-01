@@ -161,7 +161,7 @@ export default async function Home() {
     eyebrow: home.projekte?.eyebrow || "Zuletzt gebaut",
     title: (fromCmsForm && home.projekte?.title) || "Referenzen",
     text: (fromCmsForm && home.projekte?.text) || "Jede Küche ist für ihr Haus geplant und in Wolfersdorf gebaut.",
-    link: (fromCmsForm && home.projekte?.linkLabel) || "Alle Referenzen ansehen",
+    link: (fromCmsForm && home.projekte?.linkLabel) || "Alle Referenzen",
   };
 
   const steps = (home.ablauf?.steps ?? []).slice(0, 4);

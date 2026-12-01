@@ -31,7 +31,10 @@ export type HomeStart = {
   closing: Band;
 };
 
-/** Texts of BEER's draft and of Christian Beer's mail of 28 Nov 2026 (price frames). */
+/**
+ * Texts of BEER's draft. The collection texts are stand-ins from Christian Beer's mail of 28 Nov 2026
+ * until BEER sends the final ones; prices are not shown (Amine, 1 Dec 2026).
+ */
 export const HOME_START_FALLBACK: HomeStart = {
   intro: {
     eyebrow: "Küchenmanufaktur bei München",
@@ -45,15 +48,15 @@ export const HOME_START_FALLBACK: HomeStart = {
     {
       id: "collection",
       name: "BEER Collection",
-      line: "Drei Kollektionen, eine Werkstatt",
-      text: "Jede BEER Küche wird in Wolfersdorf geplant und gebaut. Pure, Pro und Premium unterscheiden sich in Auswahl, Material und Preisrahmen.",
+      line: "",
+      text: "Jede BEER Küche wird in Wolfersdorf geplant und gebaut. Pure, Pro und Premium unterscheiden sich in Auswahl und Material.",
       linkLabel: "Beispiele aus allen Kollektionen ansehen",
       fallbackProject: "eichenlamellen-ziegelgewoelbe",
     },
     {
       id: "pure",
       name: "Pure",
-      line: "15.000 bis 25.000 Euro",
+      line: "",
       text: "Die Schreinerküche nach Maß mit bewusst kleiner Auswahl: drei Fronten, drei Arbeitsplatten, drei Griffe.",
       linkLabel: "Beispiele der Kollektion Pure ansehen",
       fallbackProject: "muenchen-weiss-grifflos",
@@ -61,15 +64,15 @@ export const HOME_START_FALLBACK: HomeStart = {
     {
       id: "pro",
       name: "Pro",
-      line: "22.000 bis 50.000 Euro",
-      text: "Unsere Manufaktur-Kollektion: freie Maße, große Material- und Farbauswahl, individuelle Details. Die meisten BEER Küchen entstehen hier.",
+      line: "Unsere Manufaktur-Kollektion",
+      text: "Freie Maße, große Material- und Farbauswahl, individuelle Details. Die meisten BEER Küchen entstehen hier.",
       linkLabel: "Beispiele der Kollektion Pro ansehen",
       fallbackProject: "greige-schwarzer-stein-vorkueche",
     },
     {
       id: "premium",
       name: "Premium",
-      line: "ab 45.000 Euro",
+      line: "",
       text: "Alles aus Pro, dazu Sonderkonstruktionen, Messing, Edelstahl und Schwarzstahl, Arbeitsplatten auf Gehrung oder mit Bruchkante.",
       linkLabel: "Beispiele der Kollektion Premium ansehen",
       fallbackProject: "runde-insel-eichenstaebe-stein",
@@ -78,8 +81,8 @@ export const HOME_START_FALLBACK: HomeStart = {
   planner: {
     title: "Welche Küche",
     emphasis: "passt zu Ihnen?",
-    text: "Beantworten Sie sieben kurze Fragen – unser Küchenplaner zeigt Ihnen Stile, Materialien und eine erste Preisspanne.",
-    buttonLabel: "Küchenplaner starten",
+    text: "",
+    buttonLabel: "Küchenplaner starten →",
     buttonHref: "/beratung",
   },
   region: {
@@ -101,19 +104,19 @@ export const HOME_START_FALLBACK: HomeStart = {
 export const HOME_COLOUR_FALLBACK = [
   {
     name: "Greige Küchen",
-    text: "Zwischen Grau und Beige: ruhig, warm und gut mit Holz und Stein zu verbinden.",
+    text: "Vom kühlen Steingrau bis zum warmen Greige – der leiseste Auftritt.",
     color: "#CDC3B4",
     fallbackProject: "greige-u-form-holzdecke",
     href: "/kuechen/farben",
   },
   {
     name: "Alle Farben",
-    text: "Salbeigrün, Blau und viele weitere: alle Küchenfarben im Überblick.",
+    text: "Farbe ist in der Küche kein Anstrich, sondern Material: lackierte Fronten, offenporige Hölzer, Stein.",
     color: "#9EAE92",
     split: "#40566F",
     fallbackProject: "salbei-schrankwand-lange-insel",
     href: "/kuechen/farben",
-    linkLabel: "Alle Küchenfarben ansehen",
+    linkLabel: "Alle Küchenfarben",
   },
 ];
 
