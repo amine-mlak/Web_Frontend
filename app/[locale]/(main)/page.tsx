@@ -64,6 +64,12 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
+/** The line under a reference card: its BEER Collection and the "Stil" line of its Daten & Fakten. */
+function referenceLine(project: Project) {
+  const stil = project.blocks?.facts.find((fact) => fact.label === "Stil")?.value || stilLine(project);
+  return [project.kollektion ? `Kollektion ${project.kollektion.name}` : "", stil].filter(Boolean).join(" · ");
+}
+
 function stilLine(project: Project) {
   const names = project.topics
     .filter((topic) => topic.cluster === "stile" || topic.cluster === "farben")
@@ -306,8 +312,8 @@ export default async function Home() {
                   <div className="relative aspect-square bg-karte">
                     <CmsImage src={project.image} alt={project.title} fill sizes="(min-width:861px) 380px, 80vw" className="object-cover" />
                   </div>
-                  <p className="mt-5 font-sans text-[17px] text-ink">{project.place || stilLine(project)}</p>
-                  <p className="mt-1 font-sans text-[15px] font-light text-[#8A867E]">{project.title}</p>
+                  <p className="mt-5 font-sans text-[17px] leading-snug text-ink">{project.title}</p>
+                  <p className="mt-1.5 font-sans text-[15px] font-light text-[#8A867E]">{referenceLine(project)}</p>
                 </LocaleLink>
               ))}
             </SlideRow>

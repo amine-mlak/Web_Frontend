@@ -122,11 +122,11 @@ export const HOME_COLOUR_FALLBACK = [
 
 /** The five kitchens of the row while none are picked in the CMS. */
 export const HOME_REFERENCE_FALLBACK = [
-  "graue-insel-weisse-schrankwand",
-  "salbei-schrankwand-lange-insel",
-  "schwarz-gas-eichenstufen-insel",
-  "runde-insel-eichenstaebe-stein",
+  "greige-schwarzer-stein-vorkueche",
   "koenigsblau-landhaus-leder",
+  "salbei-schrankwand-lange-insel",
+  "runde-insel-eichenstaebe-stein",
+  "schwarz-theke-fensterbank-eiche",
 ];
 
 type CmsText = { eyebrow?: string; title?: string; emphasis?: string; text?: string } | null;
