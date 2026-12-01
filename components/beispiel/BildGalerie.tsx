@@ -75,9 +75,8 @@ export default function BildGalerie({ bilder, eyebrow, title }: { bilder: Galeri
                 className="object-cover"
               />
             </div>
-            <p className="mt-3.5 font-sans text-[13px] text-[#4A4A46]">
-              Bild {at + 1} · {bild.alt}
-            </p>
+            {/* Only the photo's own caption; no "Bild 1, Bild 2" numbering (Amine, 2026-12-01). */}
+            {bild.alt ? <p className="mt-3.5 font-sans text-[13px] text-[#4A4A46]">{bild.alt}</p> : null}
           </li>
         ))}
       </ul>

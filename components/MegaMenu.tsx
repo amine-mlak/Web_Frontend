@@ -338,7 +338,8 @@ export default function MegaMenu({
               className="min-h-0 overflow-hidden bg-white"
             >
               {/* Same side margin as the bar above, so the menu lines up under the logo. */}
-              <div className="max-h-[min(80vh,640px)] overflow-y-auto px-5 pb-6 pt-2 md:px-7">
+              {/* Down to the bottom of the screen, so no page shows under the open menu. */}
+              <div className="h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain px-5 pb-10 pt-2 md:px-7">
                 <div className="flex flex-col justify-between gap-6">
                   <div>
                     {panels.map((panel) => {
