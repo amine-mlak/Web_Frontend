@@ -26,6 +26,11 @@ import { cn } from "@/lib/utils";
  */
 
 export type TeamPerson = { name: string; role?: string; photo?: string; photoSrcSet?: string };
+
+/** The four kitchen designers in the order of BEER's booking template. */
+const DESIGNER_ORDER = ["Robert Stauber", "Christian Fellner", "Johannes Sperrer", "Robert Pecho"];
+/** Portraits are upright with the head in the upper third: the round cut is drawn in on the face and keeps it in the middle. */
+const FACE = "object-cover object-[50%_18%] origin-[50%_26%] translate-y-[16%] scale-[1.65]";
 export type Vorfreude = { title: string; text: string; href: string; image: string; alt: string };
 
 type Status = "idle" | "sending" | "done" | "error";
@@ -385,7 +390,24 @@ export default function TerminBuchung({
   }, [step, status]);
 
   const days = loaded && loaded !== "error" ? loaded : {};
-  const slotsOf = (day: string) => (days[day] ?? []).filter((slot) => !staffId || slot.s.includes(staffId));
+  const portraitOf = (name: string) => team.find((item) => item.name.trim().toLowerCase() === name.trim().toLowerCase());
+  // Only the kitchen designers advise: people whose role in the CMS team list is "KüchenDesign"
+  // (also "Teamleitung KüchenDesign"), in the order of BEER's template. Should the calendar list
+  // nobody with that role, everyone it lists is offered, so a booking stays possible.
+  const isDesigner = (name: string) => /k(ü|ue)chendesign$/i.test(portraitOf(name)?.role?.trim() ?? "");
+  const rank = (name: string) => {
+    const at = DESIGNER_ORDER.indexOf(name.trim());
+    return at < 0 ? DESIGNER_ORDER.length : at;
+  };
+  const peopleOf = (item: BookingService | undefined) => {
+    const listed = item ? (setup?.staff ?? []).filter((person) => item.staff.includes(person.id)) : [];
+    const designers = listed.filter((person) => isDesigner(person.name));
+    return (designers.length ? designers : listed).slice().sort((a, b) => rank(a.name) - rank(b.name));
+  };
+  const people = peopleOf(service);
+  const offered = new Set(people.map((item) => item.id));
+  // A free time counts when the chosen person, or without a choice one of the designers, is free.
+  const slotsOf = (day: string) => (days[day] ?? []).filter((slot) => (staffId ? slot.s.includes(staffId) : slot.s.some((id) => offered.has(id))));
   const freeDays = Object.keys(days)
     .filter((day) => slotsOf(day).length > 0)
     .sort();
@@ -393,11 +415,8 @@ export default function TerminBuchung({
   const activeDate = freeDays.includes(date) ? date : "";
   const slots = activeDate ? slotsOf(activeDate) : [];
   const activeTime = slots.some((slot) => slot.t === time) ? time : "";
-  const peopleOf = (item: BookingService | undefined) => (item ? (setup?.staff ?? []).filter((person) => item.staff.includes(person.id)) : []);
-  const people = peopleOf(service);
   // With one person only there is nobody to choose between, so that person is shown.
   const person = people.find((item) => item.id === staffId) ?? (people.length === 1 ? people[0] : undefined);
-  const portraitOf = (name: string) => team.find((item) => item.name.trim().toLowerCase() === name.trim().toLowerCase());
 
   // The adviser step only exists when the chosen service (or, before a choice, any service) has more
   // than one person. The count shows the steps the visitor really gets: "of 5" with it, "of 4" without.
@@ -496,7 +515,8 @@ export default function TerminBuchung({
           service: service.id,
           date: activeDate,
           time: activeTime,
-          staff: staffId,
+          // Without a chosen person: the first designer who is free at that time, never someone else.
+          staff: staffId || (days[date] ?? []).find((slot) => slot.t === time)?.s.find((id) => offered.has(id)) || "",
           name: checked.name,
           email: checked.email,
           phone: checked.phone,
@@ -574,7 +594,7 @@ export default function TerminBuchung({
         <p className="mt-4 flex items-center gap-3 font-sans text-[14px] text-[#4A4A46]">
           {portrait?.photo ? (
             <span className="relative size-9 shrink-0 overflow-hidden rounded-full bg-cream">
-              <CmsImage src={portrait.photo} srcSet={portrait.photoSrcSet} alt="" fill sizes="36px" className="object-cover" />
+              <CmsImage src={portrait.photo} srcSet={portrait.photoSrcSet} alt="" fill sizes="36px" className={FACE} />
             </span>
           ) : (
             <span className="flex size-9 shrink-0 items-center justify-center text-bronze" aria-hidden>
@@ -797,7 +817,7 @@ export default function TerminBuchung({
                             )}
                           >
                             {portrait?.photo ? (
-                              <CmsImage src={portrait.photo} srcSet={portrait.photoSrcSet} alt="" fill sizes="150px" className="object-cover" />
+                              <CmsImage src={portrait.photo} srcSet={portrait.photoSrcSet} alt="" fill sizes="150px" className={FACE} />
                             ) : (
                               <span className="font-serif text-[34px] font-medium text-bronze md:text-[40px]" aria-hidden>
                                 {initials(item.name)}
@@ -1059,7 +1079,7 @@ function Confirmation({
                   <div className="flex items-center gap-5 border-t border-white/15 pt-6">
                     {person.photo ? (
                       <span className="relative size-[72px] shrink-0 overflow-hidden rounded-full bg-espresso">
-                        <CmsImage src={person.photo} srcSet={person.photoSrcSet} alt="" fill sizes="72px" className="object-cover" />
+                        <CmsImage src={person.photo} srcSet={person.photoSrcSet} alt="" fill sizes="72px" className={FACE} />
                       </span>
                     ) : null}
                     <div>

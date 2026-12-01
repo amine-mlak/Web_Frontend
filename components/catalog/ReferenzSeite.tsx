@@ -403,7 +403,7 @@ export default function ReferenzSeite({
               <div className="flex flex-col gap-7 sm:flex-row">
                 {portrait?.photo ? (
                   <div className="relative size-[120px] shrink-0 overflow-hidden rounded-full bg-karte">
-                    <CmsImage src={portrait.photo} srcSet={portrait.photoSrcSet} alt={designer.name} fill sizes="120px" className="object-cover" />
+                    <CmsImage src={portrait.photo} srcSet={portrait.photoSrcSet} alt={designer.name} fill sizes="120px" className="object-cover object-[50%_18%] origin-[50%_26%] translate-y-[16%] scale-[1.65]" />
                   </div>
                 ) : null}
                 <div>
