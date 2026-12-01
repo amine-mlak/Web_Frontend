@@ -220,6 +220,11 @@ export default function ReferenzSeite({
   addFact(copy.collection, collection ? [collection.name, line].filter(Boolean).join(" – ") : "");
   addFact(copy.style, rows.get("Stil") || style);
   addFact(copy.place, project.place || rows.get("Ort"));
+  // Without a written row, the collections picked under "Einordnung" fill Fronten, Arbeitsplatte and Geräte.
+  const picked = (kind: string) => project.materials.filter((item) => item.kind === kind).map((item) => item.name).join(", ");
+  if (de && !rows.has("Fronten") && picked("front")) rows.set("Fronten", picked("front"));
+  if (de && !rows.has("Arbeitsplatte & Rückwand") && !rows.has("Arbeitsplatte") && picked("worktop")) rows.set("Arbeitsplatte", picked("worktop"));
+  if (de && !rows.has("Geräte") && project.brands.length) rows.set("Geräte", project.brands.map((brand) => brand.name).join(", "));
   for (const label of FACT_ORDER) addFact(label, rows.get(label));
   for (const [label, value] of rows) {
     if (!["Form", "Küchenform", "Ort", "Stil"].includes(label)) addFact(label, value);
