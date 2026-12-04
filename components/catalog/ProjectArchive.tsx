@@ -499,101 +499,105 @@ export default function ProjectArchive({
                 <span className="shrink-0 text-[13px] text-muted tabular-nums">{matches.length}</span>
               </button>
             </div>
-
-            <div id="auswahl-blatt" inert={!sheet} className={cn("fixed inset-0 z-[70] sm:hidden", sheet ? "visible" : "invisible [transition:visibility_0s_linear_240ms]")}>
-              <div aria-hidden="true" onClick={closeSheet} className={cn("absolute inset-0 bg-nacht/45", FADE, sheet ? "opacity-100" : "opacity-0")} />
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-label={copy.choose}
-                onKeyDown={(event) => {
-                  if (event.key !== "Escape") return;
-                  event.stopPropagation();
-                  closeSheet();
-                }}
-                className={cn(
-                  "absolute inset-x-0 bottom-0 flex h-[76svh] flex-col rounded-t-2xl bg-paper shadow-[0_-12px_40px_rgba(29,29,27,0.18)] transition-transform duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none",
-                  sheet ? "translate-y-0" : "translate-y-full",
-                )}
-              >
-                <span aria-hidden="true" className="mx-auto mt-2.5 block h-1 w-10 shrink-0 rounded-full bg-line" />
-                <div className="flex shrink-0 items-center justify-between pt-2 pr-3 pl-5">
-                  <p className={EYEBROW}>{copy.choose}</p>
-                  <button ref={sheetClose} type="button" aria-label={copy.close} onClick={closeSheet} className="flex h-11 w-11 items-center justify-center text-ink focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ink">
-                    <svg viewBox="0 0 14 14" aria-hidden="true" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth="1.3">
-                      <path d="M1 1l12 12M13 1L1 13" />
-                    </svg>
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  aria-pressed={!active}
-                  onClick={() => pickInSheet("", "")}
-                  className="mx-5 mt-1 flex h-12 shrink-0 items-center justify-between border-y border-line font-sans text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                >
-                  <span className={cn(!active && "text-gold")}>{copy.all}</span>
-                  <span className="text-[13px] text-muted tabular-nums">{houses.length}</span>
-                </button>
-
-                <ul className="mx-5 mt-2 flex shrink-0 justify-between border-b border-line">
-                  {groups.map((group) => {
-                    const on = sheetGroup?.param === group.param;
-                    return (
-                      <li key={group.param}>
-                        <button
-                          type="button"
-                          aria-pressed={on}
-                          onClick={() => turnSheet(group.param)}
-                          className={cn(
-                            "-mb-px flex h-11 items-center border-b-2 font-sans text-[13.5px] whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
-                            on ? "border-bronze text-gold" : "border-transparent text-ink",
-                          )}
-                        >
-                          {group.label}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-
-                <div ref={sheetBody} data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-4 pb-8">
-                  {sheetGroup ? (
-                    <>
-                      <p className="font-sans text-[14px] leading-5 font-light text-muted">{sheetGroup.question}</p>
-                      <ul className="mt-3.5 grid grid-cols-2 gap-3">
-                        {sheetGroup.filters.map((filter) => {
-                          const pressed = active?.group.param === sheetGroup.param && active.filter.slug === filter.slug;
-                          return (
-                            <li key={filter.slug} className="min-w-0">
-                              <button
-                                type="button"
-                                aria-pressed={pressed}
-                                onClick={() => (pressed ? pickInSheet("", "") : pickInSheet(sheetGroup.param, filter.slug))}
-                                className={cn(
-                                  "block h-full w-full rounded-xl border p-2 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
-                                  pressed ? "border-bronze bg-gold-soft" : "border-line bg-white",
-                                )}
-                              >
-                                {tileOf(sheetGroup.param, filter, "relative block aspect-[3/2] w-full overflow-hidden rounded-lg")}
-                                <span className="mt-2 block font-sans text-[14px] leading-[18px] font-medium text-ink">{filter.label}</span>
-                                {filter.line ? <span className="block font-sans text-[12.5px] leading-[17px] font-light text-muted">{filter.line}</span> : null}
-                                <span className="block font-sans text-[12.5px] leading-[17px] font-light text-muted tabular-nums">
-                                  {filter.count} {filter.count === 1 ? copy.one : copy.many}
-                                </span>
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </>
-                  ) : null}
-                </div>
-              </div>
-            </div>
           </>
         ) : null}
       </div>
+
+      {/* The sheet of variant B stands outside the chooser's own layer, so it lies over everything
+          on the page (the pills on the photos, the header) while it is open. */}
+      {variantB ? (
+        <div id="auswahl-blatt" inert={!sheet} className={cn("fixed inset-0 z-[70] sm:hidden", sheet ? "visible" : "invisible [transition:visibility_0s_linear_240ms]")}>
+          <div aria-hidden="true" onClick={closeSheet} className={cn("absolute inset-0 bg-nacht/45", FADE, sheet ? "opacity-100" : "opacity-0")} />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={copy.choose}
+            onKeyDown={(event) => {
+              if (event.key !== "Escape") return;
+              event.stopPropagation();
+              closeSheet();
+            }}
+            className={cn(
+              "absolute inset-x-0 bottom-0 flex h-[76svh] flex-col rounded-t-2xl bg-paper shadow-[0_-12px_40px_rgba(29,29,27,0.18)] transition-transform duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none",
+              sheet ? "translate-y-0" : "translate-y-full",
+            )}
+          >
+            <span aria-hidden="true" className="mx-auto mt-2.5 block h-1 w-10 shrink-0 rounded-full bg-line" />
+            <div className="flex shrink-0 items-center justify-between pt-2 pr-3 pl-5">
+              <p className={EYEBROW}>{copy.choose}</p>
+              <button ref={sheetClose} type="button" aria-label={copy.close} onClick={closeSheet} className="flex h-11 w-11 items-center justify-center text-ink focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ink">
+                <svg viewBox="0 0 14 14" aria-hidden="true" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth="1.3">
+                  <path d="M1 1l12 12M13 1L1 13" />
+                </svg>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              aria-pressed={!active}
+              onClick={() => pickInSheet("", "")}
+              className="mx-5 mt-1 flex h-12 shrink-0 items-center justify-between border-y border-line font-sans text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              <span className={cn(!active && "text-gold")}>{copy.all}</span>
+              <span className="text-[13px] text-muted tabular-nums">{houses.length}</span>
+            </button>
+
+            <ul className="mx-5 mt-2 flex shrink-0 justify-between border-b border-line">
+              {groups.map((group) => {
+                const on = sheetGroup?.param === group.param;
+                return (
+                  <li key={group.param}>
+                    <button
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => turnSheet(group.param)}
+                      className={cn(
+                        "-mb-px flex h-11 items-center border-b-2 font-sans text-[13.5px] whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                        on ? "border-bronze text-gold" : "border-transparent text-ink",
+                      )}
+                    >
+                      {group.label}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div ref={sheetBody} data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-4 pb-8">
+              {sheetGroup ? (
+                <>
+                  <p className="font-sans text-[14px] leading-5 font-light text-muted">{sheetGroup.question}</p>
+                  <ul className="mt-3.5 grid grid-cols-2 gap-3">
+                    {sheetGroup.filters.map((filter) => {
+                      const pressed = active?.group.param === sheetGroup.param && active.filter.slug === filter.slug;
+                      return (
+                        <li key={filter.slug} className="min-w-0">
+                          <button
+                            type="button"
+                            aria-pressed={pressed}
+                            onClick={() => (pressed ? pickInSheet("", "") : pickInSheet(sheetGroup.param, filter.slug))}
+                            className={cn(
+                              "block h-full w-full rounded-xl border p-2 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                              pressed ? "border-bronze bg-gold-soft" : "border-line bg-white",
+                            )}
+                          >
+                            {tileOf(sheetGroup.param, filter, "relative block aspect-[3/2] w-full overflow-hidden rounded-lg")}
+                            <span className="mt-2 block font-sans text-[14px] leading-[18px] font-medium text-ink">{filter.label}</span>
+                            {filter.line ? <span className="block font-sans text-[12.5px] leading-[17px] font-light text-muted">{filter.line}</span> : null}
+                            <span className="block font-sans text-[12.5px] leading-[17px] font-light text-muted tabular-nums">
+                              {filter.count} {filter.count === 1 ? copy.one : copy.many}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       <div ref={below}>
       <div className="mt-12 flex flex-wrap items-baseline gap-x-4 gap-y-2 lg:mt-14">
