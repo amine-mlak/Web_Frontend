@@ -8,24 +8,25 @@ export type ArchiveHouse = {
   srcSet?: string;
   /** The place when it is a real one, then what the kitchen is, in two or three words. */
   meta: string;
-  /** Slugs of the themes the kitchen shows; the filters match on them. */
+  /** What the kitchen shows, as "row:slug" ("stil:landhaus", "kollektion:pro"); the choices match on them. */
   tags: string[];
-  /** Already shown large above the archive. */
-  lead: boolean;
 };
 
 export type ArchiveFilter = { slug: string; label: string; count: number };
-export type ArchiveGroup = { label: string; filters: ArchiveFilter[] };
+/** One row of choices. `param` is its name in the address: /projekte?kollektion=pro. */
+export type ArchiveGroup = { param: string; label: string; filters: ArchiveFilter[] };
 
-/** The filter rows, in reading order. Islands are a question of layout, so they sit with the forms. */
-const GROUPS: { clusters: KitchenClusterSlug[]; de: string; en: string }[] = [
-  { clusters: ["stile"], de: "Stil", en: "Style" },
-  { clusters: ["farben"], de: "Farbe", en: "Colour" },
-  { clusters: ["formen", "inseln"], de: "Form", en: "Layout" },
-  { clusters: ["besondere"], de: "Detail", en: "Detail" },
+/** The rows of the chooser, in BEER's order and wording. Islands are a question of layout, so they sit with the forms. */
+const GROUPS: { param: string; clusters: KitchenClusterSlug[]; de: string; en: string }[] = [
+  { param: "stil", clusters: ["stile"], de: "Küchenstil", en: "Kitchen style" },
+  { param: "farbe", clusters: ["farben"], de: "Küchenfarbe", en: "Kitchen colour" },
+  { param: "form", clusters: ["formen", "inseln"], de: "Küchenform", en: "Kitchen layout" },
 ];
+/** The last row: the BEER Kollektion of the kitchen, in this order. One without kitchens is left out. */
+const KOLLEKTION = { param: "kollektion", de: "Kollektion", en: "Collection", order: ["pure", "pro", "premium"] };
+const PARAM_OF = new Map(GROUPS.flatMap((group) => group.clusters.map((cluster) => [cluster, group.param] as const)));
 
-/** One or two words per theme: "Landhaus" reads better in a row of filters than "Landhausküchen". */
+/** One or two words per theme: "Landhaus" reads better in a row of choices than "Landhausküchen". */
 const SHORT: Record<string, { de: string; en: string }> = {
   landhaus: { de: "Landhaus", en: "Country" },
   holz: { de: "Holz", en: "Wood" },
@@ -49,21 +50,21 @@ const SHORT: Record<string, { de: string; en: string }> = {
 
 /** Every BEER kitchen is made to measure, so the theme tells nothing apart. */
 const SKIP = new Set(["nach-mass"]);
-/** A filter with one or two kitchens behind it is not worth a place in the row. */
+/** A choice with one or two kitchens behind it is not worth a place in the row. */
 const MIN_HOUSES = 3;
 /** "Raum München" stands on most projects and names no place. */
 const NO_PLACE = /^(Raum\s|Munich area|Greater Munich)/i;
 
 const CLUSTER_ORDER: KitchenClusterSlug[] = ["stile", "farben", "formen", "inseln", "besondere"];
 
-/** The houses of the archive and the filters that lead through them. */
-export function projectArchive(projects: Project[], locale: Locale, leadCount: number) {
+/** Every reference kitchen with a photo, and the rows of choices that lead through them. */
+export function projectArchive(projects: Project[], locale: Locale) {
   const lang = locale === "en" ? "en" : "de";
   const label = (slug: string, name: string) => SHORT[slug]?.[lang] ?? name;
 
   const houses: ArchiveHouse[] = projects
     .filter((project) => project.image)
-    .map((project, index) => {
+    .map((project) => {
       const topics = project.topics
         .filter((topic) => !SKIP.has(topic.slug))
         .sort((a, b) => CLUSTER_ORDER.indexOf(a.cluster) - CLUSTER_ORDER.indexOf(b.cluster));
@@ -75,8 +76,13 @@ export function projectArchive(projects: Project[], locale: Locale, leadCount: n
         image: project.image,
         srcSet: project.srcSet,
         meta: [place, ...words].filter(Boolean).join(" · "),
-        tags: topics.map((topic) => topic.slug),
-        lead: index < leadCount,
+        tags: [
+          ...topics.flatMap((topic) => {
+            const param = PARAM_OF.get(topic.cluster);
+            return param ? [`${param}:${topic.slug}`] : [];
+          }),
+          ...(project.kollektion?.slug ? [`${KOLLEKTION.param}:${project.kollektion.slug}`] : []),
+        ],
       };
     });
 
@@ -87,12 +93,26 @@ export function projectArchive(projects: Project[], locale: Locale, leadCount: n
   const named = new Map(projects.flatMap((project) => project.topics).map((topic) => [topic.slug, topic]));
 
   const groups: ArchiveGroup[] = GROUPS.map((group) => ({
+    param: group.param,
     label: group[lang],
     filters: [...named.values()]
-      .filter((topic) => group.clusters.includes(topic.cluster) && (counts.get(topic.slug) ?? 0) >= MIN_HOUSES)
-      .map((topic) => ({ slug: topic.slug, label: label(topic.slug, topic.name), count: counts.get(topic.slug)! }))
+      .filter((topic) => group.clusters.includes(topic.cluster) && (counts.get(`${group.param}:${topic.slug}`) ?? 0) >= MIN_HOUSES)
+      .map((topic) => ({ slug: topic.slug, label: label(topic.slug, topic.name), count: counts.get(`${group.param}:${topic.slug}`)! }))
       .sort((a, b) => b.count - a.count),
   })).filter((group) => group.filters.length > 0);
+
+  // The collections keep their own order (Pure, Pro, Premium) and the name they have in the CMS.
+  const collections = new Map(
+    projects.flatMap((project) => (project.kollektion?.slug ? [[project.kollektion.slug, project.kollektion.name] as const] : [])),
+  );
+  const rank = (slug: string) => KOLLEKTION.order.indexOf(slug) + 1 || KOLLEKTION.order.length + 1;
+  const collectionFilters = [...collections]
+    .map(([slug, name]) => ({ slug, label: name, count: counts.get(`${KOLLEKTION.param}:${slug}`) ?? 0 }))
+    .filter((filter) => filter.count > 0)
+    .sort((a, b) => rank(a.slug) - rank(b.slug));
+  if (collectionFilters.length > 0) {
+    groups.push({ param: KOLLEKTION.param, label: KOLLEKTION[lang], filters: collectionFilters });
+  }
 
   return { houses, groups };
 }

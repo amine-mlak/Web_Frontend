@@ -4,16 +4,16 @@ import type { PresentedHub } from "@/lib/collection-present";
 import { Frame, HubEnd, StatementBand } from "@/components/catalog/collections/parts";
 import { QuoteLine } from "@/components/catalog/clusters/parts";
 
+/** The page's own heading: BEER always says "Referenzen" (the address /projekte stays). */
 const COPY = {
-  de: { open: "Projekt ansehen" },
-  en: { open: "See the project" },
+  de: { title: "Referenzen" },
+  en: { title: "References" },
 } as const;
 
 /**
- * The projects overview, kept short. The newest house opens the page as a full photo that drifts
- * while the page scrolls, with its name on it. Four more houses follow as chapters, a large
- * photo beside the house's name and what was built. Every other house waits in the archive,
- * which opens on request.
+ * The overview of the reference kitchens. A short hero with the newest kitchen's photo carries
+ * the heading "Referenzen"; the chooser (all references, style, colour, form, collection) and
+ * the list of every kitchen follow directly under it (ProjectArchive).
  */
 export default function ProjekteCollection({
   hub,
@@ -23,11 +23,12 @@ export default function ProjekteCollection({
   children?: ReactNode;
 }) {
   const copy = COPY[hub.locale === "en" ? "en" : "de"];
-  const [lead, ...rest] = hub.branches;
+  const lead = hub.branches[0];
 
   return (
     <main className="bg-paper">
-      <section data-site-hero="" className="relative isolate -mt-14 min-h-[88svh] bg-nacht" aria-labelledby="projekte-hero">
+      {/* Short enough that the chooser shows on the first screen. */}
+      <section data-site-hero="" className="relative isolate -mt-14 min-h-[52svh] bg-nacht lg:min-h-[58svh]" aria-labelledby="projekte-hero">
         <Frame
           src={lead?.image || hub.heroImage}
           alt={lead?.alt || hub.heroAlt}
@@ -38,15 +39,15 @@ export default function ProjekteCollection({
           drift
         />
         <div className="hero-scrim absolute inset-0" aria-hidden />
-        <div className="relative z-10 flex min-h-[88svh] items-end px-5 pb-12 sm:px-8 lg:px-gutter lg:pb-16">
+        <div className="relative z-10 flex min-h-[52svh] items-end px-5 pb-10 sm:px-8 lg:min-h-[58svh] lg:px-gutter lg:pb-12">
           <div className="grid w-full items-end gap-x-12 gap-y-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <h1 id="projekte-hero" className="t-display text-paper">
-                {hub.title}
+                {copy.title}
               </h1>
               {hub.lede ? <p className="t-lede mt-5 max-w-lg text-paper/90">{hub.lede}</p> : null}
             </div>
-            {/* The house on the photo, and the way to it. */}
+            {/* The kitchen on the photo, and the way to it. */}
             {lead?.href ? (
               <LocaleLink
                 href={lead.href}
@@ -62,45 +63,7 @@ export default function ProjekteCollection({
         </div>
       </section>
 
-      <div className="pt-6 lg:pt-10">
-        {rest.map((branch, index) => {
-          const flip = index % 2 === 1;
-          const href = branch.href ?? "/beratung";
-          return (
-            <section
-              key={branch.title}
-              // The photo takes the wider column on either side.
-              className={`grid items-center gap-x-12 gap-y-7 px-5 py-9 sm:px-8 lg:gap-x-24 lg:px-gutter lg:py-12 ${
-                flip ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]" : "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"
-              }`}
-              aria-labelledby={`projekt-${index}`}
-            >
-              <LocaleLink href={href} tabIndex={-1} aria-hidden className={`block ${flip ? "lg:order-2" : ""}`}>
-                <Frame
-                  src={branch.image}
-                  alt=""
-                  srcSet={branch.srcSet}
-                  className="aspect-[4/3] lg:aspect-[3/2]"
-                  sizes="(max-width: 1024px) 100vw, 55vw"
-                  drift
-                />
-              </LocaleLink>
-              <div>
-                {branch.meta ? <p className="mb-3 font-sans text-[14px] text-muted">{branch.meta}</p> : null}
-                <h2 id={`projekt-${index}`} className="t-section text-ink">
-                  {branch.title}
-                </h2>
-                {branch.text ? <p className="t-lede mt-4 max-w-lg text-ink/85">{branch.text}</p> : null}
-                <LocaleLink href={href} className="btn-quiet mt-7">
-                  {copy.open} <span aria-hidden="true">→</span>
-                </LocaleLink>
-              </div>
-            </section>
-          );
-        })}
-      </div>
-
-      {/* Every other house: closed at first, opened by one button (ProjectArchive). */}
+      {/* Directly under the heading: the chooser and every reference kitchen (ProjectArchive). */}
       {children}
 
       <StatementBand statement={hub.statement} note={hub.statementNote} tone="karte" rule={false} />
