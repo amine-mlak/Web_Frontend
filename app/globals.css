@@ -596,12 +596,10 @@ body {
     --row-max: 15rem;
   }
 
-  /* As wide as the pictures need at this height, so they keep their shape. */
+  /* The grid is as wide as the progress line above it. Where the screen is low, the pictures are
+     cut flatter instead of the grid getting narrower. */
   .planner-grid {
-    width: min(
-      100%,
-      calc(((var(--height) - (var(--rows) - 1) * var(--gap)) / var(--rows) - var(--label)) * var(--ratio) * var(--cols) + (var(--cols) - 1) * var(--gap))
-    );
+    width: 100%;
   }
 }
 

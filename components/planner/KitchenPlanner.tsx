@@ -607,8 +607,10 @@ export default function KitchenPlanner({ content, headingLevel = "h2" }: { conte
             </div>
           ) : (
             <>
-              {/* Back + thin progress bar, as wide as the answers below (not the whole window). */}
-              <div className="mx-auto w-full max-w-[64rem] shrink-0 px-5 pt-1 sm:px-10 sm:pt-3">
+              {/* Back + thin progress bar. The line and the answers below share one width (64rem),
+                  so no question is narrower than the line above it. */}
+              <div className="shrink-0 px-5 pt-1 sm:px-10 sm:pt-3">
+              <div className="mx-auto w-full max-w-[64rem]">
               <div className="flex min-h-11 items-center justify-between">
                 {index > 0 ? (
                   <button type="button" onClick={() => goTo(index - 1)} className="inline-flex min-h-10 items-center gap-2 font-sans text-[14px] text-ink hover:opacity-70">
@@ -630,6 +632,7 @@ export default function KitchenPlanner({ content, headingLevel = "h2" }: { conte
                 aria-label={ui.progress.replace("{n}", String(index + 1)).replace("{total}", String(screens.length))}
               >
                 <div className="h-full bg-messing transition-[width] duration-500" style={{ width: `${((index + 1) / screens.length) * 100}%` }} />
+              </div>
               </div>
               </div>
 
@@ -656,7 +659,7 @@ export default function KitchenPlanner({ content, headingLevel = "h2" }: { conte
                         lazy={index === 0 && headingLevel === "h2"}
                       />
                       {screen.group.options.some((option) => option.freeText && (selection[screen.group.group] ?? []).includes(option.value)) ? (
-                        <div className="mx-auto mt-3 w-full max-w-xl shrink-0">
+                        <div className="mt-3 w-full shrink-0">
                           <label htmlFor={`${baseId}-other`} className="sr-only">
                             {screen.group.placeholder ?? screen.group.label}
                           </label>
@@ -674,7 +677,7 @@ export default function KitchenPlanner({ content, headingLevel = "h2" }: { conte
                         </div>
                       ) : null}
                       {screen.group.group === "appliances" && wishes ? (
-                        <div className="mx-auto mt-2 w-full max-w-xl shrink-0 sm:mt-6">
+                        <div className="mt-2 w-full shrink-0 sm:mt-6">
                           <label htmlFor={`${baseId}-wishes`} className="block text-center font-serif text-[22px] text-ink max-sm:sr-only">
                             {wishes.label}
                           </label>
@@ -696,7 +699,7 @@ export default function KitchenPlanner({ content, headingLevel = "h2" }: { conte
                   ) : null}
 
                   {screen.kind === "budget" ? (
-                    <div role="radiogroup" aria-labelledby={`${baseId}-screen`} className="mx-auto flex w-full max-w-md flex-col gap-2.5">
+                    <div role="radiogroup" aria-labelledby={`${baseId}-screen`} className="grid w-full gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                       {[...bands.map((band) => ({ id: band.id, label: budgetLabel(band, locale) })), { id: "none", label: ui.noAnswer }].map((option) => (
                         <button
                           key={option.id}
@@ -720,7 +723,7 @@ export default function KitchenPlanner({ content, headingLevel = "h2" }: { conte
                   ) : null}
 
                   {screen.kind === "plan" ? (
-                    <div className="mx-auto w-full max-w-xl text-center">
+                    <div className="w-full text-center">
                       <label
                         htmlFor={`${baseId}-plan`}
                         onDragOver={(event) => {
@@ -762,7 +765,7 @@ export default function KitchenPlanner({ content, headingLevel = "h2" }: { conte
                   {screen.kind === "contact" ? (
                     // Wide screens: the answers on the left, the fields on the right, both in view.
                     // Narrow screens: the answers fold away, so the fields come first.
-                    <div className="mx-auto grid w-full max-w-2xl gap-5 lg:max-w-none lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10">
+                    <div className="grid w-full gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10">
                       <details className="bg-karte px-5 py-1 lg:hidden">
                         <summary className="type-eyebrow flex min-h-11 cursor-pointer items-center justify-between text-gold">
                           {ui.summary}
