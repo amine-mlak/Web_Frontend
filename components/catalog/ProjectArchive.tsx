@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import HouseCard from "@/components/catalog/HouseCard";
 import type { Locale } from "@/lib/i18n";
@@ -109,6 +109,9 @@ export default function ProjectArchive({
     }
   }
   const tag = active ? `${active.group.param}:${active.slug}` : "";
+  // Which question's list is open: the one the visitor opened, else the one the address chose.
+  const [picked, setPicked] = useState<string | null | undefined>(undefined);
+  const openParam = picked === undefined ? (active?.group.param ?? null) : picked;
 
   const matches = houses.filter((house) => !tag || house.tags.includes(tag));
   const place = new Map(matches.map((house, index) => [house.href, index]));
@@ -153,36 +156,70 @@ export default function ProjectArchive({
         <AddressWatch />
       </Suspense>
 
-      {/* The chooser, directly under the page heading: all references, then one row per question. */}
-      <div className="border-b border-line" role="group" aria-label={copy.choose}>
-        <div className="border-t border-line py-3 lg:py-4">
-          <button type="button" aria-pressed={!active} onClick={() => choose("", "")} className={cn(chip(!active), "font-serif text-[18px]")}>
-            {copy.all}
-            {count(houses.length)}
-          </button>
-        </div>
+      {/* The chooser, directly under the page heading, as in BEER's model: one row with
+          "Alle Referenzen" and the four questions; a question opens the list of its values. */}
+      <div className="border-y border-line" role="group" aria-label={copy.choose}>
+        <ul className="flex flex-wrap items-center gap-x-9 gap-y-1 py-3 lg:gap-x-12 lg:py-4">
+          <li>
+            <button
+              type="button"
+              aria-pressed={!active}
+              onClick={() => {
+                setPicked(null);
+                choose("", "");
+              }}
+              className={chip(!active)}
+            >
+              {copy.all}
+              {count(houses.length)}
+            </button>
+          </li>
+          {groups.map((group) => {
+            const current = active?.group.param === group.param;
+            const expanded = openParam === group.param;
+            return (
+              <li key={group.param}>
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls={`auswahl-${group.param}`}
+                  onClick={() => setPicked(expanded ? null : group.param)}
+                  className={cn(chip(current), !current && expanded && "text-ink")}
+                >
+                  {group.label}
+                  <svg viewBox="0 0 10 6" aria-hidden="true" className={cn("ml-2 inline-block h-[6px] w-[10px] transition-transform", expanded && "rotate-180")}>
+                    <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.2" />
+                  </svg>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
         {groups.map((group) => (
-          <div key={group.param} className="grid gap-x-8 gap-y-1 border-t border-line py-3 lg:grid-cols-12 lg:py-4">
-            <p className="pt-1.5 font-serif text-[18px] leading-[1.4] text-ink lg:col-span-2">{group.label}</p>
-            <ul className="flex flex-wrap gap-x-7 gap-y-1 lg:col-span-10">
-              {group.filters.map((filter) => {
-                const pressed = active?.group.param === group.param && active.slug === filter.slug;
-                return (
-                  <li key={filter.slug}>
-                    <button
-                      type="button"
-                      aria-pressed={pressed}
-                      onClick={() => (pressed ? choose("", "") : choose(group.param, filter.slug))}
-                      className={chip(pressed)}
-                    >
-                      {filter.label}
-                      {count(filter.count)}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          <ul
+            key={group.param}
+            id={`auswahl-${group.param}`}
+            aria-label={group.label}
+            hidden={openParam !== group.param}
+            className="flex flex-wrap gap-x-7 gap-y-1 border-t border-line py-3 lg:py-4"
+          >
+            {group.filters.map((filter) => {
+              const pressed = active?.group.param === group.param && active.slug === filter.slug;
+              return (
+                <li key={filter.slug}>
+                  <button
+                    type="button"
+                    aria-pressed={pressed}
+                    onClick={() => (pressed ? choose("", "") : choose(group.param, filter.slug))}
+                    className={chip(pressed)}
+                  >
+                    {filter.label}
+                    {count(filter.count)}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         ))}
       </div>
 
