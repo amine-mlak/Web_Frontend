@@ -16,6 +16,7 @@ const COPY = {
     all: "Alle Referenzen",
     showAll: "Alle Referenzen anzeigen",
     choose: "Referenzen auswählen",
+    close: "Schließen",
     one: "Referenz",
     many: "Referenzen",
     design: "Küchendesign:",
@@ -30,6 +31,7 @@ const COPY = {
     all: "All references",
     showAll: "Show all references",
     choose: "Choose references",
+    close: "Close",
     one: "reference",
     many: "references",
     design: "Kitchen design:",
@@ -124,7 +126,7 @@ function swatch(filter: ArchiveFilter) {
 }
 
 /** A small plan of the kitchen form, drawn in the line colour of the page. */
-function FormIcon({ slug }: { slug: string }) {
+function FormIcon({ slug, className = "h-6 w-7 sm:h-11 sm:w-12" }: { slug: string; className?: string }) {
   const shape =
     slug === "l-form" ? (
       <path d="M4 6h36v8H12v20H4z" />
@@ -145,7 +147,7 @@ function FormIcon({ slug }: { slug: string }) {
       </>
     );
   return (
-    <svg viewBox="0 0 44 40" aria-hidden="true" className="h-6 w-7 fill-none stroke-bronze sm:h-11 sm:w-12" strokeWidth="1.3">
+    <svg viewBox="0 0 44 40" aria-hidden="true" className={cn("fill-none stroke-bronze", className)} strokeWidth="1.3">
       {shape}
     </svg>
   );
@@ -155,10 +157,17 @@ export default function ProjectArchive({
   houses,
   groups,
   locale,
+  chooser = "a",
 }: {
   houses: ArchiveHouse[];
   groups: ArchiveGroup[];
   locale: Locale;
+  /**
+   * The chooser's look on phones. "a": a row of pills, the choices open under it (in use on
+   * /projekte). "b": one bar that opens a sheet from the bottom of the screen (preview under
+   * /beispiel/referenzen-auswahl). From 640 px both are the same.
+   */
+  chooser?: "a" | "b";
 }) {
   const copy = COPY[locale === "en" ? "en" : "de"];
   // On the server and while the page wakes up nothing is chosen: all references, the first rows.
@@ -305,6 +314,50 @@ export default function ProjectArchive({
     );
   const TILE = "relative block h-10 w-10 shrink-0 overflow-hidden rounded-md sm:h-24 sm:w-full sm:rounded-lg";
 
+  // Variant B on phones: one bar, and a sheet that comes up from the bottom of the screen with
+  // the four questions. A choice closes it. The sheet stays in the page and only moves
+  // (transform) and fades (opacity); the page behind keeps its place.
+  const variantB = chooser === "b";
+  const [sheet, setSheet] = useState(false);
+  const [sheetParam, setSheetParam] = useState<string | null>(null);
+  const sheetGroup = groups.find((group) => group.param === sheetParam) ?? groups[0];
+  const bar = useRef<HTMLButtonElement>(null);
+  const sheetClose = useRef<HTMLButtonElement>(null);
+  const sheetBody = useRef<HTMLDivElement>(null);
+  // Focus moves into the sheet when it opens.
+  useEffect(() => {
+    if (sheet) sheetClose.current?.focus({ preventScroll: true });
+  }, [sheet]);
+  const openSheet = () => {
+    setSheetParam(active?.group.param ?? groups[0]?.param ?? null);
+    setSheet(true);
+  };
+  const closeSheet = () => {
+    setSheet(false);
+    bar.current?.focus({ preventScroll: true });
+  };
+  const pickInSheet = (param: string, slug: string) => {
+    pick(param, slug);
+    closeSheet();
+  };
+  const turnSheet = (param: string) => {
+    setSheetParam(param);
+    if (sheetBody.current) sheetBody.current.scrollTop = 0;
+    if (!calm()) sheetBody.current?.animate([{ opacity: 0 }, { opacity: 1 }], MOTION);
+  };
+  const tileOf = (param: ArchiveGroup["param"], filter: ArchiveFilter, className: string) =>
+    param === "farbe" ? (
+      <span aria-hidden="true" className={cn(className, "border border-line")} style={{ backgroundColor: swatch(filter) }} />
+    ) : param === "form" ? (
+      <span className={cn(className, "flex items-center justify-center border border-line bg-paper")}>
+        <FormIcon slug={filter.slug} className="h-10 w-11" />
+      </span>
+    ) : (
+      <span className={cn(className, "bg-karte")}>
+        {filter.image ? <CmsImage src={filter.image} srcSet={filter.srcSet} alt="" fill loading="lazy" sizes="180px" className="object-cover" /> : null}
+      </span>
+    );
+
   return (
     <section id="auswahl" className="scroll-mt-20 bg-paper px-5 pb-20 sm:px-8 lg:px-gutter lg:pb-28" aria-labelledby="referenzen-liste">
       <Suspense fallback={null}>
@@ -314,7 +367,7 @@ export default function ProjectArchive({
       {/* The chooser, directly under the page heading: one row with "Alle Referenzen" and the four
           questions. A question opens its choices in the panel under the row. */}
       <div role="group" aria-label={copy.choose} onKeyDown={onKeyDown} className="relative z-[1] bg-paper">
-        <div className="border-y border-line">
+        <div className={cn("border-y border-line", variantB && "max-sm:hidden")}>
           <ul
             ref={rowRef}
             className="-mx-5 flex gap-2 overflow-x-auto px-5 py-3 [scrollbar-width:none] sm:mx-0 sm:gap-x-8 sm:overflow-visible sm:p-0 lg:gap-x-10 [&::-webkit-scrollbar]:hidden"
@@ -348,7 +401,7 @@ export default function ProjectArchive({
           </ul>
         </div>
 
-        <div id="auswahl-liste" ref={panel} hidden={!openGroup} style={rows} className="rounded-b-2xl bg-karte p-4 sm:p-7">
+        <div id="auswahl-liste" ref={panel} hidden={!openGroup} style={rows} className={cn("rounded-b-2xl bg-karte p-4 sm:p-7", variantB && "max-sm:hidden")}>
           {/* From 640 px all four sets of choices lie on top of each other in one box of one size and
               the open one shows. On phones only the open set is there, as tall as its choices. */}
           <div className="grid">
@@ -423,6 +476,123 @@ export default function ProjectArchive({
             })}
           </div>
         </div>
+
+        {variantB ? (
+          <>
+            <div className="border-y border-line sm:hidden">
+              <button
+                ref={bar}
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={sheet}
+                aria-controls="auswahl-blatt"
+                onClick={openSheet}
+                className="flex h-14 w-full items-center gap-3 text-left font-sans text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              >
+                <svg viewBox="0 0 20 14" aria-hidden="true" className="h-3.5 w-5 shrink-0 fill-none stroke-bronze" strokeWidth="1.3">
+                  <path d="M0 3h20M0 11h20" />
+                  <circle cx="6.5" cy="3" r="2.3" className="fill-paper" />
+                  <circle cx="13.5" cy="11" r="2.3" className="fill-paper" />
+                </svg>
+                <span className="shrink-0">{copy.choose}</span>
+                <span className="ml-auto min-w-0 truncate text-gold">{active ? active.filter.label : copy.all}</span>
+                <span className="shrink-0 text-[13px] text-muted tabular-nums">{matches.length}</span>
+              </button>
+            </div>
+
+            <div id="auswahl-blatt" inert={!sheet} className={cn("fixed inset-0 z-[70] sm:hidden", sheet ? "visible" : "invisible [transition:visibility_0s_linear_240ms]")}>
+              <div aria-hidden="true" onClick={closeSheet} className={cn("absolute inset-0 bg-nacht/45", FADE, sheet ? "opacity-100" : "opacity-0")} />
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={copy.choose}
+                onKeyDown={(event) => {
+                  if (event.key !== "Escape") return;
+                  event.stopPropagation();
+                  closeSheet();
+                }}
+                className={cn(
+                  "absolute inset-x-0 bottom-0 flex h-[76svh] flex-col rounded-t-2xl bg-paper shadow-[0_-12px_40px_rgba(29,29,27,0.18)] transition-transform duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform motion-reduce:transition-none",
+                  sheet ? "translate-y-0" : "translate-y-full",
+                )}
+              >
+                <span aria-hidden="true" className="mx-auto mt-2.5 block h-1 w-10 shrink-0 rounded-full bg-line" />
+                <div className="flex shrink-0 items-center justify-between pt-2 pr-3 pl-5">
+                  <p className={EYEBROW}>{copy.choose}</p>
+                  <button ref={sheetClose} type="button" aria-label={copy.close} onClick={closeSheet} className="flex h-11 w-11 items-center justify-center text-ink focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ink">
+                    <svg viewBox="0 0 14 14" aria-hidden="true" className="h-3.5 w-3.5 fill-none stroke-current" strokeWidth="1.3">
+                      <path d="M1 1l12 12M13 1L1 13" />
+                    </svg>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  aria-pressed={!active}
+                  onClick={() => pickInSheet("", "")}
+                  className="mx-5 mt-1 flex h-12 shrink-0 items-center justify-between border-y border-line font-sans text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                >
+                  <span className={cn(!active && "text-gold")}>{copy.all}</span>
+                  <span className="text-[13px] text-muted tabular-nums">{houses.length}</span>
+                </button>
+
+                <ul className="mx-5 mt-2 flex shrink-0 justify-between border-b border-line">
+                  {groups.map((group) => {
+                    const on = sheetGroup?.param === group.param;
+                    return (
+                      <li key={group.param}>
+                        <button
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => turnSheet(group.param)}
+                          className={cn(
+                            "-mb-px flex h-11 items-center border-b-2 font-sans text-[13.5px] whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                            on ? "border-bronze text-gold" : "border-transparent text-ink",
+                          )}
+                        >
+                          {group.label}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                <div ref={sheetBody} data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-4 pb-8">
+                  {sheetGroup ? (
+                    <>
+                      <p className="font-sans text-[14px] leading-5 font-light text-muted">{sheetGroup.question}</p>
+                      <ul className="mt-3.5 grid grid-cols-2 gap-3">
+                        {sheetGroup.filters.map((filter) => {
+                          const pressed = active?.group.param === sheetGroup.param && active.filter.slug === filter.slug;
+                          return (
+                            <li key={filter.slug} className="min-w-0">
+                              <button
+                                type="button"
+                                aria-pressed={pressed}
+                                onClick={() => (pressed ? pickInSheet("", "") : pickInSheet(sheetGroup.param, filter.slug))}
+                                className={cn(
+                                  "block h-full w-full rounded-xl border p-2 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                                  pressed ? "border-bronze bg-gold-soft" : "border-line bg-white",
+                                )}
+                              >
+                                {tileOf(sheetGroup.param, filter, "relative block aspect-[3/2] w-full overflow-hidden rounded-lg")}
+                                <span className="mt-2 block font-sans text-[14px] leading-[18px] font-medium text-ink">{filter.label}</span>
+                                {filter.line ? <span className="block font-sans text-[12.5px] leading-[17px] font-light text-muted">{filter.line}</span> : null}
+                                <span className="block font-sans text-[12.5px] leading-[17px] font-light text-muted tabular-nums">
+                                  {filter.count} {filter.count === 1 ? copy.one : copy.many}
+                                </span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          </>
+        ) : null}
       </div>
 
       <div ref={below}>

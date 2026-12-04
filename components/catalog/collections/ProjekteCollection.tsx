@@ -71,7 +71,7 @@ export function ReferenzenKopf({ locale, count }: { locale: Locale; count: numbe
 }
 
 /** Pure, Pro, Premium in three columns, each with the way to its kitchens. No prices. */
-export function KollektionenAbschnitt({ locale, withKitchens }: { locale: Locale; withKitchens: string[] }) {
+export function KollektionenAbschnitt({ locale, withKitchens, base = "/projekte" }: { locale: Locale; withKitchens: string[]; base?: string }) {
   const copy = COPY[lang(locale)];
   return (
     <section className="px-5 pb-20 sm:px-8 lg:px-gutter lg:pb-28" aria-labelledby="referenzen-kollektionen">
@@ -89,7 +89,7 @@ export function KollektionenAbschnitt({ locale, withKitchens }: { locale: Locale
             {withKitchens.includes(item.slug) ? (
               <p className="mt-5">
                 <LocaleLink
-                  href={`/projekte?${KOLLEKTIONEN.param}=${item.slug}#auswahl`}
+                  href={`${base}?${KOLLEKTIONEN.param}=${item.slug}#auswahl`}
                   className="border-b border-bronze pb-[3px] font-sans text-[15px] !text-gold hover:!text-bronze"
                 >
                   {copy.see(item.name)}
@@ -99,6 +99,27 @@ export function KollektionenAbschnitt({ locale, withKitchens }: { locale: Locale
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** The dark closing band with the way to a consultation. */
+export function ReferenzenAbschluss({ locale }: { locale: Locale }) {
+  const copy = COPY[lang(locale)];
+  return (
+    <section className="bg-nacht px-5 py-24 text-center md:px-12 md:py-[120px]">
+      <p className="font-sans text-[11px] tracking-[3px] text-messing uppercase">{copy.nextEyebrow}</p>
+      <span className="mx-auto mt-5 mb-9 block h-px w-14 bg-messing" aria-hidden />
+      <h2 className="font-serif text-[34px] leading-[1.2] font-medium text-[#FBF9F5] md:text-[42px]">
+        {copy.nextTitle} <em style={{ fontStyle: "italic" }}>{copy.nextEmphasis}</em>
+      </h2>
+      <p className="mx-auto mt-[18px] mb-9 max-w-[760px] font-sans text-[16px] leading-[1.7] font-light text-[#B9B4AA]">{copy.nextText}</p>
+      <LocaleLink
+        href={TERMIN_HREF}
+        className="inline-block border border-messing px-9 py-4 font-sans text-[13px] font-medium tracking-[2.5px] !text-messing uppercase transition-colors hover:bg-messing hover:!text-ink"
+      >
+        {copy.nextLabel}
+      </LocaleLink>
     </section>
   );
 }
@@ -115,26 +136,11 @@ export default function ProjekteCollection({
   hub: PresentedHub;
   children?: ReactNode;
 }) {
-  const copy = COPY[lang(hub.locale)];
-
   return (
     <main className="bg-paper">
       {children}
 
-      <section className="bg-nacht px-5 py-24 text-center md:px-12 md:py-[120px]">
-        <p className="font-sans text-[11px] tracking-[3px] text-messing uppercase">{copy.nextEyebrow}</p>
-        <span className="mx-auto mt-5 mb-9 block h-px w-14 bg-messing" aria-hidden />
-        <h2 className="font-serif text-[34px] leading-[1.2] font-medium text-[#FBF9F5] md:text-[42px]">
-          {copy.nextTitle} <em style={{ fontStyle: "italic" }}>{copy.nextEmphasis}</em>
-        </h2>
-        <p className="mx-auto mt-[18px] mb-9 max-w-[760px] font-sans text-[16px] leading-[1.7] font-light text-[#B9B4AA]">{copy.nextText}</p>
-        <LocaleLink
-          href={TERMIN_HREF}
-          className="inline-block border border-messing px-9 py-4 font-sans text-[13px] font-medium tracking-[2.5px] !text-messing uppercase transition-colors hover:bg-messing hover:!text-ink"
-        >
-          {copy.nextLabel}
-        </LocaleLink>
-      </section>
+      <ReferenzenAbschluss locale={hub.locale} />
     </main>
   );
 }
