@@ -23,7 +23,16 @@ export type KollektionStreifen = {
  * shows its words, the others wait as strips with their name. On phones the strips lie under
  * each other. Under the strips one link leads on to examples of the open strip.
  */
-export default function KollektionStreifenReihe({ streifen, label }: { streifen: KollektionStreifen[]; label: string }) {
+export default function KollektionStreifenReihe({
+  streifen,
+  label,
+  linkClassName = "mt-8",
+}: {
+  streifen: KollektionStreifen[];
+  label: string;
+  /** Spacing of the link under the strips; a row across the full width gives it the page margin. */
+  linkClassName?: string;
+}) {
   const [active, setActive] = useState(0);
   const current = streifen[active] ?? streifen[0];
   // The open strip takes six parts, each closed one a single part.
@@ -31,7 +40,7 @@ export default function KollektionStreifenReihe({ streifen, label }: { streifen:
 
   return (
     <div>
-      <div className="flex flex-col bg-nacht text-paper [container-type:inline-size] lg:h-[520px] lg:flex-row" aria-label={label} role="group">
+      <div className="flex flex-col bg-nacht text-paper [container-type:inline-size] lg:h-[clamp(520px,40vw,640px)] lg:flex-row" aria-label={label} role="group">
         {streifen.map((strip, index) => {
           const open = index === active;
           return (
@@ -108,7 +117,7 @@ export default function KollektionStreifenReihe({ streifen, label }: { streifen:
           );
         })}
       </div>
-      <p className="mt-8">
+      <p className={linkClassName}>
         <LocaleLink href={current.href} className="border-b border-bronze pb-[3px] font-sans text-[15px] !text-gold hover:!text-bronze">
           {current.linkLabel}
         </LocaleLink>

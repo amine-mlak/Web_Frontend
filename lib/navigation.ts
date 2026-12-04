@@ -42,18 +42,26 @@ export const menuPanels: MenuPanel[] = [
     href: "/kuechen",
     variant: "rich",
     intro: "Formen, Stile und Materialien – der Überblick vor dem Detail.",
+    // Christian Beer's menu of 3 Dec 2026; the CMS header holds the same and wins over this list.
+    // Kücheninseln left the menu: they belong under Küchenformen.
     groups: [
       {
+        title: "Küchen",
         links: [
           { href: "/kuechen/formen", label: "Küchenformen" },
           { href: "/kuechen/stile", label: "Küchenstile" },
-          { href: "/kuechen/farben", label: "Küchenfarben" },
           { href: "/kuechen/besondere", label: "Besondere Küchen" },
-          { href: "/kuechen/inseln", label: "Kücheninseln" },
-          { href: "/material", label: "Material & Ausstattung" },
+          { href: "/#kollektion", label: "Kollektion" },
+          { href: "/projekte", label: "Referenzen" },
+        ],
+      },
+      {
+        title: "Ausstattung",
+        links: [
+          { href: "/material", label: "Material" },
           { href: "/geraete", label: "Geräte" },
           { href: "/marken", label: "Marken" },
-          { href: "/projekte", label: "Alle Projekte" },
+          { href: "/kuechen/farben", label: "Küchenfarben" },
         ],
       },
     ],

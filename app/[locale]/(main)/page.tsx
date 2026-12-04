@@ -212,15 +212,19 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* BEER Collection */}
+      {/* BEER Kollektion: the strips run across the full width of the screen (Christian Beer, 3 Dec 2026). */}
       {streifen.length ? (
-        <section id="kollektion" className="scroll-mt-20 px-5 pt-24 md:px-12 md:pt-[120px]">
-          <div className={wrap}>
+        <section id="kollektion" className="scroll-mt-20 pt-24 md:pt-[120px]">
+          <div className="mx-auto max-w-[1216px] px-5 md:px-12">
             <h2 className={`${h2} mb-10 text-[34px] leading-[1.15] md:mb-14 md:text-[42px]`}>
               {start.collectionTitle} {start.collectionEmphasis ? <em style={kursiv}>{start.collectionEmphasis}</em> : null}
             </h2>
-            <KollektionStreifenReihe streifen={streifen} label="BEER Collection: Pure, Pro und Premium" />
           </div>
+          <KollektionStreifenReihe
+            streifen={streifen}
+            label="BEER Kollektion: Pure, Pro und Premium"
+            linkClassName="mx-auto mt-8 max-w-[1216px] px-5 md:px-12"
+          />
         </section>
       ) : null}
 

@@ -18,7 +18,8 @@ function PanelLink({
       href={ctaHref(link.href, link.label)}
       onClick={onNavigate}
       className={`group inline-flex w-fit flex-wrap items-baseline text-ink ${
-        large ? "type-panel" : "type-body"
+        // About 30 % smaller than the old 28 px (Christian Beer, 3 Dec 2026).
+        large ? "font-serif text-[18px] font-medium leading-[1.25] xl:text-[20px]" : "type-body"
       }`}
     >
       <span
@@ -100,7 +101,7 @@ function TeaserStrip({
                 />
                 <span
                   aria-hidden="true"
-                  className="absolute bottom-5 left-5 max-w-[70%] font-serif text-[30px] leading-[1.05] font-medium tracking-[-0.01em] text-white lg:bottom-7 lg:left-7 lg:text-[40px] xl:text-[48px]"
+                  className="absolute bottom-5 left-5 max-w-[70%] font-serif text-[22px] leading-[1.05] font-medium tracking-[-0.01em] text-white lg:bottom-7 lg:left-7 lg:text-[28px] xl:text-[34px]"
                 >
                   {teaser.caption}
                 </span>
@@ -169,7 +170,7 @@ export default function MegaPanel({
                     <p className={groupTitle}>
                       {index === 0 ? primaryTitle : group.title}
                     </p>
-                    <ul className="space-y-4">
+                    <ul className="space-y-3">
                       {group.links.map((link) => (
                         <li key={link.label}>
                           <PanelLink

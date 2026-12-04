@@ -1,7 +1,9 @@
 import LocaleLink from "@/components/LocaleLink";
 import CollectionJsonLd from "@/components/catalog/CollectionJsonLd";
 import PageEnd from "@/components/catalog/PageEnd";
-import ColourPage from "@/components/catalog/clusters/ColourPage";
+import OpeningPhotos from "@/components/catalog/OpeningPhotos";
+import CtaPair from "@/components/CtaPair";
+import { MAIN_ACTIONS } from "@/lib/cta";
 import type { ColourEntry } from "@/lib/colour-page";
 import HouseCard from "@/components/catalog/HouseCard";
 import ProjectFeature from "@/components/catalog/ProjectFeature";
@@ -27,22 +29,86 @@ function projectCount(count: number, locale: PresentedCluster["locale"]) {
 }
 
 /**
- * The overview of the colours: one page that takes the chosen colour (ColourPage), then the ways
- * to the other kitchen worlds.
+ * The overview of the colours in the same build as /geraete (Christian Beer, 3 Dec 2026: "das
+ * Untermenü bei den Küchenfarben … wie bei den Geräten"): the colours as photo strips across the
+ * full width, the chosen one open with its text; then the title, every colour's reading text and
+ * the ways to the other kitchen worlds.
  */
 export function FarbenOverview({ hub, colours, path }: { hub: PresentedCluster; colours: ColourEntry[]; path: string }) {
+  const en = hub.locale === "en";
+  const view = (name: string) => (en ? `See ${name.charAt(0).toLowerCase()}${name.slice(1)}` : `${name} ansehen`);
+  const photos = colours
+    .filter((colour) => colour.image)
+    .map((colour) => ({
+      id: colour.slug,
+      title: colour.name,
+      image: { src: colour.image, alt: colour.name },
+      panel: (
+        <>
+          <h2 className="t-section flex items-center gap-4 text-paper">
+            <span aria-hidden className="size-7 shrink-0 rounded-full border border-paper/60" style={{ backgroundColor: colour.hex }} />
+            <LocaleLink href={colour.href}>{colour.name}</LocaleLink>
+          </h2>
+          {colour.intro ? (
+            <p className="mt-3 max-w-md font-sans text-[17px] leading-relaxed font-light text-paper/90">{colour.intro}</p>
+          ) : null}
+          <LocaleLink href={colour.href} className="pill pill-light mt-6">
+            {view(colour.name)}
+          </LocaleLink>
+        </>
+      ),
+    }));
+
   return (
-    <main className="bg-paper">
+    <main className="bg-paper text-ink">
       <CollectionJsonLd path={path} name={hub.title} description={hub.lede} items={hub.branches} locale={hub.locale} />
-      <ColourPage
-        title={hub.emphasis ? `${hub.title} ${hub.emphasis}` : hub.title}
-        lede={hub.lede}
-        statement={hub.statement}
-        note={hub.statementNote}
-        crumbs={<Crumbs hub={hub} tone="ink" />}
-        colours={colours}
-        locale={hub.locale}
-      />
+      <OpeningPhotos photos={photos} label={en ? "Choose a colour" : "Farbe wählen"} />
+
+      <section className="px-5 pt-8 pb-10 sm:px-8 lg:px-gutter lg:pt-10 lg:pb-14" aria-labelledby="farben-hero">
+        <Crumbs hub={hub} tone="ink" />
+        <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
+          <h1 id="farben-hero" className="t-display lg:col-span-6">
+            {hub.emphasis ? `${hub.title} ${hub.emphasis}` : hub.title}
+          </h1>
+          <div className="lg:col-span-5 lg:col-start-8">
+            {hub.lede ? <p className="t-lede text-muted">{hub.lede}</p> : null}
+            <CtaPair href={MAIN_ACTIONS.termin.href} label={MAIN_ACTIONS.termin.label[en ? "en" : "de"]} locale={hub.locale} className="mt-7" />
+          </div>
+        </div>
+      </section>
+
+      {/* All colours with their reading text at once. */}
+      <section className="border-t border-line px-5 py-14 sm:px-8 lg:px-gutter lg:py-24" aria-labelledby={hub.statement ? "farben-lesen" : undefined}>
+        {hub.statement ? (
+          <div className="mb-12 grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-16">
+            <h2 id="farben-lesen" className="t-section max-w-3xl lg:col-span-8">
+              {hub.statement}
+            </h2>
+            {hub.statementNote ? (
+              <p className="max-w-sm font-sans text-[16px] leading-relaxed text-muted lg:col-span-4">{hub.statementNote}</p>
+            ) : null}
+          </div>
+        ) : null}
+        <ul className="border-t border-line">
+          {colours.map((colour) => (
+            <li key={colour.slug} className="grid gap-4 border-b border-line py-8 lg:grid-cols-12 lg:gap-16">
+              <h3 className="t-feature flex items-center gap-4 self-start hyphens-none lg:col-span-4">
+                <span aria-hidden className="size-6 shrink-0 rounded-full border border-ink/20" style={{ backgroundColor: colour.hex }} />
+                {colour.name}
+              </h3>
+              <div className="lg:col-span-8">
+                <p className="max-w-2xl font-sans text-[17px] leading-[1.7] text-ink/85">{colour.reading || colour.intro}</p>
+                <LocaleLink
+                  href={colour.href}
+                  className="mt-4 inline-block font-sans text-[15px] underline decoration-current/40 underline-offset-[5px] hover:decoration-current"
+                >
+                  {view(colour.name)}
+                </LocaleLink>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
       <PageEnd
         closing={false}
         title={hub.closeTitle}
