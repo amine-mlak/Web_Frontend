@@ -954,7 +954,7 @@ export default function TerminModell({
 
             {/* Auf einen Blick */}
             <aside className="min-[1001px]:sticky min-[1001px]:top-28 min-[1001px]:self-start">
-              <div className="rounded-[18px] bg-cream px-7 pt-9 pb-7">
+              <div className="rounded-[18px] bg-cream px-6 pt-9 pb-7">
                 <p className={`${eyebrow} text-[10px]`}>{ui.yours}</p>
                 <h2 className="mt-2.5 font-serif text-[25px] font-medium text-ink">{ui.glance}</h2>
                 <dl className="mt-5 border-b border-[#DDD1BE]">
@@ -987,7 +987,7 @@ export default function TerminModell({
                 <button type="submit" disabled={status === "sending"} className={cn(submitButton, "mt-5", status === "sending" && "cursor-default opacity-70")}>
                   {status === "sending" ? ui.sending : ui.submit}
                 </button>
-                <p className={`mt-4 text-center font-sans text-[12.5px] leading-[1.55] ${grey}`}>
+                <p className={`mt-4 text-center font-sans text-[12px] leading-[1.55] whitespace-nowrap ${grey}`}>
                   {ui.underSubmit[0]}
                   <br />
                   {ui.underSubmit[1]}
