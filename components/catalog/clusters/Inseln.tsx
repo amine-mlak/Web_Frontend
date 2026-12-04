@@ -7,7 +7,7 @@ import TopicReading from "@/components/catalog/clusters/TopicReading";
 import { PageGuide, PageQuestions } from "@/components/catalog/PageDepth";
 
 function housesTitle(locale: PresentedCluster["locale"]) {
-  return locale === "en" ? "Projects with an island" : "Projekte mit Insel";
+  return locale === "en" ? "References with an island" : "Referenzen mit Insel";
 }
 
 /**

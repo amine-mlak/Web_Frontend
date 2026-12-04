@@ -61,8 +61,8 @@ export default async function MoebelPage() {
             </h2>
             <p className="mt-5 max-w-2xl font-sans text-[16px] leading-relaxed text-muted">
               {en
-                ? "In these houses we built more than the kitchen: wardrobes, vanities, benches and built-in cupboards in the same wood and lacquer."
-                : "In diesen Häusern haben wir mehr als die Küche gebaut: Garderoben, Waschtische, Bänke und Einbauschränke in demselben Holz und Lack."}
+                ? "In these references we built more than the kitchen: wardrobes, vanities, benches and built-in cupboards in the same wood and lacquer."
+                : "Bei diesen Referenzen haben wir mehr als die Küche gebaut: Garderoben, Waschtische, Bänke und Einbauschränke in demselben Holz und Lack."}
             </p>
           </div>
           <div className="bg-paper">

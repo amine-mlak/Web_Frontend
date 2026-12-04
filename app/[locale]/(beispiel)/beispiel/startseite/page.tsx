@@ -36,7 +36,7 @@ export const metadata: Metadata = {
 const KOLLEKTION = [
   {
     id: "collection",
-    name: "BEER Collection",
+    name: "BEER Kollektion",
     line: "Drei Kollektionen, eine Werkstatt",
     text: "Jede BEER Küche wird in Wolfersdorf geplant und gebaut. Pure, Pro und Premium unterscheiden sich in Auswahl und Material.",
     foto: "eichenlamellen-ziegelgewoelbe",
@@ -195,9 +195,9 @@ export default async function BeispielStartseite() {
           <section id="kollektion" className="scroll-mt-20 px-5 pt-24 md:px-12 md:pt-[120px]">
             <div className={wrap}>
               <h2 className={`${h2} mb-10 text-[34px] leading-[1.15] md:mb-14 md:text-[42px]`}>
-                BEER Collection <em style={kursiv}>entdecken</em>
+                BEER Kollektion <em style={kursiv}>entdecken</em>
               </h2>
-              <KollektionStreifenReihe streifen={streifen} label="BEER Collection: Pure, Pro und Premium" />
+              <KollektionStreifenReihe streifen={streifen} label="BEER Kollektion: Pure, Pro und Premium" />
             </div>
           </section>
         ) : null}

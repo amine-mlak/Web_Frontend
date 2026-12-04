@@ -42,12 +42,12 @@ export const HOME_START_FALLBACK: HomeStart = {
     emphasis: "seit 1981 aus Wolfersdorf.",
     text: "Als Küchenmanufaktur bei Freising planen, fertigen und montieren wir Einbauküchen für München und das Umland – vom ersten Entwurf bis zur letzten Fuge aus einer Hand. Jede Küche entsteht in unserer eigenen Werkstatt: massiv, millimetergenau, gebaut für Jahrzehnte.",
   },
-  collectionTitle: "BEER Collection",
+  collectionTitle: "BEER Kollektion",
   collectionEmphasis: "entdecken",
   strips: [
     {
       id: "collection",
-      name: "BEER Collection",
+      name: "BEER Kollektion",
       line: "",
       text: "Jede BEER Küche wird in Wolfersdorf geplant und gebaut. Pure, Pro und Premium unterscheiden sich in Auswahl und Material.",
       linkLabel: "Beispiele aus allen Kollektionen ansehen",

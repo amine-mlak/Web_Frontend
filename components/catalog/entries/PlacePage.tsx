@@ -20,7 +20,7 @@ export default function PlacePage({ hub }: { hub: PresentedTopic }) {
     : en
       ? "Kitchens built here"
       : "Küchen, die hier stehen";
-  const more = hub.housesElsewhere ? { href: "/projekte", label: en ? "All projects" : "Alle Projekte" } : undefined;
+  const more = hub.housesElsewhere ? { href: "/projekte", label: en ? "All references" : "Alle Referenzen" } : undefined;
   const showcase = <KitchenShowcase hub={hub} title={houses} more={more} />;
 
   return (

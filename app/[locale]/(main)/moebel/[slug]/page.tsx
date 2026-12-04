@@ -73,7 +73,7 @@ export default async function FurniturePage({
         page={source}
         faqTheme="moebel"
         labels={{
-          houses: en ? "From these houses" : "Aus diesen Häusern",
+          houses: en ? "From these references" : "Aus diesen Referenzen",
           more: en ? "More furniture from the workshop" : "Weitere Möbel aus der Werkstatt",
           secondaryHref: "/ausstellung",
           secondaryLabel: en ? "Visit the showroom" : "Ausstellung besuchen",

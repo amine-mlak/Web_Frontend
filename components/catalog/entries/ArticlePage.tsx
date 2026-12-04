@@ -65,7 +65,7 @@ const TOPIC_LINKS: Record<Locale, Record<string, { href: string; label: string }
     kosten: [
       { href: "/beratung", label: "Küche planen" },
       { href: "/faq/kosten", label: "Fragen zu Kosten" },
-      { href: "/projekte", label: "Projekte" },
+      { href: "/projekte", label: "Referenzen" },
     ],
     planung: [
       { href: "/beratung", label: "Küche planen" },
@@ -92,7 +92,7 @@ const TOPIC_LINKS: Record<Locale, Record<string, { href: string; label: string }
     kosten: [
       { href: "/beratung", label: "Plan your kitchen" },
       { href: "/faq/kosten", label: "Questions on cost" },
-      { href: "/projekte", label: "Projects" },
+      { href: "/projekte", label: "References" },
     ],
     planung: [
       { href: "/beratung", label: "Plan your kitchen" },

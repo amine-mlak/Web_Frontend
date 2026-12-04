@@ -23,7 +23,7 @@ const PROFILE = [
 
 const HUB_LINES: [path: string, name: string, fallback: string][] = [
   ["/kuechen", "Küchen", "Küchen nach Form, Stil, Farbe, mit Insel und besondere Lösungen wie Edelstahl"],
-  ["/projekte", "Projekte", "Gebaute Küchen mit Ort, Jahr, Fotos, Materialien und Geräten"],
+  ["/projekte", "Referenzen", "Gebaute Küchen mit Ort, Jahr, Fotos, Materialien und Geräten"],
   ["/material", "Material", "Fronten, Arbeitsplatten, Innenleben und Spülen"],
   ["/geraete", "Geräte", "Einbaugeräte zum Kochen, Backen, Kühlen und Spülen"],
   ["/marken", "Marken", "Gerätemarken, die BEER in Küchen einplant"],
@@ -163,7 +163,7 @@ function sections(site: Site) {
     if (lines.length) out.push("", `## ${title}`, "", ...lines);
   };
 
-  section("Wichtigste Seiten", [link("Startseite", "/", "Überblick über Küchen, Projekte und den Ablauf"), ...hubLines(catalog.pages, HUB_LINES)]);
+  section("Wichtigste Seiten", [link("Startseite", "/", "Überblick über Küchen, Referenzen und den Ablauf"), ...hubLines(catalog.pages, HUB_LINES)]);
 
   for (const cluster of KITCHEN_CLUSTERS) {
     const topics = catalog.topics
@@ -194,7 +194,7 @@ function sections(site: Site) {
   section("Marken", catalog.brands.filter((item) => listed(`/marken/${item.slug}`, item.seo)).map((item) => link(item.name, `/marken/${item.slug}`, describe(item))));
   section("Möbel nach Maß", catalog.furniture.filter((item) => listed(`/moebel/${item.slug}`, item.seo)).map((item) => link(item.name, `/moebel/${item.slug}`, describe(item))));
   section(
-    "Projekte: gebaute Küchen",
+    "Referenzen: gebaute Küchen",
     catalog.projects
       .filter((item) => listed(`/projekte/${item.slug}`, item.seo))
       .map((item) => link(item.title, `/projekte/${item.slug}`, [[item.place, item.year].filter(Boolean).join(", "), describe(item)].filter(Boolean).join(". "))),

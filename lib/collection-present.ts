@@ -115,7 +115,7 @@ const POINTS_DE: Record<string, string[]> = {
   "Vorher klären": ["Vier, fünf Fragen", "Danach das Gespräch", "Zeichnen tun wir später"],
   Werkstatt: ["Jedes Element als Einzelstück", "Aufmaß, Fertigung, Montage", "Eine Verantwortung"],
   "Wenige Aufträge": ["Kapazität ist Qualität", "Keine Serie nebenan", "Zeit in der Manufaktur"],
-  "Häuser, nicht Hallen": ["Was wir zeigen, steht", "Ort, Jahr, Stein, Gerät", "Kein Showraum aus der Halle"],
+  "Referenzen, nicht Hallen": ["Was wir zeigen, steht", "Ort, Jahr, Stein, Gerät", "Kein Showraum aus der Halle"],
   Regionen: ["Ausstellung in Wolfersdorf", "München und Umland", "Bis etwa 200 Kilometer"],
 };
 
@@ -147,7 +147,7 @@ const POINTS_EN: Record<string, string[]> = {
   "Clear first": ["Four or five questions", "Then the conversation", "Drawing comes later"],
   "The shop": ["Every element a one-off", "Survey, making, fitting", "One responsibility"],
   "Few commissions": ["Capacity is quality", "No series next door", "Time in the workshop"],
-  "Houses, not halls": ["What we show stands", "Place, year, stone, kit", "No hall show kitchen"],
+  "References, not halls": ["What we show stands", "Place, year, stone, kit", "No hall show kitchen"],
   Cost: ["No brochure figure", "Stone, measure, time", "A frame in the first talk"],
   Planning: ["Talk, survey, approval", "A visualisation is an approach", "Binding after the measure"],
   Appliances: ["Downdraft or hood", "Name the performance honestly", "Open rooms need air"],

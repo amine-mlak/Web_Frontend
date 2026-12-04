@@ -288,11 +288,11 @@ const de: Record<CollectionHubId, CollectionHubCopy> = {
   },
   projekte: {
     eyebrow: "Referenzen",
-    title: "Projekte",
-    emphasis: "in Häusern.",
+    title: "Referenzen",
+    emphasis: "aus unserer Werkstatt.",
     lede: "Keine Showküche aus der Halle. Küchen, die stehen — mit Ort, Jahr, Stein und Gerät.",
     statement:
-      "Jedes Projekt ist ein Unikat. Deshalb zeigen wir wenige, und die vollständig: Material, Form, die Entscheidung gegen eine Insel, wenn der Raum sie nicht trug.",
+      "Jede Referenz ist ein Unikat. Deshalb zeigen wir wenige, und die vollständig: Material, Form, die Entscheidung gegen eine Insel, wenn der Raum sie nicht trug.",
     statementNote: "Ausstellung zum Anfassen. Die gebauten Küchen zum Verstehen.",
     heroImage: "/kitchens/stile-holz.jpg",
     heroAlt: "Wohnküche in Eiche und Stein",
@@ -512,7 +512,7 @@ const de: Record<CollectionHubId, CollectionHubCopy> = {
       },
       {
         href: "/projekte",
-        title: "Häuser, nicht Hallen",
+        title: "Referenzen, nicht Hallen",
         text: "Referenzen in München, Freising, Erding. Was wir zeigen, steht. Was wir nicht zeigen, gehört den Bewohnern.",
         image: "/kitchens/stile-landhaus.jpg",
         alt: "Küche in einem Haus",
@@ -763,11 +763,11 @@ const en: Record<CollectionHubId, CollectionHubCopy> = {
   },
   projekte: {
     eyebrow: "References",
-    title: "Projects",
-    emphasis: "in houses.",
+    title: "References",
+    emphasis: "from our workshop.",
     lede: "Not a hall of show kitchens. Kitchens that stand — with place, year, stone and appliance.",
     statement:
-      "Every project is a one-off. That is why we show few, and those in full: material, layout, the decision against an island when the room would not carry it.",
+      "Every reference is a one-off. That is why we show few, and those in full: material, layout, the decision against an island when the room would not carry it.",
     statementNote: "The showroom is for touching. The built kitchens are for understanding.",
     heroImage: "/kitchens/stile-holz.jpg",
     heroAlt: "Living kitchen in oak and stone",
@@ -987,7 +987,7 @@ const en: Record<CollectionHubId, CollectionHubCopy> = {
       },
       {
         href: "/projekte",
-        title: "Houses, not halls",
+        title: "References, not halls",
         text: "References in Munich, Freising, Erding. What we show stands. What we do not show belongs to the people who live there.",
         image: "/kitchens/stile-landhaus.jpg",
         alt: "Kitchen in a house",

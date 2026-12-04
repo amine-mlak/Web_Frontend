@@ -33,7 +33,7 @@ function FeatureText({
           <p className={`${wide ? "" : "mt-5"} max-w-md font-sans text-[16px] leading-relaxed text-muted`}>{feature.intro}</p>
         ) : null}
         <LocaleLink href={feature.href} className="btn-quiet mt-7">
-          {en ? "View the project" : "Projekt ansehen"}
+          {en ? "View the reference" : "Referenz ansehen"}
         </LocaleLink>
         {feature.links.length ? (
           <p className="mt-8 max-w-md font-sans text-[14px] leading-relaxed text-muted">

@@ -10,16 +10,16 @@ import { photoKey } from "@/lib/utils";
 const COPY = {
   de: {
     discover: "Entdecken",
-    projects: (count: number) => `${count} ${count === 1 ? "Projekt" : "Projekte"}`,
-    houses: "Küchen aus unseren Projekten",
-    allProjects: "Alle Projekte",
+    projects: (count: number) => `${count} ${count === 1 ? "Referenz" : "Referenzen"}`,
+    houses: "Küchen aus unseren Referenzen",
+    allProjects: "Alle Referenzen",
     more: "Weitere Küchenwelten",
   },
   en: {
     discover: "Discover",
-    projects: (count: number) => `${count} ${count === 1 ? "project" : "projects"}`,
-    houses: "Kitchens from our projects",
-    allProjects: "All projects",
+    projects: (count: number) => `${count} ${count === 1 ? "reference" : "references"}`,
+    houses: "Kitchens from our references",
+    allProjects: "All references",
     more: "More kitchen worlds",
   },
 } as const;

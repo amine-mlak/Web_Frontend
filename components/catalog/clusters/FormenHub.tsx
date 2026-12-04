@@ -13,14 +13,14 @@ import { photoKey } from "@/lib/utils";
 const COPY = {
   de: {
     open: (name: string) => `${name} ansehen`,
-    houses: "Küchen aus unseren Projekten",
-    allProjects: "Alle Projekte",
+    houses: "Küchen aus unseren Referenzen",
+    allProjects: "Alle Referenzen",
     worlds: "Weitere Küchenwelten",
   },
   en: {
     open: (name: string) => `See ${name.charAt(0).toLowerCase()}${name.slice(1)}`,
-    houses: "Kitchens from our projects",
-    allProjects: "All projects",
+    houses: "Kitchens from our references",
+    allProjects: "All references",
     worlds: "More kitchen worlds",
   },
 } as const;

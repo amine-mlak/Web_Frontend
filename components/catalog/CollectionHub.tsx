@@ -142,7 +142,7 @@ export default async function CollectionHub({
           <HouseLine
             houses={houses}
             title={housesTitle[locale === "en" ? "en" : "de"]}
-            more={{ href: "/projekte", label: locale === "en" ? "All projects" : "Alle Projekte" }}
+            more={{ href: "/projekte", label: locale === "en" ? "All references" : "Alle Referenzen" }}
           />
         </div>
       ) : null}

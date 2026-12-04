@@ -9,7 +9,7 @@ import type { Locale } from "@/lib/i18n";
 const UI: Record<Locale, Record<string, string>> = {
   de: {
     title: "Newsletter",
-    text: "Neue Küchen aus unseren Projekten, Termine in der Ausstellung und was sich in Wolfersdorf tut. Etwa einmal im Monat.",
+    text: "Neue Küchen aus unseren Referenzen, Termine in der Ausstellung und was sich in Wolfersdorf tut. Etwa einmal im Monat.",
     email: "E-Mail-Adresse",
     name: "Vorname (freiwillig)",
     privacy: "Mehr dazu in der",
@@ -24,7 +24,7 @@ const UI: Record<Locale, Record<string, string>> = {
   },
   en: {
     title: "Newsletter",
-    text: "New kitchens from our projects, dates in the showroom and news from Wolfersdorf. About once a month.",
+    text: "New kitchens from our references, dates in the showroom and news from Wolfersdorf. About once a month.",
     email: "E-mail address",
     name: "First name (optional)",
     privacy: "More in the",

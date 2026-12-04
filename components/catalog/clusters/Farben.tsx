@@ -24,8 +24,8 @@ function isLight(hex: string) {
 }
 
 function projectCount(count: number, locale: PresentedCluster["locale"]) {
-  if (locale === "en") return `${count} ${count === 1 ? "project" : "projects"}`;
-  return `${count} ${count === 1 ? "Projekt" : "Projekte"}`;
+  if (locale === "en") return `${count} ${count === 1 ? "reference" : "references"}`;
+  return `${count} ${count === 1 ? "Referenz" : "Referenzen"}`;
 }
 
 /**
@@ -212,8 +212,8 @@ function ColourProjects({ hub, more }: { hub: PresentedTopic; more?: boolean }) 
       ? `More ${name}`
       : `Weitere ${name}`
     : en
-      ? `${hub.heroAlt} from our projects`
-      : `${hub.heroAlt} aus unseren Projekten`;
+      ? `${hub.heroAlt} from our references`
+      : `${hub.heroAlt} aus unseren Referenzen`;
   return (
     <section className="border-t border-line px-5 py-16 sm:px-8 lg:px-gutter lg:py-20" aria-labelledby="farben-projekte">
       <h2 id="farben-projekte" className="t-section text-ink">
@@ -227,7 +227,7 @@ function ColourProjects({ hub, more }: { hub: PresentedTopic; more?: boolean }) 
       {rest.length ? (
         <details className="group/more mt-12">
           <summary className="btn-quiet cursor-pointer list-none group-open/more:hidden [&::-webkit-details-marker]:hidden">
-            {en ? `Show all ${houses.length} projects` : `Alle ${houses.length} Projekte zeigen`}
+            {en ? `Show all ${houses.length} references` : `Alle ${houses.length} Referenzen zeigen`}
           </summary>
           <ul className={GRID}>
             {rest.map((house) => (

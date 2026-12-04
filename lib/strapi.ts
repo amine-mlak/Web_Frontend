@@ -614,7 +614,7 @@ function mapKachelnContent(data?: {
     eyebrow: data.eyebrow?.trim() || "Die Kacheln · Geteilte Bildtafeln",
     intro:
       data.intro?.trim() ||
-      "Keine Liste – Tafeln. Zur Hälfte das Projekt, zur Hälfte Material und Farbe. So wird die Wahl der Küchenfarbe zum Erlebnis.",
+      "Keine Liste – Tafeln. Zur Hälfte die Referenz, zur Hälfte Material und Farbe. So wird die Wahl der Küchenfarbe zum Erlebnis.",
     colors,
   };
 }

@@ -25,7 +25,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const project = findBySlug(await fetchProjects(), slug);
   if (!project) {
-    return { title: "Projekt | BEER Küchenmanufaktur" };
+    return { title: "Referenz | BEER Küchenmanufaktur" };
   }
   return pageMetadata({
     title: brandedTitle(project.title),

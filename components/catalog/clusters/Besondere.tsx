@@ -8,7 +8,7 @@ import TopicReading from "@/components/catalog/clusters/TopicReading";
 import { PageGuide, PageQuestions } from "@/components/catalog/PageDepth";
 
 function housesTitle(locale: PresentedCluster["locale"]) {
-  return locale === "en" ? "Projects with this solution" : "Projekte mit dieser Lösung";
+  return locale === "en" ? "References with this solution" : "Referenzen mit dieser Lösung";
 }
 
 export function BesondereTopic({ hub, slug }: { hub: PresentedTopic; slug: string }) {

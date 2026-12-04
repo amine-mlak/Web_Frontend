@@ -10,7 +10,7 @@ import { PageGuide, PageQuestions } from "@/components/catalog/PageDepth";
 import { formSketch, type FormSketch } from "@/lib/form-sketches";
 
 function housesTitle(locale: PresentedCluster["locale"]) {
-  return locale === "en" ? "Projects with this layout" : "Projekte mit diesem Grundriss";
+  return locale === "en" ? "References with this layout" : "Referenzen mit diesem Grundriss";
 }
 
 const formOf = (href: string) => href.split("/").pop() ?? "";

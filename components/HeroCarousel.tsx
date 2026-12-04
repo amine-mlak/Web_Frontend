@@ -110,7 +110,7 @@ export default function HeroCarousel({
           : "relative isolate h-[320px] w-full overflow-hidden bg-nacht sm:h-[48vh] lg:h-dvh"
       }
       aria-roledescription="carousel"
-      aria-label="Küchenprojekte"
+      aria-label="Referenzen"
     >
       {panel ? null : (
         <h1 className="sr-only">
