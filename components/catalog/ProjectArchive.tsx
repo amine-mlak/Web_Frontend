@@ -145,7 +145,7 @@ function FormIcon({ slug }: { slug: string }) {
       </>
     );
   return (
-    <svg viewBox="0 0 44 40" aria-hidden="true" className="h-11 w-12 fill-none stroke-bronze" strokeWidth="1.3">
+    <svg viewBox="0 0 44 40" aria-hidden="true" className="h-6 w-7 fill-none stroke-bronze sm:h-11 sm:w-12" strokeWidth="1.3">
       {shape}
     </svg>
   );
@@ -202,13 +202,13 @@ export default function ProjectArchive({
   // Motion only answers a click or a key, never the page waking up with a choice in its address.
   const byVisitor = useRef(false);
   const panelHeight = useRef(0);
-  const isOpen = Boolean(openGroup);
-  const wasOpen = useRef(isOpen);
+  const lastOpen = useRef(openParam);
+  const rowRef = useRef<HTMLUListElement>(null);
   const lastTag = useRef(tag);
 
   const openPanel = (param: string | null) => {
     byVisitor.current = true;
-    panelHeight.current = panel.current?.offsetHeight ?? panelHeight.current;
+    panelHeight.current = openParam ? (panel.current?.offsetHeight ?? 0) : 0;
     setPicked(param);
   };
   const pick = (param: string, slug: string) => {
@@ -228,17 +228,31 @@ export default function ProjectArchive({
     tab?.focus({ preventScroll: true });
   };
 
-  // The panel is a block of fixed height in the page. Opening and closing changes the layout
-  // once; the panel fades in and what stands under it glides to its new place (transform only).
+  // The panel is a block in the page. Opening, closing and (on phones, where each panel is only
+  // as tall as its choices) switching changes the layout once; what stands under the panel then
+  // glides to its new place and the choices fade in. Transform and opacity only, never a height.
   useLayoutEffect(() => {
-    if (wasOpen.current === isOpen) return;
-    wasOpen.current = isOpen;
+    if (lastOpen.current === openParam) return;
+    lastOpen.current = openParam;
+    const before = panelHeight.current;
+    const after = openParam ? (panel.current?.offsetHeight ?? 0) : 0;
+    panelHeight.current = after;
     if (!byVisitor.current || calm()) return;
-    const height = isOpen ? (panel.current?.offsetHeight ?? 0) : panelHeight.current;
-    if (!height) return;
-    below.current?.animate([{ transform: `translateY(${isOpen ? -height : height}px)` }, { transform: "translateY(0)" }], MOTION);
-    if (isOpen) panel.current?.animate([{ opacity: 0 }, { opacity: 1 }], MOTION);
-  }, [isOpen]);
+    if (after !== before) {
+      below.current?.animate([{ transform: `translateY(${before - after}px)` }, { transform: "translateY(0)" }], MOTION);
+    }
+    if (openParam) {
+      const target = before ? panel.current?.querySelector("[data-on]") : panel.current;
+      target?.animate([{ opacity: 0 }, { opacity: 1 }], MOTION);
+      // On phones the row scrolls sideways: the opened question comes into view, the page stays put.
+      const row = rowRef.current;
+      const tab = document.getElementById(`auswahl-frage-${openParam}`);
+      if (row && tab && row.scrollWidth > row.clientWidth) {
+        const left = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+        row.scrollTo({ left, behavior: calm() ? "auto" : "smooth" });
+      }
+    }
+  }, [openParam]);
   // A choice changes the kitchens in place: the cards stay, the list comes back softly.
   useLayoutEffect(() => {
     if (lastTag.current === tag) return;
@@ -272,20 +286,24 @@ export default function ProjectArchive({
     "--rows-l": Math.ceil(most / COLS.l),
   } as CSSProperties;
 
-  // One entry of the chooser row: the same height and type for all five, bronze with a line
-  // exactly under it when it is the open or chosen one.
+  // One entry of the chooser row. Phones: a quiet pill in a row that scrolls sideways. From
+  // 640 px: a tab of fixed height with a bronze line exactly under it when open or chosen.
   const tab = (on: boolean) =>
     cn(
-      "-mb-px flex h-12 w-full items-center justify-between gap-2.5 border-b-2 font-sans text-[16px] leading-none whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:h-16 sm:w-auto sm:justify-start",
-      on ? "border-bronze text-gold" : "border-transparent text-ink hover:text-gold",
+      "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 font-sans text-[15px] leading-none whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+      "sm:-mb-px sm:h-16 sm:gap-2.5 sm:rounded-none sm:border-0 sm:border-b-2 sm:bg-transparent sm:px-0 sm:text-[16px]",
+      on ? "border-bronze bg-gold-soft text-ink sm:border-bronze sm:text-gold" : "border-line text-ink sm:border-transparent sm:hover:text-gold",
     );
-  // One choice in a panel: every card has the same size, a picture tile on top, name and count below.
-  const choice = (pressed: boolean) =>
+  // One choice in a panel. Phones: a compact line (small picture, name, count). From 640 px: a
+  // card with the picture on top; where a question has few choices, the picture stands beside the text.
+  const choice = (pressed: boolean, wide: boolean) =>
     cn(
-      "flex h-full w-full flex-col rounded-xl border p-2.5 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+      "flex w-full items-center gap-3 rounded-xl border p-2 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+      "sm:h-full sm:flex-col sm:items-stretch sm:gap-0 sm:p-2.5",
+      wide && "lg:flex-row lg:items-center lg:gap-7 lg:p-3",
       pressed ? "border-bronze bg-gold-soft" : "border-line bg-white hover:border-bronze/60",
     );
-  const TILE = "relative block h-20 w-full shrink-0 overflow-hidden rounded-lg sm:h-24";
+  const TILE = "relative block h-10 w-10 shrink-0 overflow-hidden rounded-md sm:h-24 sm:w-full sm:rounded-lg";
 
   return (
     <section id="auswahl" className="scroll-mt-20 bg-paper px-5 pb-20 sm:px-8 lg:px-gutter lg:pb-28" aria-labelledby="referenzen-liste">
@@ -294,43 +312,52 @@ export default function ProjectArchive({
       </Suspense>
 
       {/* The chooser, directly under the page heading: one row with "Alle Referenzen" and the four
-          questions. A question opens its choices in the panel under the row; the panel is the same
-          box for all four, and switching questions only changes what is inside it. */}
+          questions. A question opens its choices in the panel under the row. */}
       <div role="group" aria-label={copy.choose} onKeyDown={onKeyDown} className="relative z-[1] bg-paper">
-        <ul className="grid grid-cols-2 gap-x-6 border-y border-line sm:flex sm:gap-x-8 lg:gap-x-10">
-          <li className="col-span-2 border-b border-line sm:border-0">
-            <button type="button" aria-pressed={!active && !openGroup} onClick={showAll} className={cn(tab(!active && !openGroup), "justify-start")}>
-              <span>{copy.all}</span>
-              <span className="text-[13px] text-muted tabular-nums">{houses.length}</span>
-            </button>
-          </li>
-          {groups.map((group) => {
-            const expanded = openParam === group.param;
-            return (
-              <li key={group.param}>
-                <button
-                  id={`auswahl-frage-${group.param}`}
-                  type="button"
-                  aria-expanded={expanded}
-                  aria-controls="auswahl-liste"
-                  onClick={() => openPanel(expanded ? null : group.param)}
-                  className={tab(expanded || (!openGroup && active?.group.param === group.param))}
-                >
-                  <span>{group.label}</span>
-                  <svg viewBox="0 0 10 6" aria-hidden="true" className={cn("h-[5px] w-[8px] shrink-0 transition-transform duration-200 motion-reduce:transition-none", expanded && "rotate-180")}>
-                    <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.3" />
-                  </svg>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="border-y border-line">
+          <ul
+            ref={rowRef}
+            className="-mx-5 flex gap-2 overflow-x-auto px-5 py-3 [scrollbar-width:none] sm:mx-0 sm:gap-x-8 sm:overflow-visible sm:p-0 lg:gap-x-10 [&::-webkit-scrollbar]:hidden"
+          >
+            <li className="shrink-0">
+              <button type="button" aria-pressed={!active && !openGroup} onClick={showAll} className={tab(!active && !openGroup)}>
+                <span>{copy.all}</span>
+                <span className="text-[13px] text-muted tabular-nums">{houses.length}</span>
+              </button>
+            </li>
+            {groups.map((group) => {
+              const expanded = openParam === group.param;
+              return (
+                <li key={group.param} className="shrink-0">
+                  <button
+                    id={`auswahl-frage-${group.param}`}
+                    type="button"
+                    aria-expanded={expanded}
+                    aria-controls="auswahl-liste"
+                    onClick={() => openPanel(expanded ? null : group.param)}
+                    className={tab(expanded || (!openGroup && active?.group.param === group.param))}
+                  >
+                    <span>{group.label}</span>
+                    <svg viewBox="0 0 10 6" aria-hidden="true" className={cn("h-[5px] w-[8px] shrink-0 transition-transform duration-200 motion-reduce:transition-none", expanded && "rotate-180")}>
+                      <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.3" />
+                    </svg>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
 
-        <div id="auswahl-liste" ref={panel} hidden={!openGroup} style={rows} className="rounded-b-2xl bg-karte p-5 sm:p-7">
-          {/* All four sets of choices lie on top of each other in one place; the open one shows. */}
+        <div id="auswahl-liste" ref={panel} hidden={!openGroup} style={rows} className="rounded-b-2xl bg-karte p-4 sm:p-7">
+          {/* From 640 px all four sets of choices lie on top of each other in one box of one size and
+              the open one shows. On phones only the open set is there, as tall as its choices. */}
           <div className="grid">
             {groups.map((group) => {
               const on = openParam === group.param;
+              // Küchenform keeps its six places. The other questions share the full width between
+              // their choices, so nothing is left empty beside them.
+              const fill = group.param !== "form" && group.filters.length <= COLS.l;
+              const wide = fill && group.filters.length <= 3;
               return (
                 <div
                   key={group.param}
@@ -338,37 +365,51 @@ export default function ProjectArchive({
                   aria-label={group.label}
                   aria-hidden={!on}
                   inert={!on}
-                  className={cn("col-start-1 row-start-1", FADE, on ? "opacity-100" : "pointer-events-none opacity-0")}
+                  data-on={on ? "" : undefined}
+                  className={cn("col-start-1 row-start-1", FADE, on ? "opacity-100" : "pointer-events-none opacity-0 max-sm:hidden")}
                 >
-                  <p className="flex h-12 items-start font-sans text-[15px] leading-6 font-light text-muted sm:h-6">{group.question}</p>
-                  <ul className="mt-4 grid grid-cols-2 [grid-template-rows:repeat(var(--rows-s),12rem)] gap-3 sm:grid-cols-3 sm:[grid-template-rows:repeat(var(--rows-m),12rem)] sm:gap-4 lg:grid-cols-6 lg:[grid-template-rows:repeat(var(--rows-l),12rem)]">
+                  <p className="font-sans text-[14px] leading-5 font-light text-muted sm:h-6 sm:text-[15px] sm:leading-6">{group.question}</p>
+                  <ul
+                    style={fill ? ({ "--n": group.filters.length } as CSSProperties) : undefined}
+                    className={cn(
+                      "mt-3 grid grid-cols-1 gap-1.5 sm:mt-4 sm:grid-cols-3 sm:[grid-template-rows:repeat(var(--rows-m),12rem)] sm:gap-4",
+                      fill
+                        ? "lg:grid-cols-[repeat(var(--n),minmax(0,1fr))] lg:[grid-template-rows:calc(var(--rows-l)*12rem_+_(var(--rows-l)_-_1)*1rem)]"
+                        : "lg:grid-cols-6 lg:[grid-template-rows:repeat(var(--rows-l),12rem)]",
+                    )}
+                  >
                     {group.filters.map((filter) => {
                       const pressed = active?.group.param === group.param && active.filter.slug === filter.slug;
+                      const tile = cn(TILE, fill && (wide ? "lg:h-full lg:w-[46%] lg:flex-none" : "lg:h-auto lg:flex-1"));
                       return (
                         <li key={filter.slug} className="min-w-0">
                           <button
                             type="button"
                             aria-pressed={pressed}
                             onClick={() => (pressed ? pick("", "") : pick(group.param, filter.slug))}
-                            className={choice(pressed)}
+                            className={choice(pressed, wide)}
                           >
                             {group.param === "farbe" ? (
-                              <span aria-hidden="true" className={cn(TILE, "border border-line")} style={{ backgroundColor: swatch(filter) }} />
+                              <span aria-hidden="true" className={cn(tile, "border border-line")} style={{ backgroundColor: swatch(filter) }} />
                             ) : group.param === "form" ? (
-                              <span className={cn(TILE, "flex items-center justify-center border border-line bg-paper")}>
+                              <span className={cn(tile, "flex items-center justify-center border border-line bg-paper")}>
                                 <FormIcon slug={filter.slug} />
                               </span>
                             ) : (
-                              <span className={cn(TILE, "bg-karte")}>
+                              <span className={cn(tile, "bg-karte")}>
                                 {filter.image ? (
-                                  <CmsImage src={filter.image} srcSet={filter.srcSet} alt="" fill loading="lazy" sizes="220px" className="object-cover" />
+                                  <CmsImage src={filter.image} srcSet={filter.srcSet} alt="" fill loading="lazy" sizes="(max-width: 639px) 40px, (max-width: 1023px) 220px, 640px" className="object-cover" />
                                 ) : null}
                               </span>
                             )}
-                            <span className="mt-2.5 block font-sans text-[15px] leading-5 font-medium text-ink">{filter.label}</span>
-                            {filter.line ? <span className="block font-sans text-[13px] leading-[18px] font-light text-muted">{filter.line}</span> : null}
-                            <span className="block font-sans text-[13px] leading-[18px] font-light text-muted tabular-nums">
-                              {filter.count} {filter.count === 1 ? copy.one : copy.many}
+                            <span className={cn("flex min-w-0 flex-1 items-center justify-between gap-3 sm:mt-2.5 sm:block sm:flex-none", wide && "lg:mt-0 lg:flex-1")}>
+                              <span className="block min-w-0">
+                                <span className="block font-sans text-[15px] leading-5 font-medium text-ink">{filter.label}</span>
+                                {filter.line ? <span className="block font-sans text-[13px] leading-[18px] font-light text-muted">{filter.line}</span> : null}
+                              </span>
+                              <span className="block shrink-0 font-sans text-[13px] leading-[18px] font-light text-muted tabular-nums">
+                                {filter.count} {filter.count === 1 ? copy.one : copy.many}
+                              </span>
                             </span>
                           </button>
                         </li>
