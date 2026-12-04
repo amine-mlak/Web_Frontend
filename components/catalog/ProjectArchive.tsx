@@ -207,7 +207,7 @@ export default function ProjectArchive({
   // One entry of the chooser row: bronze with a line under it when it is the open or chosen one.
   const tab = (on: boolean) =>
     cn(
-      "-mb-px inline-flex items-center border-b-2 py-5 font-sans text-[16px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+      "-mb-px inline-flex items-center border-b-2 py-3 font-sans sm:py-5 text-[16px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
       on ? "border-bronze text-gold" : "border-transparent text-ink hover:text-gold",
     );
   const choice = (pressed: boolean) =>
@@ -230,7 +230,7 @@ export default function ProjectArchive({
       {/* The chooser, directly under the page heading: one row with "Alle Referenzen" and the four
           questions; a question opens its choices in a panel under the row. */}
       <div role="group" aria-label={copy.choose}>
-        <ul className="flex flex-wrap items-center gap-x-10 border-y border-line">
+        <ul className="flex flex-wrap items-center gap-x-8 border-y border-line sm:gap-x-10">
           <li>
             <button type="button" aria-pressed={!active && !openGroup} onClick={showAll} className={tab(!active && !openGroup)}>
               {copy.all}
