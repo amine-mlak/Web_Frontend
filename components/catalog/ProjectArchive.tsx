@@ -1,7 +1,8 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from "react";
 import { useSearchParams } from "next/navigation";
+import CmsImage from "@/components/CmsImage";
 import LocaleLink from "@/components/LocaleLink";
 import { Frame } from "@/components/catalog/Frame";
 import { TERMIN_HREF } from "@/lib/cta";
@@ -44,6 +45,16 @@ const COPY = {
 /** Two rows of four at first, three more rows with each "show more". */
 const FIRST = 8;
 const STEP = 12;
+
+/** One motion for the whole chooser: opacity and transform only, never a height. */
+const MOTION = { duration: 200, easing: "cubic-bezier(0.22, 1, 0.36, 1)" } as const;
+const FADE = "transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
+/** Options per row of a panel: phones, from 640 px, from 1024 px. Every panel uses the same grid. */
+const COLS = { s: 2, m: 3, l: 6 } as const;
+
+function calm() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 const SIZES = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw";
 const EYEBROW = "font-sans text-[11px] uppercase tracking-[3px] text-bronze";
@@ -134,7 +145,7 @@ function FormIcon({ slug }: { slug: string }) {
       </>
     );
   return (
-    <svg viewBox="0 0 44 40" aria-hidden="true" className="h-10 w-11 fill-none stroke-bronze" strokeWidth="1.4">
+    <svg viewBox="0 0 44 40" aria-hidden="true" className="h-11 w-12 fill-none stroke-bronze" strokeWidth="1.3">
       {shape}
     </svg>
   );
@@ -184,14 +195,63 @@ export default function ProjectArchive({
     window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : ""));
     notify();
   };
+  // The chooser's parts: the panel, and everything under it (heading, kitchens, "show more").
+  const panel = useRef<HTMLDivElement>(null);
+  const below = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  // Motion only answers a click or a key, never the page waking up with a choice in its address.
+  const byVisitor = useRef(false);
+  const panelHeight = useRef(0);
+  const isOpen = Boolean(openGroup);
+  const wasOpen = useRef(isOpen);
+  const lastTag = useRef(tag);
+
+  const openPanel = (param: string | null) => {
+    byVisitor.current = true;
+    panelHeight.current = panel.current?.offsetHeight ?? panelHeight.current;
+    setPicked(param);
+  };
+  const pick = (param: string, slug: string) => {
+    byVisitor.current = true;
+    choose(param, slug);
+  };
   const showAll = () => {
-    setPicked(null);
+    openPanel(null);
     choose("", "");
   };
+  // Escape closes the panel and hands focus back to the question it belongs to.
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Escape" || !openParam) return;
+    event.preventDefault();
+    const tab = document.getElementById(`auswahl-frage-${openParam}`);
+    openPanel(null);
+    tab?.focus({ preventScroll: true });
+  };
+
+  // The panel is a block of fixed height in the page. Opening and closing changes the layout
+  // once; the panel fades in and what stands under it glides to its new place (transform only).
+  useLayoutEffect(() => {
+    if (wasOpen.current === isOpen) return;
+    wasOpen.current = isOpen;
+    if (!byVisitor.current || calm()) return;
+    const height = isOpen ? (panel.current?.offsetHeight ?? 0) : panelHeight.current;
+    if (!height) return;
+    below.current?.animate([{ transform: `translateY(${isOpen ? -height : height}px)` }, { transform: "translateY(0)" }], MOTION);
+    if (isOpen) panel.current?.animate([{ opacity: 0 }, { opacity: 1 }], MOTION);
+  }, [isOpen]);
+  // A choice changes the kitchens in place: the cards stay, the list comes back softly.
+  useLayoutEffect(() => {
+    if (lastTag.current === tag) return;
+    lastTag.current = tag;
+    if (!byVisitor.current || calm()) return;
+    list.current?.animate([{ opacity: 0.25 }, { opacity: 1 }], MOTION);
+  }, [tag]);
+  useEffect(() => {
+    byVisitor.current = false;
+  });
 
   // "Show more" can disappear once everything is open, so keyboard focus moves on to the first
   // kitchen it added instead of falling back to the top of the page.
-  const list = useRef<HTMLUListElement>(null);
   const focusAt = useRef<number | null>(null);
   const showMore = () => {
     focusAt.current = limit;
@@ -204,22 +264,28 @@ export default function ProjectArchive({
     focusAt.current = null;
   }, [limit]);
 
-  // One entry of the chooser row: bronze with a line under it when it is the open or chosen one.
+  // Every panel has the same rows, taken from the question with the most choices.
+  const most = Math.max(1, ...groups.map((group) => group.filters.length));
+  const rows = {
+    "--rows-s": Math.ceil(most / COLS.s),
+    "--rows-m": Math.ceil(most / COLS.m),
+    "--rows-l": Math.ceil(most / COLS.l),
+  } as CSSProperties;
+
+  // One entry of the chooser row: the same height and type for all five, bronze with a line
+  // exactly under it when it is the open or chosen one.
   const tab = (on: boolean) =>
     cn(
-      "-mb-px inline-flex items-center border-b-2 py-3 font-sans sm:py-5 text-[16px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+      "-mb-px flex h-12 w-full items-center justify-between gap-2.5 border-b-2 font-sans text-[16px] leading-none whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:h-16 sm:w-auto sm:justify-start",
       on ? "border-bronze text-gold" : "border-transparent text-ink hover:text-gold",
     );
+  // One choice in a panel: every card has the same size, a picture tile on top, name and count below.
   const choice = (pressed: boolean) =>
     cn(
-      "h-full w-full rounded-2xl border p-3.5 text-left shadow-[0_1px_3px_rgba(29,29,27,0.06)] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+      "flex h-full w-full flex-col rounded-xl border p-2.5 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
       pressed ? "border-bronze bg-gold-soft" : "border-line bg-white hover:border-bronze/60",
     );
-  const countLine = (value: number) => (
-    <span className="mt-0.5 block font-sans text-[13px] font-light text-muted tabular-nums">
-      {value} {value === 1 ? copy.one : copy.many}
-    </span>
-  );
+  const TILE = "relative block h-20 w-full shrink-0 overflow-hidden rounded-lg sm:h-24";
 
   return (
     <section id="auswahl" className="scroll-mt-20 bg-paper px-5 pb-20 sm:px-8 lg:px-gutter lg:pb-28" aria-labelledby="referenzen-liste">
@@ -228,13 +294,14 @@ export default function ProjectArchive({
       </Suspense>
 
       {/* The chooser, directly under the page heading: one row with "Alle Referenzen" and the four
-          questions; a question opens its choices in a panel under the row. */}
-      <div role="group" aria-label={copy.choose}>
-        <ul className="flex flex-wrap items-center gap-x-8 border-y border-line sm:gap-x-10">
-          <li>
-            <button type="button" aria-pressed={!active && !openGroup} onClick={showAll} className={tab(!active && !openGroup)}>
-              {copy.all}
-              <span className="ml-2 text-[13px] text-muted tabular-nums">{houses.length}</span>
+          questions. A question opens its choices in the panel under the row; the panel is the same
+          box for all four, and switching questions only changes what is inside it. */}
+      <div role="group" aria-label={copy.choose} onKeyDown={onKeyDown} className="relative z-[1] bg-paper">
+        <ul className="grid grid-cols-2 gap-x-6 border-y border-line sm:flex sm:gap-x-8 lg:gap-x-10">
+          <li className="col-span-2 border-b border-line sm:border-0">
+            <button type="button" aria-pressed={!active && !openGroup} onClick={showAll} className={cn(tab(!active && !openGroup), "justify-start")}>
+              <span>{copy.all}</span>
+              <span className="text-[13px] text-muted tabular-nums">{houses.length}</span>
             </button>
           </li>
           {groups.map((group) => {
@@ -242,14 +309,15 @@ export default function ProjectArchive({
             return (
               <li key={group.param}>
                 <button
+                  id={`auswahl-frage-${group.param}`}
                   type="button"
                   aria-expanded={expanded}
                   aria-controls="auswahl-liste"
-                  onClick={() => setPicked(expanded ? null : group.param)}
+                  onClick={() => openPanel(expanded ? null : group.param)}
                   className={tab(expanded || (!openGroup && active?.group.param === group.param))}
                 >
-                  {group.label}
-                  <svg viewBox="0 0 10 6" aria-hidden="true" className={cn("ml-2.5 h-[5px] w-[8px] transition-transform", expanded && "rotate-180")}>
+                  <span>{group.label}</span>
+                  <svg viewBox="0 0 10 6" aria-hidden="true" className={cn("h-[5px] w-[8px] shrink-0 transition-transform duration-200 motion-reduce:transition-none", expanded && "rotate-180")}>
                     <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.3" />
                   </svg>
                 </button>
@@ -258,64 +326,63 @@ export default function ProjectArchive({
           })}
         </ul>
 
-        <div id="auswahl-liste" hidden={!openGroup} className="rounded-b-2xl bg-karte px-5 pt-7 pb-8 sm:px-7">
-          {openGroup ? (
-            <>
-              <p className="font-sans text-[15px] font-light text-muted">{openGroup.question}</p>
-              <ul
-                className={cn(
-                  "mt-5 grid gap-4",
-                  openGroup.param === "kollektion"
-                    ? "sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,19rem))]"
-                    : openGroup.param === "farbe"
-                      ? "sm:grid-cols-2 lg:grid-cols-5"
-                      : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-[repeat(5,minmax(0,13.25rem))]",
-                )}
-              >
-                {openGroup.filters.map((filter) => {
-                  const pressed = active?.group.param === openGroup.param && active.filter.slug === filter.slug;
-                  return (
-                    <li key={filter.slug}>
-                      <button
-                        type="button"
-                        aria-pressed={pressed}
-                        onClick={() => (pressed ? choose("", "") : choose(openGroup.param, filter.slug))}
-                        className={cn(choice(pressed), openGroup.param === "farbe" && "flex items-center gap-4")}
-                      >
-                        {openGroup.param === "stil" && filter.image ? (
-                          <Frame src={filter.image} srcSet={filter.srcSet} alt="" className="mb-3 aspect-[4/3] rounded-lg" sizes="220px" />
-                        ) : null}
-                        {openGroup.param === "form" ? (
-                          <span className="mb-4 block pt-1.5">
-                            <FormIcon slug={filter.slug} />
-                          </span>
-                        ) : null}
-                        {openGroup.param === "farbe" ? (
-                          <span aria-hidden="true" className="block h-12 w-12 shrink-0 rounded-full border border-line" style={{ backgroundColor: swatch(filter) }} />
-                        ) : null}
-                        {openGroup.param === "kollektion" ? (
-                          <span className="block">
-                            <span className="block font-serif text-[32px] leading-[1.1] text-bronze">{filter.label}</span>
-                            <span className="mt-1.5 block font-sans text-[15px] font-medium text-ink">{filter.line}</span>
-                            <span className="mt-2 block font-sans text-[14px] leading-[1.6] font-light text-muted">{filter.text}</span>
-                            <span className="mt-2 block">{countLine(filter.count)}</span>
-                          </span>
-                        ) : (
-                          <span className="block">
-                            <span className="block font-sans text-[15px] leading-[1.3] font-medium text-ink">{filter.label}</span>
-                            {countLine(filter.count)}
-                          </span>
-                        )}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </>
-          ) : null}
+        <div id="auswahl-liste" ref={panel} hidden={!openGroup} style={rows} className="rounded-b-2xl bg-karte p-5 sm:p-7">
+          {/* All four sets of choices lie on top of each other in one place; the open one shows. */}
+          <div className="grid">
+            {groups.map((group) => {
+              const on = openParam === group.param;
+              return (
+                <div
+                  key={group.param}
+                  role="group"
+                  aria-label={group.label}
+                  aria-hidden={!on}
+                  inert={!on}
+                  className={cn("col-start-1 row-start-1", FADE, on ? "opacity-100" : "pointer-events-none opacity-0")}
+                >
+                  <p className="flex h-12 items-start font-sans text-[15px] leading-6 font-light text-muted sm:h-6">{group.question}</p>
+                  <ul className="mt-4 grid grid-cols-2 [grid-template-rows:repeat(var(--rows-s),12rem)] gap-3 sm:grid-cols-3 sm:[grid-template-rows:repeat(var(--rows-m),12rem)] sm:gap-4 lg:grid-cols-6 lg:[grid-template-rows:repeat(var(--rows-l),12rem)]">
+                    {group.filters.map((filter) => {
+                      const pressed = active?.group.param === group.param && active.filter.slug === filter.slug;
+                      return (
+                        <li key={filter.slug} className="min-w-0">
+                          <button
+                            type="button"
+                            aria-pressed={pressed}
+                            onClick={() => (pressed ? pick("", "") : pick(group.param, filter.slug))}
+                            className={choice(pressed)}
+                          >
+                            {group.param === "farbe" ? (
+                              <span aria-hidden="true" className={cn(TILE, "border border-line")} style={{ backgroundColor: swatch(filter) }} />
+                            ) : group.param === "form" ? (
+                              <span className={cn(TILE, "flex items-center justify-center border border-line bg-paper")}>
+                                <FormIcon slug={filter.slug} />
+                              </span>
+                            ) : (
+                              <span className={cn(TILE, "bg-karte")}>
+                                {filter.image ? (
+                                  <CmsImage src={filter.image} srcSet={filter.srcSet} alt="" fill loading="lazy" sizes="220px" className="object-cover" />
+                                ) : null}
+                              </span>
+                            )}
+                            <span className="mt-2.5 block font-sans text-[15px] leading-5 font-medium text-ink">{filter.label}</span>
+                            {filter.line ? <span className="block font-sans text-[13px] leading-[18px] font-light text-muted">{filter.line}</span> : null}
+                            <span className="block font-sans text-[13px] leading-[18px] font-light text-muted tabular-nums">
+                              {filter.count} {filter.count === 1 ? copy.one : copy.many}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 
+      <div ref={below}>
       <div className="mt-12 flex flex-wrap items-baseline gap-x-4 gap-y-2 lg:mt-14">
         <h2 id="referenzen-liste" className="font-serif text-[30px] leading-[1.2] font-medium text-ink lg:text-[34px]">
           {active ? active.filter.heading : copy.all}
@@ -384,6 +451,7 @@ export default function ProjectArchive({
             {copy.more}
           </button>
         ) : null}
+      </div>
       </div>
     </section>
   );

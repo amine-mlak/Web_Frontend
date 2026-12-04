@@ -24,7 +24,7 @@ export type ArchiveFilter = {
   label: string;
   heading: string;
   count: number;
-  /** Küchenstil: a photo. Küchenfarbe: the colour. Kollektion: its line and short text. */
+  /** Küchenstil and Kollektion: a photo of one of their kitchens. Küchenfarbe: the colour. Kollektion: its line and short text. */
   image?: string;
   srcSet?: string;
   hex?: string;
@@ -203,6 +203,7 @@ export function projectArchive(projects: Project[], locale: Locale) {
       count: counts.get(`${KOLLEKTIONEN.param}:${item.slug}`) ?? 0,
       line: item.line[lang] as string,
       text: item.short[lang] as string,
+      ...photoOf(`${KOLLEKTIONEN.param}:${item.slug}`),
     }))
     .filter((filter) => filter.count > 0);
   if (collectionFilters.length > 0) {
