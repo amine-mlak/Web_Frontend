@@ -3,7 +3,6 @@ import StartHero from "@/components/beispiel/StartHero";
 import { Abschluss } from "@/components/beispiel/Rahmen";
 import { body, eyebrow, h2, kursiv, wide } from "@/components/beispiel/stil";
 import CmsImage from "@/components/CmsImage";
-import InstagramFeed from "@/components/InstagramFeed";
 import LocaleLink from "@/components/LocaleLink";
 import { fetchProjects } from "@/lib/catalog-api";
 import { projectHref } from "@/lib/catalog";
@@ -168,8 +167,6 @@ export default async function InspirationPage() {
         label={content.closing.buttonLabel}
       />
 
-      {/* Instagram: the template shows it; BEER has been asked whether it stays (BEER-55). */}
-      <InstagramFeed />
     </main>
   );
 }

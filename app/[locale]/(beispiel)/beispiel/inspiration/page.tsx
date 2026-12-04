@@ -3,7 +3,6 @@ import { Abschluss, BeispielFooter, BeispielHeader } from "@/components/beispiel
 import { body, eyebrow, h2, kursiv, wide } from "@/components/beispiel/stil";
 import CmsImage from "@/components/CmsImage";
 import FotoWechsel from "@/components/beispiel/FotoWechsel";
-import InstagramFeed from "@/components/InstagramFeed";
 import LocaleLink from "@/components/LocaleLink";
 import { fetchProjects } from "@/lib/catalog-api";
 import FragenListe from "@/components/beispiel/FragenListe";
@@ -222,8 +221,6 @@ export default async function BeispielInspiration() {
           label="Ideengespräch vereinbaren"
         />
 
-        {/* Instagram: the template shows it; BEER has been asked whether it stays (BEER-55). */}
-        <InstagramFeed />
       </main>
 
       <BeispielFooter />

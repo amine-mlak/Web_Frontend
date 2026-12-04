@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import CollectionHub from "@/components/catalog/CollectionHub";
 import ProjectArchive from "@/components/catalog/ProjectArchive";
-import InstagramFeed from "@/components/InstagramFeed";
 import { collectionHubMetadata } from "@/lib/collection-hubs";
 import { fetchProjects } from "@/lib/catalog-api";
 import { getRequestLocale } from "@/lib/locale";
@@ -16,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ProjektePage() {
   const locale = await getRequestLocale();
   const projects = await fetchProjects();
-  // The newest house opens the page, the next four stand below it.
+  // The newest kitchen is the photo behind the heading; the first five name the page for search engines.
   const featured = projects.slice(0, 5).map((project) => ({
     href: `/projekte/${project.slug}`,
     title: project.title,
@@ -26,20 +25,13 @@ export default async function ProjektePage() {
     alt: project.title,
     meta: [project.place, project.year].filter(Boolean).join(" · "),
   }));
-  // All other houses wait in an archive that opens on request and can be narrowed down by style, colour, layout and detail.
-  const archive = projectArchive(projects, locale, featured.length);
+  // Every reference kitchen, with the chooser directly under the heading: all, style, colour, form, collection.
+  // A choice is part of the address: /projekte?kollektion=pro, ?stil=landhaus, ?farbe=weiss, ?form=u-form.
+  const archive = projectArchive(projects, locale);
 
-  // The Instagram feed belongs to the homepage and the projects, not to every page.
   return (
-    <>
-      <CollectionHub
-        id="projekte"
-        locale={locale}
-        branches={featured.length > 0 ? featured : undefined}
-      >
-        <ProjectArchive houses={archive.houses} groups={archive.groups} locale={locale} />
-      </CollectionHub>
-      <InstagramFeed />
-    </>
+    <CollectionHub id="projekte" locale={locale} branches={featured.length > 0 ? featured : undefined}>
+      <ProjectArchive houses={archive.houses} groups={archive.groups} locale={locale} />
+    </CollectionHub>
   );
 }

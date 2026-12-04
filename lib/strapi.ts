@@ -10,7 +10,6 @@ import type { ApplianceBrandLogo } from "@/lib/appliance-media";
 import { mapSeo, SEO_POPULATE, type CmsSeo } from "@/lib/cms-seo";
 import { footerFallback, type FooterContent, type SocialIcon } from "@/lib/footer";
 import { DEFAULT_LOCALE } from "@/lib/i18n";
-import type { InstagramPost } from "@/lib/instagram";
 import { getRequestLocale } from "@/lib/locale";
 import { menuPanels, type MenuPanel } from "@/lib/navigation";
 
@@ -1437,24 +1436,3 @@ export async function fetchBrandLogos(): Promise<ApplianceBrandLogo[]> {
     .filter((brand): brand is ApplianceBrandLogo => brand !== null);
 }
 
-type StrapiInstagramPost = {
-  link?: string;
-  beschreibung?: string | null;
-  bild?: StrapiMedia | null;
-};
-
-/** The Instagram strip from the CMS single type "Instagram" (list of posts, in its order); empty without one. */
-export async function fetchInstagramPosts(): Promise<InstagramPost[]> {
-  const payload = await strapiGet<{ data?: { beitraege?: StrapiInstagramPost[] } }>("/api/instagram", {
-    locale: DEFAULT_LOCALE,
-    "populate[beitraege][populate]": "bild",
-  });
-  return (payload?.data?.beitraege ?? [])
-    .map((entry) => ({
-      // A quarter-width tile: the responsive set tops out at its own small widths there.
-      ...strapiResponsiveImage(entry.bild, { srcWidth: 640 }),
-      href: entry.link?.trim() ?? "",
-      alt: entry.beschreibung?.trim() || entry.bild?.alternativeText?.trim() || "",
-    }))
-    .filter((post) => post.src && post.href);
-}

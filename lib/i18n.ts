@@ -27,10 +27,6 @@ export const chromeCopy: Record<
     home: string;
     overview: string;
     kitchenColours: string;
-    instagramTitle: string;
-    instagramFollow: string;
-    instagramMore: string;
-    instagramOpen: string;
     discover: string;
   }
 > = {
@@ -43,10 +39,6 @@ export const chromeCopy: Record<
     home: "Startseite",
     overview: "Übersicht",
     kitchenColours: "Küchenfarben",
-    instagramTitle: "Täglich neue Ideen",
-    instagramFollow: "Folgen",
-    instagramMore: "Mehr auf\nInstagram",
-    instagramOpen: "auf Instagram öffnen",
     discover: "Küchenwelten entdecken",
   },
   en: {
@@ -58,10 +50,6 @@ export const chromeCopy: Record<
     home: "Home",
     overview: "Overview",
     kitchenColours: "Kitchen colours",
-    instagramTitle: "New ideas every day",
-    instagramFollow: "Follow",
-    instagramMore: "More on\nInstagram",
-    instagramOpen: "Open on Instagram",
     discover: "Discover kitchen worlds",
   },
 };
