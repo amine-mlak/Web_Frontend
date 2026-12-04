@@ -404,10 +404,12 @@ export default function ProjectArchive({
                             )}
                             <span className={cn("flex min-w-0 flex-1 items-center justify-between gap-3 sm:mt-2.5 sm:block sm:flex-none", wide && "lg:mt-0 lg:flex-1")}>
                               <span className="block min-w-0">
-                                <span className="block font-sans text-[15px] leading-5 font-medium text-ink">{filter.label}</span>
-                                {filter.line ? <span className="block font-sans text-[13px] leading-[18px] font-light text-muted">{filter.line}</span> : null}
+                                <span className={cn("block font-sans text-[15px] leading-5 font-medium text-ink", wide && "lg:font-serif lg:text-[32px] lg:leading-[1.1] lg:font-normal lg:text-bronze")}>{filter.label}</span>
+                                {filter.line ? (
+                                  <span className={cn("block font-sans text-[13px] leading-[18px] font-light text-muted", wide && "lg:mt-2 lg:text-[15px] lg:leading-5 lg:font-medium lg:text-ink")}>{filter.line}</span>
+                                ) : null}
                               </span>
-                              <span className="block shrink-0 font-sans text-[13px] leading-[18px] font-light text-muted tabular-nums">
+                              <span className={cn("block shrink-0 font-sans text-[13px] leading-[18px] font-light text-muted tabular-nums", wide && "lg:mt-2")}>
                                 {filter.count} {filter.count === 1 ? copy.one : copy.many}
                               </span>
                             </span>
