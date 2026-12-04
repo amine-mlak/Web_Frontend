@@ -6,82 +6,160 @@ export type ArchiveHouse = {
   title: string;
   image: string;
   srcSet?: string;
-  /** The place when it is a real one, then what the kitchen is, in two or three words. */
-  meta: string;
+  /** The pill on the photo: "Kollektion Pro". Empty while the kitchen has no collection. */
+  pill: string;
+  /** The small line over the name: kitchen form and place ("Kochinsel · Freising"), as far as known. */
+  kicker: string;
+  /** Fronts, worktop and appliance brands from the kitchen's own facts ("Eiche · Naturstein · Bora, Miele"). */
+  facts: string;
+  /** Who designed the kitchen. Empty while nobody is picked in the CMS. */
+  designer: string;
   /** What the kitchen shows, as "row:slug" ("stil:landhaus", "kollektion:pro"); the choices match on them. */
   tags: string[];
 };
 
-export type ArchiveFilter = { slug: string; label: string; count: number };
-/** One row of choices. `param` is its name in the address: /projekte?kollektion=pro. */
-export type ArchiveGroup = { param: string; label: string; filters: ArchiveFilter[] };
+export type ArchiveFilter = {
+  slug: string;
+  /** The name on the choice and over the list once it is chosen ("Landhausküchen", "Kollektion Pro"). */
+  label: string;
+  heading: string;
+  count: number;
+  /** Küchenstil: a photo. Küchenfarbe: the colour. Kollektion: its line and short text. */
+  image?: string;
+  srcSet?: string;
+  hex?: string;
+  line?: string;
+  text?: string;
+};
+/** One question of the chooser. `param` is its name in the address: /projekte?kollektion=pro. */
+export type ArchiveGroup = {
+  param: "stil" | "farbe" | "form" | "kollektion";
+  label: string;
+  question: string;
+  filters: ArchiveFilter[];
+};
 
-/** The rows of the chooser, in BEER's order and wording. Islands are a question of layout, so they sit with the forms. */
-const GROUPS: { param: string; clusters: KitchenClusterSlug[]; de: string; en: string }[] = [
-  { param: "stil", clusters: ["stile"], de: "Küchenstil", en: "Kitchen style" },
-  { param: "farbe", clusters: ["farben"], de: "Küchenfarbe", en: "Kitchen colour" },
-  { param: "form", clusters: ["formen", "inseln"], de: "Küchenform", en: "Kitchen layout" },
+/** The questions of the chooser, in BEER's order and wording. Islands are a question of layout, so they sit with the forms. */
+const GROUPS: {
+  param: "stil" | "farbe" | "form";
+  clusters: KitchenClusterSlug[];
+  de: string;
+  en: string;
+  question: { de: string; en: string };
+}[] = [
+  {
+    param: "stil",
+    clusters: ["stile"],
+    de: "Küchenstil",
+    en: "Kitchen style",
+    question: { de: "Welcher Stil gefällt Ihnen?", en: "Which style do you like?" },
+  },
+  {
+    param: "farbe",
+    clusters: ["farben"],
+    de: "Küchenfarbe",
+    en: "Kitchen colour",
+    question: { de: "Welche Farbe soll Ihre Küche prägen?", en: "Which colour should shape your kitchen?" },
+  },
+  {
+    param: "form",
+    clusters: ["formen", "inseln"],
+    de: "Küchenform",
+    en: "Kitchen layout",
+    question: { de: "Welche Form passt zu Ihrem Raum?", en: "Which layout suits your room?" },
+  },
 ];
-/** The last row: the BEER Kollektion of the kitchen, in this order. One without kitchens is left out. */
-const KOLLEKTION = { param: "kollektion", de: "Kollektion", en: "Collection", order: ["pure", "pro", "premium"] };
+
+/** The last question: the BEER Kollektion of the kitchen. Wording from BEER's page design; no prices. */
+export const KOLLEKTIONEN = {
+  param: "kollektion",
+  de: "Kollektion",
+  en: "Collection",
+  question: {
+    de: "Drei Kollektionen, eine Manufaktur – wie viel Freiheit darf es sein?",
+    en: "Three collections, one workshop – how much freedom would you like?",
+  },
+  items: [
+    {
+      slug: "pure",
+      name: "Pure",
+      line: { de: "Der klare Einstieg", en: "The clear start" },
+      short: { de: "Manufakturqualität mit klarem Rahmen und stimmiger Vorauswahl.", en: "Workshop quality within a clear frame and a considered pre-selection." },
+      text: {
+        de: "Manufakturqualität mit klarem Rahmen: bewährte Grundrisse und eine ausgewählte Palette an Fronten, Arbeitsplatten und Details. Ideal, wenn Sie sich gerne an einer stimmigen Vorauswahl orientieren.",
+        en: "Workshop quality within a clear frame: proven layouts and a selected range of fronts, worktops and details. Ideal if you like to follow a considered pre-selection.",
+      },
+    },
+    {
+      slug: "pro",
+      name: "Pro",
+      line: { de: "Die Manufaktur-Kollektion", en: "The workshop collection" },
+      short: { de: "So gut wie alles ist möglich – hier entstehen die meisten Küchen.", en: "Almost anything is possible – most kitchens are built here." },
+      text: {
+        de: "Unser Standard, in dem so gut wie alles möglich ist: freie Maße, große Material- und Farbauswahl, individuelle Details. In Pro entstehen die meisten unserer Küchen.",
+        en: "Our standard, in which almost anything is possible: free dimensions, a wide choice of materials and colours, individual details. Most of our kitchens are built in Pro.",
+      },
+    },
+    {
+      slug: "premium",
+      name: "Premium",
+      line: { de: "Das Einzelstück", en: "The one-off" },
+      short: { de: "Eigene Lösungen, entwickelt nur für Ihr Projekt.", en: "Solutions of their own, developed only for your project." },
+      text: {
+        de: "Für besondere Räume und besondere Wünsche: Wir entwickeln eigene Lösungen nur für Ihr Projekt – von der Sonderkonstruktion bis zum eigens gefertigten Detail.",
+        en: "For special rooms and special wishes: we develop solutions only for your project – from the special construction to the detail made for it alone.",
+      },
+    },
+  ],
+} as const;
+
 const PARAM_OF = new Map(GROUPS.flatMap((group) => group.clusters.map((cluster) => [cluster, group.param] as const)));
 
-/** One or two words per theme: "Landhaus" reads better in a row of choices than "Landhausküchen". */
+/** One or two words per theme for the small line on a card: "Kochinsel" reads better there than a full name. */
 const SHORT: Record<string, { de: string; en: string }> = {
-  landhaus: { de: "Landhaus", en: "Country" },
-  holz: { de: "Holz", en: "Wood" },
-  modern: { de: "Modern", en: "Modern" },
-  design: { de: "Design", en: "Design" },
-  purist: { de: "Puristisch", en: "Purist" },
-  weiss: { de: "Weiß", en: "White" },
-  schwarz: { de: "Schwarz", en: "Black" },
-  grau: { de: "Grau", en: "Grey" },
-  salbei: { de: "Salbei", en: "Sage" },
   "u-form": { de: "U-Form", en: "U-shape" },
   "l-form": { de: "L-Form", en: "L-shape" },
-  zeile: { de: "Zeile", en: "Single line" },
+  zeile: { de: "Küchenzeile", en: "Single line" },
   kochinsel: { de: "Kochinsel", en: "Cooking island" },
   essinsel: { de: "Insel mit Sitzplatz", en: "Island with seating" },
   arbeitsinsel: { de: "Arbeitsinsel", en: "Work island" },
-  grifflos: { de: "Grifflos", en: "Handleless" },
-  raumhoch: { de: "Raumhoch", en: "Floor to ceiling" },
-  outdoor: { de: "Outdoor", en: "Outdoor" },
 };
 
 /** Every BEER kitchen is made to measure, so the theme tells nothing apart. */
 const SKIP = new Set(["nach-mass"]);
 /** A choice with one or two kitchens behind it is not worth a place in the row. */
 const MIN_HOUSES = 3;
-/** "Raum München" stands on most projects and names no place. */
+/** "Raum München" stands on most kitchens and names no place. */
 const NO_PLACE = /^(Raum\s|Munich area|Greater Munich)/i;
 
-const CLUSTER_ORDER: KitchenClusterSlug[] = ["stile", "farben", "formen", "inseln", "besondere"];
-
-/** Every reference kitchen with a photo, and the rows of choices that lead through them. */
+/** Every reference kitchen with a photo, and the questions that lead through them. */
 export function projectArchive(projects: Project[], locale: Locale) {
   const lang = locale === "en" ? "en" : "de";
-  const label = (slug: string, name: string) => SHORT[slug]?.[lang] ?? name;
+  const collectionWord = KOLLEKTIONEN[lang];
 
   const houses: ArchiveHouse[] = projects
     .filter((project) => project.image)
     .map((project) => {
-      const topics = project.topics
-        .filter((topic) => !SKIP.has(topic.slug))
-        .sort((a, b) => CLUSTER_ORDER.indexOf(a.cluster) - CLUSTER_ORDER.indexOf(b.cluster));
+      const topics = project.topics.filter((topic) => !SKIP.has(topic.slug));
+      const form = topics.find((topic) => PARAM_OF.get(topic.cluster) === "form");
       const place = project.place && !NO_PLACE.test(project.place) ? project.place : "";
-      const words = topics.map((topic) => label(topic.slug, topic.name)).slice(0, place ? 2 : 3);
+      const materials = project.materials.map((item) => item.name).slice(0, 3);
+      const brands = project.brands.map((item) => item.name).slice(0, 3).join(", ");
       return {
         href: `/projekte/${project.slug}`,
         title: project.title,
         image: project.image,
         srcSet: project.srcSet,
-        meta: [place, ...words].filter(Boolean).join(" · "),
+        pill: project.kollektion?.name ? `${collectionWord} ${project.kollektion.name}` : "",
+        kicker: [form ? (SHORT[form.slug]?.[lang] ?? form.name) : "", place].filter(Boolean).join(" · "),
+        facts: [...materials, brands].filter(Boolean).join(" · "),
+        designer: project.designer?.name ?? "",
         tags: [
           ...topics.flatMap((topic) => {
             const param = PARAM_OF.get(topic.cluster);
             return param ? [`${param}:${topic.slug}`] : [];
           }),
-          ...(project.kollektion?.slug ? [`${KOLLEKTION.param}:${project.kollektion.slug}`] : []),
+          ...(project.kollektion?.slug ? [`${KOLLEKTIONEN.param}:${project.kollektion.slug}`] : []),
         ],
       };
     });
@@ -91,27 +169,44 @@ export function projectArchive(projects: Project[], locale: Locale) {
     for (const tag of house.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
   }
   const named = new Map(projects.flatMap((project) => project.topics).map((topic) => [topic.slug, topic]));
+  // A style shows one of its own kitchens: the first one no other style shows yet.
+  const used = new Set<string>();
+  const photoOf = (tag: string) => {
+    const house = houses.find((item) => item.tags.includes(tag) && !used.has(item.image)) ?? houses.find((item) => item.tags.includes(tag));
+    if (house) used.add(house.image);
+    return house ? { image: house.image, srcSet: house.srcSet } : {};
+  };
 
   const groups: ArchiveGroup[] = GROUPS.map((group) => ({
     param: group.param,
     label: group[lang],
+    question: group.question[lang],
     filters: [...named.values()]
       .filter((topic) => group.clusters.includes(topic.cluster) && (counts.get(`${group.param}:${topic.slug}`) ?? 0) >= MIN_HOUSES)
-      .map((topic) => ({ slug: topic.slug, label: label(topic.slug, topic.name), count: counts.get(`${group.param}:${topic.slug}`)! }))
-      .sort((a, b) => b.count - a.count),
+      .sort((a, b) => (counts.get(`${group.param}:${b.slug}`) ?? 0) - (counts.get(`${group.param}:${a.slug}`) ?? 0))
+      .map((topic) => ({
+        slug: topic.slug,
+        label: topic.name,
+        heading: topic.name,
+        count: counts.get(`${group.param}:${topic.slug}`)!,
+        ...(group.param === "stil" ? photoOf(`stil:${topic.slug}`) : {}),
+        ...(group.param === "farbe" && topic.hex ? { hex: topic.hex } : {}),
+      })),
   })).filter((group) => group.filters.length > 0);
 
-  // The collections keep their own order (Pure, Pro, Premium) and the name they have in the CMS.
-  const collections = new Map(
-    projects.flatMap((project) => (project.kollektion?.slug ? [[project.kollektion.slug, project.kollektion.name] as const] : [])),
-  );
-  const rank = (slug: string) => KOLLEKTION.order.indexOf(slug) + 1 || KOLLEKTION.order.length + 1;
-  const collectionFilters = [...collections]
-    .map(([slug, name]) => ({ slug, label: name, count: counts.get(`${KOLLEKTION.param}:${slug}`) ?? 0 }))
-    .filter((filter) => filter.count > 0)
-    .sort((a, b) => rank(a.slug) - rank(b.slug));
+  // Pure, Pro, Premium in BEER's order; one without kitchens is not offered as a choice.
+  const collectionFilters = KOLLEKTIONEN.items
+    .map((item) => ({
+      slug: item.slug as string,
+      label: item.name as string,
+      heading: `${collectionWord} ${item.name}`,
+      count: counts.get(`${KOLLEKTIONEN.param}:${item.slug}`) ?? 0,
+      line: item.line[lang] as string,
+      text: item.short[lang] as string,
+    }))
+    .filter((filter) => filter.count > 0);
   if (collectionFilters.length > 0) {
-    groups.push({ param: KOLLEKTION.param, label: KOLLEKTION[lang], filters: collectionFilters });
+    groups.push({ param: "kollektion", label: collectionWord, question: KOLLEKTIONEN.question[lang], filters: collectionFilters });
   }
 
   return { houses, groups };
