@@ -3,7 +3,7 @@ import LocaleLink from "@/components/LocaleLink";
 import { TERMIN_HREF } from "@/lib/cta";
 import type { PresentedHub } from "@/lib/collection-present";
 import type { Locale } from "@/lib/i18n";
-import { KOLLEKTIONEN } from "@/lib/project-archive";
+import { KOLLEKTIONEN, kollektionHref } from "@/lib/project-archive";
 
 // Wording from BEER's page design "BEER Referenzen". The number of kitchens is the real one.
 const COPY = {
@@ -89,7 +89,7 @@ export function KollektionenAbschnitt({ locale, withKitchens, base = "/projekte"
             {withKitchens.includes(item.slug) ? (
               <p className="mt-5">
                 <LocaleLink
-                  href={`${base}?${KOLLEKTIONEN.param}=${item.slug}#auswahl`}
+                  href={kollektionHref(item.slug, base)}
                   className="border-b border-bronze pb-[3px] font-sans text-[15px] !text-gold hover:!text-bronze"
                 >
                   {copy.see(item.name)}

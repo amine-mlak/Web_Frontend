@@ -30,6 +30,8 @@ export type ArchiveFilter = {
   hex?: string;
   line?: string;
   text?: string;
+  /** Kollektion: its text from the CMS, shown over the list once the collection is chosen. */
+  intro?: string;
 };
 /** One question of the chooser. `param` is its name in the address: /projekte?kollektion=pro. */
 export type ArchiveGroup = {
@@ -132,8 +134,16 @@ const MIN_HOUSES = 3;
 /** "Raum München" stands on most kitchens and names no place. */
 const NO_PLACE = /^(Raum\s|Munich area|Greater Munich)/i;
 
+/** A collection as the CMS has it (start page strips): its text and photo. */
+export type ArchiveCollection = { slug: string; text: string; image?: string };
+
+/** Where a Kollektion link leads: the reference list with that collection chosen, at the chooser. */
+export function kollektionHref(slug?: string, base = "/projekte") {
+  return slug ? `${base}?${KOLLEKTIONEN.param}=${slug}#auswahl` : `${base}?auswahl=${KOLLEKTIONEN.param}#auswahl`;
+}
+
 /** Every reference kitchen with a photo, and the questions that lead through them. */
-export function projectArchive(projects: Project[], locale: Locale) {
+export function projectArchive(projects: Project[], locale: Locale, collections: ArchiveCollection[] = []) {
   const lang = locale === "en" ? "en" : "de";
   const collectionWord = KOLLEKTIONEN[lang];
 
@@ -194,18 +204,23 @@ export function projectArchive(projects: Project[], locale: Locale) {
       })),
   })).filter((group) => group.filters.length > 0);
 
-  // Pure, Pro, Premium in BEER's order; one without kitchens is not offered as a choice.
+  // Pure, Pro, Premium in BEER's order. One without kitchens yet is still a choice: it shows its
+  // text and an empty list. A kitchen of the collection is its picture, else the photo from the CMS.
   const collectionFilters = KOLLEKTIONEN.items
-    .map((item) => ({
+    .map((item) => {
+      const cms = collections.find((entry) => entry.slug === item.slug);
+      const own = photoOf(`${KOLLEKTIONEN.param}:${item.slug}`);
+      return {
       slug: item.slug as string,
       label: item.name as string,
       heading: `${collectionWord} ${item.name}`,
       count: counts.get(`${KOLLEKTIONEN.param}:${item.slug}`) ?? 0,
       line: item.line[lang] as string,
       text: item.short[lang] as string,
-      ...photoOf(`${KOLLEKTIONEN.param}:${item.slug}`),
-    }))
-    .filter((filter) => filter.count > 0);
+      intro: cms?.text || undefined,
+      ...(own.image ? own : cms?.image ? { image: cms.image } : {}),
+    };
+    });
   if (collectionFilters.length > 0) {
     groups.push({ param: "kollektion", label: collectionWord, question: KOLLEKTIONEN.question[lang], filters: collectionFilters });
   }

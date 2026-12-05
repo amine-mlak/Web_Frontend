@@ -1,3 +1,4 @@
+import { kollektionHref } from "@/lib/project-archive";
 import BildGalerie from "@/components/beispiel/BildGalerie";
 import { Abschluss } from "@/components/beispiel/Rahmen";
 import { body, eyebrow, h2, kursiv, plain, quietLink, wide } from "@/components/beispiel/stil";
@@ -189,7 +190,7 @@ export default function ReferenzSeite({
 
   const head = [
     form ? { label: copy.form, value: form, href: undefined as string | undefined } : null,
-    collection ? { label: copy.collection, value: collection.name, href: "/#kollektion" } : null,
+    collection ? { label: copy.collection, value: collection.name, href: kollektionHref(collection.slug) } : null,
     project.place ? { label: copy.place, value: project.place, href: undefined } : null,
     designer ? { label: copy.design, value: designer.name, href: "/team" } : null,
   ].filter((item): item is NonNullable<typeof item> => Boolean(item));
@@ -434,7 +435,7 @@ export default function ReferenzSeite({
                 <h2 className={`${h2} text-[28px] md:text-[32px]`}>{collection.name}</h2>
                 {collection.line ? <p className="mt-1 font-sans text-[14px] text-[#4A4A46]">{collection.line}</p> : null}
                 {collection.text ? <p className={`${body} mt-5 max-w-[500px] !text-[15px]`}>{collection.text}</p> : null}
-                <LocaleLink href="/#kollektion" className={`${quietLink} mt-7 inline-block !text-[14px]`}>
+                <LocaleLink href="/projekte#referenzen-kollektionen" className={`${quietLink} mt-7 inline-block !text-[14px]`}>
                   {copy.compare}
                 </LocaleLink>
               </div>

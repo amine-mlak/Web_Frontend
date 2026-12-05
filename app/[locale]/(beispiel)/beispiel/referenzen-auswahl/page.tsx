@@ -8,6 +8,7 @@ import { KollektionenAbschnitt, ReferenzenAbschluss, ReferenzenKopf } from "@/co
 import { getAnnouncement } from "@/lib/announcement";
 import { fetchProjects } from "@/lib/catalog-api";
 import { getRequestLocale } from "@/lib/locale";
+import { fetchHomeStart } from "@/lib/home-start";
 import { projectArchive } from "@/lib/project-archive";
 
 /**
@@ -27,8 +28,12 @@ const PATH = "/beispiel/referenzen-auswahl";
 
 export default async function ReferenzenAuswahlVorschau() {
   const locale = await getRequestLocale();
-  const [announcement, projects] = await Promise.all([getAnnouncement(locale), fetchProjects()]);
-  const archive = projectArchive(projects, locale);
+  const [announcement, projects, start] = await Promise.all([getAnnouncement(locale), fetchProjects(), fetchHomeStart()]);
+  const archive = projectArchive(
+    projects,
+    locale,
+    start.strips.map((strip) => ({ slug: strip.id, text: strip.text, image: strip.image })),
+  );
   const collections = archive.groups.find((group) => group.param === "kollektion")?.filters.map((filter) => filter.slug) ?? [];
 
   return (

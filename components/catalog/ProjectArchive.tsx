@@ -126,7 +126,7 @@ function swatch(filter: ArchiveFilter) {
 }
 
 /** A small plan of the kitchen form, drawn in the line colour of the page. */
-function FormIcon({ slug, className = "h-6 w-7 sm:h-11 sm:w-12" }: { slug: string; className?: string }) {
+function FormIcon({ slug, className = "h-9 w-10 sm:h-11 sm:w-12" }: { slug: string; className?: string }) {
   const shape =
     slug === "l-form" ? (
       <path d="M4 6h36v8H12v20H4z" />
@@ -188,7 +188,9 @@ export default function ProjectArchive({
   const tag = active ? `${active.group.param}:${active.filter.slug}` : "";
   // Which question's list is open: the one the visitor opened, else the one the address chose.
   const [picked, setPicked] = useState<string | null | undefined>(undefined);
-  const openParam = picked === undefined ? (active?.group.param ?? null) : picked;
+  // A link can also open a question without choosing in it: /projekte?auswahl=kollektion.
+  const asked = groups.find((group) => group.param === params.get("auswahl"))?.param;
+  const openParam = picked === undefined ? (asked ?? active?.group.param ?? null) : picked;
   const openGroup = groups.find((group) => group.param === openParam);
 
   const matches = houses.filter((house) => !tag || house.tags.includes(tag));
@@ -199,6 +201,7 @@ export default function ProjectArchive({
   const choose = (param: string, slug: string) => {
     const next = new URLSearchParams(window.location.search);
     for (const group of groups) next.delete(group.param);
+    next.delete("auswahl");
     if (param) next.set(param, slug);
     const query = next.toString();
     window.history.replaceState(null, "", window.location.pathname + (query ? `?${query}` : ""));
@@ -307,12 +310,12 @@ export default function ProjectArchive({
   // card with the picture on top; where a question has few choices, the picture stands beside the text.
   const choice = (pressed: boolean, wide: boolean) =>
     cn(
-      "flex w-full items-center gap-3 rounded-xl border p-2 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
-      "sm:h-full sm:flex-col sm:items-stretch sm:gap-0 sm:p-2.5",
+      "flex aspect-square w-full flex-col rounded-xl border p-2 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+      "sm:aspect-auto sm:h-full sm:p-2.5",
       wide && "lg:flex-row lg:items-center lg:gap-7 lg:p-3",
       pressed ? "border-bronze bg-gold-soft" : "border-line bg-white hover:border-bronze/60",
     );
-  const TILE = "relative block h-10 w-10 shrink-0 overflow-hidden rounded-md sm:h-24 sm:w-full sm:rounded-lg";
+  const TILE = "relative block min-h-0 w-full flex-1 overflow-hidden rounded-lg sm:h-24 sm:flex-none";
 
   // Variant B on phones: one bar, and a sheet that comes up from the bottom of the screen with
   // the four questions. A choice closes it. The sheet stays in the page and only moves
@@ -425,7 +428,7 @@ export default function ProjectArchive({
                   <ul
                     style={fill ? ({ "--n": group.filters.length } as CSSProperties) : undefined}
                     className={cn(
-                      "mt-3 grid grid-cols-1 gap-1.5 sm:mt-4 sm:grid-cols-3 sm:[grid-template-rows:repeat(var(--rows-m),12rem)] sm:gap-4",
+                      "mt-3 grid grid-cols-2 gap-2 sm:mt-4 sm:grid-cols-3 sm:[grid-template-rows:repeat(var(--rows-m),12rem)] sm:gap-4",
                       fill
                         ? "lg:grid-cols-[repeat(var(--n),minmax(0,1fr))] lg:[grid-template-rows:calc(var(--rows-l)*12rem_+_(var(--rows-l)_-_1)*1rem)]"
                         : "lg:grid-cols-6 lg:[grid-template-rows:repeat(var(--rows-l),12rem)]",
@@ -451,13 +454,13 @@ export default function ProjectArchive({
                             ) : (
                               <span className={cn(tile, "bg-karte")}>
                                 {filter.image ? (
-                                  <CmsImage src={filter.image} srcSet={filter.srcSet} alt="" fill loading="lazy" sizes="(max-width: 639px) 40px, (max-width: 1023px) 220px, 640px" className="object-cover" />
+                                  <CmsImage src={filter.image} srcSet={filter.srcSet} alt="" fill loading="lazy" sizes="(max-width: 639px) 45vw, (max-width: 1023px) 220px, 640px" className="object-cover" />
                                 ) : null}
                               </span>
                             )}
-                            <span className={cn("flex min-w-0 flex-1 items-center justify-between gap-3 sm:mt-2.5 sm:block sm:flex-none", wide && "lg:mt-0 lg:flex-1")}>
+                            <span className={cn("mt-2 block min-w-0 shrink-0 sm:mt-2.5", wide && "lg:mt-0 lg:flex-1")}>
                               <span className="block min-w-0">
-                                <span className={cn("block font-sans text-[15px] leading-5 font-medium text-ink", wide && "lg:font-serif lg:text-[32px] lg:leading-[1.1] lg:font-normal lg:text-bronze")}>{filter.label}</span>
+                                <span className={cn("block font-sans text-[14px] leading-[18px] font-medium text-ink sm:text-[15px] sm:leading-5", wide && "lg:font-serif lg:text-[32px] lg:leading-[1.1] lg:font-normal lg:text-bronze")}>{filter.label}</span>
                                 {filter.line ? (
                                   <span className={cn("block font-sans text-[13px] leading-[18px] font-light text-muted", wide && "lg:mt-2 lg:text-[15px] lg:leading-5 lg:font-medium lg:text-ink")}>{filter.line}</span>
                                 ) : null}
@@ -613,6 +616,14 @@ export default function ProjectArchive({
           </button>
         ) : null}
       </div>
+
+      {/* A chosen Kollektion says what it is, in BEER's words from the CMS. */}
+      {active?.filter.intro ? (
+        <div className="mt-5 max-w-[46rem]">
+          {active.filter.line ? <p className="font-sans text-[15px] font-medium text-ink">{active.filter.line}</p> : null}
+          <p className="mt-2 font-sans text-[16px] leading-[1.7] font-light text-muted">{active.filter.intro}</p>
+        </div>
+      ) : null}
 
       {/* Every reference stays in the page as a link; the ones not shown yet are only hidden. */}
       <ul ref={list} className="mt-9 grid gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">

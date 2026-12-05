@@ -1,3 +1,4 @@
+import { kollektionHref } from "@/lib/project-archive";
 import type { Metadata } from "next";
 import Image from "next/image";
 import FarbenWahl, { type FarbWahl } from "@/components/beispiel/FarbenWahl";
@@ -112,7 +113,7 @@ export default async function Home() {
         ? { src: wide(project.image, 1600), alt: project.title }
         : null;
     if (!image) return [];
-    return [{ id: item.id, name: item.name, line: item.line, text: item.text, linkLabel: item.linkLabel, href: "/projekte", image }];
+    return [{ id: item.id, name: item.name, line: item.line, text: item.text, linkLabel: item.linkLabel, href: kollektionHref(item.id === "collection" ? undefined : item.id), image }];
   });
 
   // Farben: colours with a page of their own are picked in the CMS, the other fields follow.
