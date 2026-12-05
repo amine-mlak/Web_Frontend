@@ -6,7 +6,7 @@
 export const TERMIN_HREF = "/kontakt#termin";
 export const PLANNER_HREF = "/beratung";
 
-/** The team's Microsoft Bookings page. The site shows the same calendar in its own design (components/TerminBuchung.tsx); this is the way round it when that fails. */
+/** The team's Microsoft Bookings page. The site shows the same calendar in its own design (components/TerminModell.tsx); this is the way round it when that fails. */
 export const BOOKING_URL = "https://bookings.cloud.microsoft/book/BEERGmbH@beer.de/";
 
 export type MainAction = "termin" | "planner";

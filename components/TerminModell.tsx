@@ -14,22 +14,21 @@ import { saveThanks } from "@/lib/thanks";
 import { cn } from "@/lib/utils";
 
 /**
- * Preview of the appointment page after BEER's model "BEER Terminvereinbarung" (4 Dec 2026): an
- * opening with a photo, then the four questions on one page (kind of appointment, adviser, day and
- * time, contact details) beside the box "Auf einen Blick" that carries the booking button, and the
- * model's thank-you page as the confirmation.
+ * Booking an appointment on /kontakt, after BEER's model "BEER Terminvereinbarung" (4 Dec 2026):
+ * an opening with a photo, then the four questions on one page (kind of appointment, adviser, day
+ * and time, contact details) beside the box "Auf einen Blick" that carries the booking button, and
+ * the model's thank-you page as the confirmation.
  *
- * Data and sending are those of components/TerminBuchung.tsx on /kontakt: services, people and
- * free times come live from the team's Microsoft Bookings calendar through /api/booking, and a
- * sent form is a real appointment in that calendar.
+ * Services, people and free times are read live from the team's Microsoft Bookings calendar
+ * through /api/booking (lib/bookings.ts), and a sent form is a real appointment in that calendar.
  */
 
 export type TeamPerson = { name: string; role?: string; photo?: string; photoSrcSet?: string };
 export type Vorfreude = { title: string; text: string; href: string; image: string; alt: string };
 type Photo = { src: string; alt: string };
 
-/** The four kitchen designers in the order of the model. */
-const DESIGNER_ORDER = ["Johannes Sperrer", "Christian Fellner", "Robert Pecho", "Robert Stauber"];
+/** The four kitchen designers in the order BEER set for the booking. */
+const DESIGNER_ORDER = ["Robert Stauber", "Christian Fellner", "Johannes Sperrer", "Robert Pecho"];
 /** Bookings questions that ask for a code (Empfehlungscode, Gutscheincode …): answered in one line. */
 const SHORT_ANSWER = /code|gutschein/i;
 /** Portraits are upright with the head in the upper third: the round cut is drawn in on the face and keeps it in the middle. */
@@ -422,7 +421,7 @@ export default function TerminModell({
   const days = loaded && loaded !== "error" ? loaded : {};
   const portraitOf = (name: string) => team.find((item) => item.name.trim().toLowerCase() === name.trim().toLowerCase());
   // Only the kitchen designers advise: people whose role in the CMS team list is "KüchenDesign"
-  // (also "Teamleitung KüchenDesign"), in the order of the model. Should the calendar list nobody
+  // (also "Teamleitung KüchenDesign"), in BEER's order. Should the calendar list nobody
   // with that role, everyone it lists is offered, so a booking stays possible.
   const isDesigner = (name: string) => /k(ü|ue)chendesign$/i.test(portraitOf(name)?.role?.trim() ?? "");
   const rank = (name: string) => {
@@ -728,12 +727,12 @@ export default function TerminModell({
         {setup === null ? (
           <div className="mx-auto max-w-[640px] text-center">
             <p className={`font-sans text-[16px] font-light leading-[1.7] ${grey}`}>{ui.down}</p>
-            <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer" className={`${submitButton} mt-9 inline-block w-auto px-9`}>
+            <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer" className={`${submitButton} mt-9 inline-block w-auto px-9`} data-umami-event="booking_new_tab">
               {ui.external}
             </a>
             <p className={`mt-10 font-sans text-[15px] font-light ${grey}`}>
               {ui.call}{" "}
-              <a href="tel:+498168909910" className={underlined}>
+              <a href="tel:+498168909910" className={underlined} data-umami-event="tel_click">
                 {ui.phoneLabel}
               </a>
             </p>
@@ -757,7 +756,7 @@ export default function TerminModell({
                     : setup.services.map((item) => {
                         const on = item.id === serviceId;
                         return (
-                          <button key={item.id} type="button" role="radio" aria-checked={on} onClick={() => chooseService(item.id)} className={cn(card, "relative flex flex-col px-6 pt-7 pb-8", on ? cardOn : cardOff)}>
+                          <button key={item.id} type="button" role="radio" aria-checked={on} onClick={() => chooseService(item.id)} data-umami-event="booking_service" className={cn(card, "relative flex flex-col px-6 pt-7 pb-8", on ? cardOn : cardOff)}>
                             <Dot on={on} className="absolute top-6 right-6" />
                             <span className={`${eyebrow} pr-8 leading-[1.7]`}>
                               {length(item.minutes)} · {item.place ? ui.onSite : ui.phoneCall}
@@ -984,7 +983,7 @@ export default function TerminModell({
                 <p role="alert" className="mt-5 font-sans text-[13.5px] leading-[1.5] text-destructive empty:hidden">
                   {error}
                 </p>
-                <button type="submit" disabled={status === "sending"} className={cn(submitButton, "mt-5", status === "sending" && "cursor-default opacity-70")}>
+                <button type="submit" disabled={status === "sending"} data-umami-event="booking_submit" className={cn(submitButton, "mt-5", status === "sending" && "cursor-default opacity-70")}>
                   {status === "sending" ? ui.sending : ui.submit}
                 </button>
                 <p className={`mt-4 text-center font-sans text-[12px] leading-[1.55] whitespace-nowrap ${grey}`}>
@@ -997,7 +996,7 @@ export default function TerminModell({
                 <p className="font-medium text-ink">{ui.call}</p>
                 <p className={grey}>
                   {ui.callText}{" "}
-                  <a href="tel:+498168909910" className={underlined}>
+                  <a href="tel:+498168909910" className={underlined} data-umami-event="tel_click">
                     {ui.phoneLabel}
                   </a>
                 </p>
@@ -1153,7 +1152,7 @@ function Confirmation({
               </ol>
               <p className={`mt-6 font-sans text-[14px] font-light leading-[1.75] ${grey}`}>
                 {ui.reschedule}{" "}
-                <a href="tel:+498168909910" className={underlined}>
+                <a href="tel:+498168909910" className={underlined} data-umami-event="tel_click">
                   {ui.phoneLabel}
                 </a>
               </p>
