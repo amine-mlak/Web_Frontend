@@ -17,7 +17,11 @@ import { cn } from "@/lib/utils";
  * Booking an appointment on /kontakt, after BEER's model "BEER Terminvereinbarung" (4 Dec 2026):
  * an opening with a photo, then the four questions on one page (kind of appointment, adviser, day
  * and time, contact details) beside the box "Auf einen Blick" that carries the booking button, and
- * the model's thank-you page as the confirmation.
+ * the model's thank-you page as the confirmation. The booking button sits directly under the
+ * privacy note at the end of the form (Christian Beer, 5 Dec 2026); the box is the summary only.
+ *
+ * With `paged` the same questions come one per screen with back and next
+ * (/beispiel/termin-schritte), so BEER can compare both ways; everything else is shared.
  *
  * Services, people and free times are read live from the team's Microsoft Bookings calendar
  * through /api/booking (lib/bookings.ts), and a sent form is a real appointment in that calendar.
@@ -35,9 +39,14 @@ const SHORT_ANSWER = /code|gutschein/i;
 const FACE = "object-cover object-[50%_18%] origin-[50%_26%] translate-y-[16%] scale-[1.65]";
 
 type Status = "idle" | "sending" | "done" | "error";
+type Step = "service" | "staff" | "when" | "details";
 type Booked = { title: string; place: string; minutes: number; date: string; time: string; staff: string; phone: string };
 
 const DE = {
+  progress: "Schritt {n} von {total}",
+  progressLabel: "Fortschritt der Buchung",
+  back: "Zurück",
+  next: "Weiter",
   eyebrow: "Beratung & Termin",
   title: ["Der erste Schritt zu", "Ihrer Küche."],
   intro: "Suchen Sie sich in wenigen Schritten Ihren Wunschtermin aus – ganz in Ruhe, kostenlos und unverbindlich. Die Bestätigung erhalten Sie sofort per E-Mail.",
@@ -106,7 +115,6 @@ const DE = {
   doneWith: "mit",
   errService: "Bitte wählen Sie zuerst die Art der Beratung.",
   errWhen: "Bitte wählen Sie einen Tag und eine Uhrzeit.",
-  errConsent: "Bitte stimmen Sie der Verwendung Ihrer Angaben zu.",
   errName: "Bitte Ihren Namen angeben.",
   errEmail: "Bitte eine gültige E-Mail-Adresse angeben.",
   errPhone: "Bitte eine Telefonnummer angeben.",
@@ -145,6 +153,10 @@ const DE = {
 type Copy = typeof DE;
 
 const EN: Copy = {
+  progress: "Step {n} of {total}",
+  progressLabel: "Booking progress",
+  back: "Back",
+  next: "Continue",
   eyebrow: "Consultation & appointment",
   title: ["The first step to", "your kitchen."],
   intro: "Choose the time that suits you in a few steps – unhurried, free and without obligation. You receive the confirmation by email at once.",
@@ -213,7 +225,6 @@ const EN: Copy = {
   doneWith: "with",
   errService: "Please choose the kind of appointment first.",
   errWhen: "Please choose a day and a time.",
-  errConsent: "Please agree to the use of your details.",
   errName: "Please enter your name.",
   errEmail: "Please enter a valid email address.",
   errPhone: "Please enter a phone number.",
@@ -328,6 +339,7 @@ export default function TerminModell({
   openingHours,
   vorfreude,
   showroomFoto,
+  paged = false,
 }: {
   locale: Locale;
   team: TeamPerson[];
@@ -336,12 +348,15 @@ export default function TerminModell({
   openingHours?: string;
   vorfreude: Vorfreude[];
   showroomFoto?: Photo;
+  /** One question per screen with back and next, instead of all four on one page. */
+  paged?: boolean;
 }) {
   const ui = COPY[locale];
   const tr = (value: string) => (locale === "en" ? (EN_TEXT[value] ?? value) : value);
   const baseId = useId();
   const loadedAt = useRef(0);
   const browsed = useRef(false);
+  const moved = useRef(false);
   const sample = useSyncExternalStore(noChange, wantsSample, () => false);
 
   /** undefined: loading, null: not reachable. */
@@ -355,7 +370,7 @@ export default function TerminModell({
   const [time, setTime] = useState("");
   const [fields, setFields] = useState({ name: "", email: "", phone: "" });
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [consent, setConsent] = useState(false);
+  const [step, setStep] = useState<Step>("service");
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [challenge, setChallenge] = useState("");
@@ -418,6 +433,14 @@ export default function TerminModell({
     };
   }, [serviceId]);
 
+  // Paged: after a step change (not on the first view) the new heading takes the focus, for keyboards and screen readers.
+  useEffect(() => {
+    if (!moved.current) return;
+    // The opening is only on the first screen, so the place is set once the new screen stands.
+    document.getElementById("termin")?.scrollIntoView();
+    document.getElementById(`${baseId}-${step}`)?.focus({ preventScroll: true });
+  }, [step, baseId]);
+
   const days = loaded && loaded !== "error" ? loaded : {};
   const portraitOf = (name: string) => team.find((item) => item.name.trim().toLowerCase() === name.trim().toLowerCase());
   // Only the kitchen designers advise: people whose role in the CMS team list is "KüchenDesign"
@@ -447,6 +470,15 @@ export default function TerminModell({
   const slots = activeDate ? slotsOf(activeDate) : [];
   const activeTime = slots.some((slot) => slot.t === time) ? time : "";
   const person = people.find((item) => item.id === activeStaff);
+
+  // Paged: the adviser step only exists when there is more than one person to choose between. The
+  // count shows the steps the visitor really gets, the confirmation included.
+  const steps: Step[] = ["service", ...(people.length > 1 ? (["staff"] as const) : []), "when", "details"];
+  const total = steps.length + 1;
+  const index = Math.max(0, steps.indexOf(step));
+  const shows = (which: Step) => !paged || step === which;
+  const numberOf = (which: Step, onePage: number) => (paged ? steps.indexOf(which) + 1 : onePage);
+  const canGoOn = step === "service" ? Boolean(service) : step === "when" ? Boolean(activeDate && activeTime) : true;
 
   const intl = locale === "de" ? "de-DE" : "en-GB";
   const monthLabel = (value: string) => {
@@ -483,8 +515,14 @@ export default function TerminModell({
   function reloadMonth() {
     setMonths((current) => Object.fromEntries(Object.entries(current).filter(([entry]) => entry !== key)));
   }
-  function stop(message: string, target: string) {
+  function go(next: Step) {
+    moved.current = true;
+    setStep(next);
+  }
+  function stop(message: string, target: string, at: Step) {
     setError(message);
+    // Paged: what is missing may be on another screen; go there, its heading takes the focus.
+    if (paged && at !== step) return go(at);
     const element = document.getElementById(target);
     element?.scrollIntoView({ block: "center" });
     element?.focus({ preventScroll: true });
@@ -494,16 +532,15 @@ export default function TerminModell({
     event.preventDefault();
     if (status === "sending") return;
     const honeypot = String(new FormData(event.currentTarget).get("company_website") ?? "");
-    if (!service) return stop(ui.errService, `${baseId}-s1`);
-    if (!activeDate || !activeTime) return stop(ui.errWhen, `${baseId}-s3`);
+    if (!service) return stop(ui.errService, `${baseId}-service`, "service");
+    if (!activeDate || !activeTime) return stop(ui.errWhen, `${baseId}-when`, "when");
     const checked = honeypot ? ({ ok: true, name: "", email: "", phone: "", message: "" } as const) : validateLeadFields(fields);
     if (!checked.ok) {
       const messages = { invalid_name: ui.errName, invalid_email: ui.errEmail, invalid_phone: ui.errPhone, invalid_message: ui.errMessage };
-      return stop(messages[checked.reason], `${baseId}-${checked.field}`);
+      return stop(messages[checked.reason], `${baseId}-${checked.field}`, "details");
     }
     const missing = service.questions.find((question) => question.required && !answers[question.id]?.trim());
-    if (missing && !honeypot) return stop(ui.errAnswer, `${baseId}-q-${missing.id}`);
-    if (!consent && !honeypot) return stop(ui.errConsent, `${baseId}-consent`);
+    if (missing && !honeypot) return stop(ui.errAnswer, `${baseId}-q-${missing.id}`, "details");
 
     setStatus("sending");
     setError("");
@@ -548,7 +585,7 @@ export default function TerminModell({
           // Someone was quicker: load the month afresh and send the visitor back to pick again.
           setTime("");
           reloadMonth();
-          stop(ui.errTaken, `${baseId}-s3`);
+          stop(ui.errTaken, `${baseId}-when`, "when");
         } else {
           setError(ui.errSend);
         }
@@ -698,6 +735,7 @@ export default function TerminModell({
   return (
     <div>
       {/* Opening */}
+      {paged && index > 0 ? null : (
       <section className="border-b border-[#ECE6DC] px-5 py-12 md:px-12 md:py-[66px]">
         <div className="mx-auto grid max-w-[1180px] items-center gap-10 min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[901px]:gap-14">
           <div>
@@ -722,6 +760,7 @@ export default function TerminModell({
           ) : null}
         </div>
       </section>
+      )}
 
       <section id="termin" className="scroll-mt-14 px-5 pt-12 pb-20 md:px-12 md:pt-[72px] md:pb-[110px]">
         {setup === null ? (
@@ -748,8 +787,23 @@ export default function TerminModell({
             </div>
 
             <div className="min-w-0">
+              {paged ? (
+                <>
+                  <p className={`mb-3.5 text-right font-sans text-[10px] uppercase tracking-[3px] ${grey}`}>{ui.progress.replace("{n}", String(index + 1)).replace("{total}", String(total))}</p>
+                  <div className="h-px bg-[#E0DAD0]" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={index + 1} aria-label={ui.progressLabel}>
+                    <div className="-mt-px h-0.5 bg-messing transition-[width] duration-500 motion-reduce:transition-none" style={{ width: `${((index + 1) / total) * 100}%` }} />
+                  </div>
+                  {index > 0 ? (
+                    <button type="button" onClick={() => go(steps[index - 1])} className={`mt-6 flex cursor-pointer items-center gap-2.5 font-sans text-[14px] hover:text-ink ${grey}`}>
+                      <span aria-hidden>‹</span> {ui.back}
+                    </button>
+                  ) : null}
+                </>
+              ) : null}
+
               {/* 1: kind of appointment */}
-              <Question id={`${baseId}-s1`} nr={1} title={ui.q1} hint={ui.hint1} first>
+              {shows("service") ? (
+              <Question id={`${baseId}-service`} nr={numberOf("service", 1)} title={ui.q1} hint={ui.hint1} first bare={paged}>
                 <div className="mt-7 grid gap-[18px] sm:grid-cols-2" role="radiogroup" aria-label={ui.kinds}>
                   {setup === undefined
                     ? [0, 1].map((item) => <div key={item} className="h-48 animate-pulse rounded-[14px] bg-karte motion-reduce:animate-none" />)
@@ -768,9 +822,11 @@ export default function TerminModell({
                       })}
                 </div>
               </Question>
+              ) : null}
 
               {/* 2: adviser */}
-              <Question id={`${baseId}-s2`} nr={2} title={ui.q2} hint={ui.hint2}>
+              {shows("staff") ? (
+              <Question id={`${baseId}-staff`} nr={numberOf("staff", 2)} title={ui.q2} hint={ui.hint2} first={paged} bare={paged}>
                 <div role="radiogroup" aria-label={ui.advisers}>
                   <button
                     type="button"
@@ -820,9 +876,11 @@ export default function TerminModell({
                   </div>
                 </div>
               </Question>
+              ) : null}
 
               {/* 3: day and time */}
-              <Question id={`${baseId}-s3`} nr={3} title={ui.q3} hint={ui.hint3}>
+              {shows("when") ? (
+              <Question id={`${baseId}-when`} nr={numberOf("when", 3)} title={ui.q3} hint={ui.hint3} first={paged} bare={paged}>
                 <div className="mt-7 grid gap-10 md:grid-cols-[minmax(0,375fr)_minmax(0,361fr)] md:gap-[50px]">
                   {calendar()}
                   <div aria-live="polite">
@@ -878,9 +936,11 @@ export default function TerminModell({
                   </div>
                 </div>
               </Question>
+              ) : null}
 
               {/* 4: contact details */}
-              <Question id={`${baseId}-s4`} nr={4} title={ui.q4} hint={ui.hint4}>
+              {shows("details") ? (
+              <Question id={`${baseId}-details`} nr={numberOf("details", 4)} title={ui.q4} hint={ui.hint4} first={paged} bare={paged}>
                 <div className="mt-7 grid gap-[18px] md:grid-cols-3">
                   {field("name", "text", "name", ui.namePlaceholder)}
                   {field("email", "email", "email", ui.emailPlaceholder)}
@@ -927,36 +987,55 @@ export default function TerminModell({
                     </label>
                   );
                 })}
-                <label className={`mt-7 flex cursor-pointer items-start gap-3 font-sans text-[13.5px] leading-[1.6] ${grey}`}>
-                  <input
-                    id={`${baseId}-consent`}
-                    type="checkbox"
-                    required
-                    checked={consent}
-                    onChange={(event) => {
-                      setConsent(event.target.checked);
-                      setError("");
-                    }}
-                    className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[#8a6437]"
-                  />
-                  <span>
-                    {ui.consent[0]}{" "}
-                    <LocaleLink href="/datenschutz" className={underlined}>
-                      {ui.consent[1]}
-                    </LocaleLink>
-                    . *
-                  </span>
-                </label>
-                <p className="mt-5 font-sans text-[12px] text-[#8A867E]">* {ui.requiredNote}</p>
+                <p className="mt-6 font-sans text-[12px] text-[#8A867E]">* {ui.requiredNote}</p>
+                {/* The privacy note, and the booking button directly under it. */}
+                <p className={`mt-7 font-sans text-[13.5px] leading-[1.6] ${grey}`}>
+                  {ui.consent[0]}{" "}
+                  <LocaleLink href="/datenschutz" className={underlined}>
+                    {ui.consent[1]}
+                  </LocaleLink>
+                  .
+                </p>
+                <button
+                  type="submit"
+                  disabled={status === "sending"}
+                  data-umami-event="booking_submit"
+                  className={cn(submitButton, "mt-4 sm:w-auto sm:px-14", status === "sending" && "cursor-default opacity-70")}
+                >
+                  {status === "sending" ? ui.sending : ui.submit}
+                </button>
+                <p role="alert" className="mt-4 font-sans text-[13.5px] leading-[1.5] text-destructive empty:hidden">
+                  {error}
+                </p>
+                <p className={`mt-4 font-sans text-[12.5px] leading-[1.55] ${grey}`}>
+                  {ui.underSubmit[0]} {ui.underSubmit[1]}
+                </p>
               </Question>
+              ) : null}
+
+              {paged && step !== "details" ? (
+                <>
+                  <p role="alert" className="mt-6 font-sans text-[13.5px] leading-[1.5] text-destructive empty:hidden">
+                    {error}
+                  </p>
+                  <button
+                    type="button"
+                    disabled={!canGoOn}
+                    onClick={() => go(steps[index + 1])}
+                    className={cn(submitButton, "mt-9 w-full sm:w-auto sm:px-14", !canGoOn && "cursor-default !bg-[#EDEAE4] !text-[#8A867E] hover:!bg-[#EDEAE4]")}
+                  >
+                    {ui.next}
+                  </button>
+                </>
+              ) : null}
             </div>
 
             {/* Auf einen Blick */}
             <aside className="min-[1001px]:sticky min-[1001px]:top-28 min-[1001px]:self-start">
-              <div className="rounded-[18px] bg-cream px-6 pt-9 pb-7">
+              <div className="rounded-[18px] bg-cream px-6 pt-9 pb-5">
                 <p className={`${eyebrow} text-[10px]`}>{ui.yours}</p>
                 <h2 className="mt-2.5 font-serif text-[25px] font-medium text-ink">{ui.glance}</h2>
-                <dl className="mt-5 border-b border-[#DDD1BE]">
+                <dl className="mt-5">
                   <div className={row}>
                     <dt className={rowLabel}>{ui.kind}</dt>
                     <dd className={rowValue}>{service ? tr(service.title) : ui.notChosen}</dd>
@@ -980,17 +1059,12 @@ export default function TerminModell({
                     <dd className={rowValue}>{service ? (visit ? service.place : ui.phoneTalk) : "–"}</dd>
                   </div>
                 </dl>
-                <p role="alert" className="mt-5 font-sans text-[13.5px] leading-[1.5] text-destructive empty:hidden">
-                  {error}
-                </p>
-                <button type="submit" disabled={status === "sending"} data-umami-event="booking_submit" className={cn(submitButton, "mt-5", status === "sending" && "cursor-default opacity-70")}>
-                  {status === "sending" ? ui.sending : ui.submit}
-                </button>
-                <p className={`mt-4 text-center font-sans text-[12px] leading-[1.55] whitespace-nowrap ${grey}`}>
-                  {ui.underSubmit[0]}
-                  <br />
-                  {ui.underSubmit[1]}
-                </p>
+                {/* On wide screens the box stays in view: a missing choice is named here too. */}
+                {paged ? null : (
+                  <p aria-hidden className="mt-4 hidden font-sans text-[13.5px] leading-[1.5] text-destructive empty:hidden min-[1001px]:block">
+                    {error}
+                  </p>
+                )}
               </div>
               <div className="mt-7 px-1 font-sans text-[13.5px] leading-[1.6]">
                 <p className="font-medium text-ink">{ui.call}</p>
@@ -1013,9 +1087,9 @@ export default function TerminModell({
 const submitButton =
   "block w-full cursor-pointer rounded-[8px] bg-ink px-5 py-4 text-center font-sans text-[12.5px] font-medium uppercase tracking-[1.6px] !text-[#FBF9F5] transition-colors hover:bg-black";
 
-function Question({ id, nr, title, hint, first, children }: { id: string; nr: number; title: string; hint: string; first?: boolean; children: ReactNode }) {
+function Question({ id, nr, title, hint, first, bare, children }: { id: string; nr: number; title: string; hint: string; first?: boolean; bare?: boolean; children: ReactNode }) {
   return (
-    <div className={cn("border-t border-[#E8E2DA] pt-8", !first && "mt-14 md:mt-[68px]")}>
+    <div className={cn(bare ? "pt-9" : "border-t border-[#E8E2DA] pt-8", !first && "mt-14 md:mt-[68px]")}>
       <h2 id={id} tabIndex={-1} className="flex scroll-mt-28 items-baseline gap-4 font-serif text-[26px] font-medium leading-[1.2] text-ink outline-none md:text-[28px]">
         <span className="text-[22px] text-bronze" aria-hidden>
           {nr}
