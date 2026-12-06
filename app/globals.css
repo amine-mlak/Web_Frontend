@@ -565,8 +565,9 @@ body {
   margin-inline: auto;
 }
 
+/* Sketches: tiles close to square, so the drawing has room to show large. */
 .planner-fit[data-kind="icons"] .planner-grid {
-  --ratio: 1.15;
+  --ratio: 0.95;
 }
 
 .planner-label {
@@ -593,7 +594,11 @@ body {
   }
 
   .planner-fit[data-kind="icons"] {
-    --row-max: 15rem;
+    --row-max: 20rem;
+  }
+
+  .planner-fit[data-kind="icons"] .planner-grid {
+    --ratio: 1.15;
   }
 
   /* The grid is as wide as the progress line above it. Where the screen is low, the pictures are

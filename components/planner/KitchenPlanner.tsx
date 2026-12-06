@@ -24,7 +24,6 @@ import { saveThanks } from "@/lib/thanks";
 import {
   PLANNER_GROUPS,
   budgetBands,
-  budgetLabel,
   type PlannerContent,
   type PlannerGroup,
   type PlannerGroupKey,
@@ -73,6 +72,8 @@ const UI: Record<Locale, Record<string, string>> = {
     pickOne: "Bitte wählen Sie mindestens eine Antwort.",
     budgetTitle: "Welchen Rahmen haben Sie sich für Ihre Küche vorgestellt?",
     budgetHint: "Ehrliche Zahlen helfen uns, realistisch zu planen. Alles bleibt unverbindlich.",
+    budgetLabel: "Ihr Budget",
+    about: "ca. {amount} €",
     plan: "Grundriss",
     planTitle: "Haben Sie einen Grundriss Ihrer Küche?",
     planHint: "Wenn ja, laden Sie ihn gern hoch. Das ist freiwillig.",
@@ -111,6 +112,8 @@ const UI: Record<Locale, Record<string, string>> = {
     pickOne: "Please choose at least one answer.",
     budgetTitle: "What budget do you have in mind for your kitchen?",
     budgetHint: "Honest numbers help us plan realistically. Nothing is binding.",
+    budgetLabel: "Your budget",
+    about: "approx. €{amount}",
     plan: "Floor plan",
     planTitle: "Do you have a floor plan of your kitchen?",
     planHint: "If so, you are welcome to upload it. This is optional.",
@@ -147,6 +150,9 @@ const SHORT: Record<Locale, Record<PlannerGroupKey, string>> = {
   de: { style: "Stil", front: "Fronten", top: "Arbeitsplatte", griffe: "Griffe", appliances: "Geräte", wishes: "Wünsche", project: "Vorhaben", raum: "Raum", size: "Raumgröße", form: "Küchenform" },
   en: { style: "Style", front: "Fronts", top: "Worktop", griffe: "Handles", appliances: "Appliances", wishes: "Wishes", project: "Project", raum: "Room", size: "Room size", form: "Kitchen shape" },
 };
+
+/** The sketches (room, size, form) show half as large again as drawn; the files are twice the drawn size. */
+const SKETCH_SCALE = 1.5;
 
 // Tile width per grid. It has to be the same when preloading, so the browser picks the same file.
 const PHOTO_SIZES = "(max-width: 639px) calc(50vw - 40px), (max-width: 1023px) 33vw, 300px";
@@ -218,8 +224,10 @@ export default function KitchenPlanner({ content, headingLevel = "h2" }: { conte
   const [near, setNear] = useState(false);
   const [selection, setSelection] = useState<Selection>({});
   const [notes, setNotes] = useState<{ style: string; form: string; wishes: string }>({ style: "", form: "", wishes: "" });
-  // A budget range's id, "none" for "Keine Angabe", or null while nothing is picked.
-  const [budgetChoice, setBudgetChoice] = useState<string | null>(null);
+  // The budget slider (BEER's planner design): its position 0–100, and whether the visitor has
+  // set a figure ("value"), said "Keine Angabe" ("none") or not answered yet (null).
+  const [budgetPos, setBudgetPos] = useState(50);
+  const [budgetChoice, setBudgetChoice] = useState<"value" | "none" | null>(null);
   const [plan, setPlan] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
   const [contact, setContact] = useState({ name: "", email: "", phone: "", place: "", message: "" });
@@ -231,7 +239,17 @@ export default function KitchenPlanner({ content, headingLevel = "h2" }: { conte
   const screen = screens[Math.min(index, screens.length - 1)];
   const last = index === screens.length - 1;
   const bands = useMemo(() => budgetBands(content.budget), [content.budget]);
-  const pickedBand = bands.find((band) => band.id === budgetChoice);
+  // The middle of the slider is the middle figure; each half runs evenly to its end, in steps of 1.000 €.
+  const budgetValue =
+    Math.round(
+      (budgetPos <= 50
+        ? content.budget.min + ((content.budget.mid - content.budget.min) * budgetPos) / 50
+        : content.budget.mid + ((content.budget.max - content.budget.mid) * (budgetPos - 50)) / 50) / 1000,
+    ) * 1000;
+  const euros = (value: number) => value.toLocaleString(locale === "en" ? "en-GB" : "de-DE");
+  const budgetText = ui.about.replace("{amount}", euros(budgetValue)) + (budgetValue >= content.budget.max ? " +" : "");
+  // The range the figure lies in goes along too: the CRM sorts enquiries by it.
+  const pickedBand = budgetChoice === "value" ? bands.find((band) => budgetValue >= band.from && (band.to === undefined || budgetValue < band.to)) : undefined;
 
   useEffect(() => {
     mountedAt.current = Date.now();
@@ -405,24 +423,22 @@ export default function KitchenPlanner({ content, headingLevel = "h2" }: { conte
       key: "budget",
       at: screens.findIndex((item) => item.kind === "budget"),
       label: ui.budget,
-      value: pickedBand ? budgetLabel(pickedBand, locale) : ui.noAnswer,
+      value: budgetChoice === "value" ? budgetText : ui.noAnswer,
     },
     ...(plan ? [{ key: "plan", at: screens.findIndex((item) => item.kind === "plan"), label: ui.plan, value: plan.name }] : []),
   ];
 
-  // One tap answers the budget and moves on, like the other single-choice questions.
-  function chooseBudget(id: string) {
+  // Moving the slider sets a figure; "Keine Angabe" stands for no figure. "Weiter" moves on.
+  function setBudget(position: number) {
     markStart();
     setError("");
-    setBudgetChoice(id);
-    window.clearTimeout(advanceTimer.current);
-    advanceTimer.current = window.setTimeout(() => {
-      if (!tracked.current.has("budget")) {
-        tracked.current.add("budget");
-        trackFormWizardStep("budget");
-      }
-      swap("forward", (current) => current + 1);
-    }, 180);
+    setBudgetPos(position);
+    setBudgetChoice("value");
+  }
+  function toggleNoBudget() {
+    markStart();
+    setError("");
+    setBudgetChoice((current) => (current === "none" ? null : "none"));
   }
 
   /** Takes the picked or dropped floor plan, checked against the same limits as the server. */
@@ -480,6 +496,7 @@ export default function KitchenPlanner({ content, headingLevel = "h2" }: { conte
         place: contact.place,
         answers: selection,
         notes,
+        budget: budgetChoice === "value" ? budgetValue : undefined,
         budget_range: pickedBand?.id,
         // Only when ticked: n8n then sends the newsletter confirmation mail (double opt-in).
         newsletter: newsletter || undefined,
@@ -533,7 +550,7 @@ export default function KitchenPlanner({ content, headingLevel = "h2" }: { conte
   const hint =
     screen.kind === "group" ? (PLANNER_GROUPS[screen.group.group].multi ? screen.group.hint : undefined) : screen.kind === "budget" ? ui.budgetHint : screen.kind === "plan" ? ui.planHint : ui.contactHint;
   const needsNext =
-    screen.kind === "budget" ? false : screen.kind !== "group" || PLANNER_GROUPS[screen.group.group].multi || screen.group.options.some((option) => option.freeText && (selection[screen.group.group] ?? []).includes(option.value));
+    screen.kind !== "group" || PLANNER_GROUPS[screen.group.group].multi || screen.group.options.some((option) => option.freeText && (selection[screen.group.group] ?? []).includes(option.value));
   // Where a question is taller than a small screen, "Weiter" stays in reach at the bottom.
   // Not on the contact screen: there it would cover the fields while typing.
   const stickyNext = needsNext && !last;
@@ -699,26 +716,41 @@ export default function KitchenPlanner({ content, headingLevel = "h2" }: { conte
                   ) : null}
 
                   {screen.kind === "budget" ? (
-                    <div role="radiogroup" aria-labelledby={`${baseId}-screen`} className="grid w-full gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                      {[...bands.map((band) => ({ id: band.id, label: budgetLabel(band, locale) })), { id: "none", label: ui.noAnswer }].map((option) => (
-                        <button
-                          key={option.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={budgetChoice === option.id}
-                          onClick={() => chooseBudget(option.id)}
-                          className={cn(
-                            "min-h-12 border px-6 font-sans text-[16px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
-                            budgetChoice === option.id
-                              ? "border-ink bg-ink text-paper"
-                              : option.id === "none"
-                                ? "border-line bg-paper text-muted hover:border-ink hover:text-ink"
-                                : "border-ink/40 bg-paper text-ink hover:border-ink",
-                          )}
-                        >
-                          {option.label}
-                        </button>
-                      ))}
+                    // The price slider of BEER's planner design: label, the figure in large type, the
+                    // slider with its two ends, and "Keine Angabe".
+                    <div className="w-full bg-karte px-5 pt-6 pb-5 sm:px-7 sm:pt-7 sm:pb-[22px]">
+                      <p id={`${baseId}-budget`} className="font-sans text-[12px] tracking-[2px] text-bronze uppercase">
+                        {ui.budgetLabel}
+                      </p>
+                      <p className="mt-3.5 font-serif text-[30px] leading-[1.15] text-ink sm:text-[34px]" aria-live="polite">
+                        {budgetChoice === "none" ? ui.noAnswer : budgetText}
+                      </p>
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        step={1}
+                        value={budgetPos}
+                        onChange={(event) => setBudget(Number(event.target.value))}
+                        aria-labelledby={`${baseId}-budget`}
+                        aria-valuetext={budgetText}
+                        className="mt-[18px] block h-6 w-full cursor-pointer accent-bronze"
+                      />
+                      <div className="mt-2 flex justify-between font-sans text-[12px] text-muted tabular-nums">
+                        <span>{euros(content.budget.min)} €</span>
+                        <span>{euros(content.budget.max)} € +</span>
+                      </div>
+                      <button
+                        type="button"
+                        aria-pressed={budgetChoice === "none"}
+                        onClick={toggleNoBudget}
+                        className={cn(
+                          "mt-[18px] rounded-full border px-[18px] py-[9px] font-sans text-[13px] text-ink transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                          budgetChoice === "none" ? "border-ink bg-karte ring-1 ring-ink ring-inset" : "border-line bg-paper hover:border-ink/40",
+                        )}
+                      >
+                        {ui.noAnswer}
+                      </button>
                     </div>
                   ) : null}
 
@@ -920,22 +952,22 @@ function PlannerChoices({
                   <img
                     src={option.image.src}
                     alt=""
-                    width={option.iconSize ?? 120}
-                    height={option.iconSize ?? 120}
+                    width={Math.round((option.iconSize ?? 120) * SKETCH_SCALE)}
+                    height={Math.round((option.iconSize ?? 120) * SKETCH_SCALE)}
                     loading={lazy ? "lazy" : "eager"}
                     decoding="async"
-                    className="absolute inset-0 m-auto h-full w-full object-contain p-1.5"
-                    style={{ maxWidth: option.iconSize ?? 120, maxHeight: option.iconSize ?? 120 }}
+                    className="absolute inset-0 m-auto h-full w-full object-contain p-1"
+                    style={{ maxWidth: Math.round((option.iconSize ?? 120) * SKETCH_SCALE), maxHeight: Math.round((option.iconSize ?? 120) * SKETCH_SCALE) }}
                   />
                 ) : null}
               </span>
               <span className="planner-label">
-                <span className="line-clamp-2 font-sans text-[14px] leading-[1.2] text-ink sm:text-[16px]">{option.label}</span>
+                <span className="line-clamp-2 font-serif text-[15px] leading-[1.15] font-medium text-ink sm:text-[17px]">{option.label}</span>
                 {option.subtitle ? <span className="planner-sub font-sans text-[12px] leading-[1.35] font-light text-muted">{option.subtitle}</span> : null}
               </span>
             </>
           ) : (
-            <span className="font-sans text-[13px] leading-[1.25] text-ink sm:text-[15px]">{option.label}</span>
+            <span className="font-serif text-[15px] leading-[1.15] font-medium text-ink sm:text-[17px]">{option.label}</span>
           )}
         </button>
       </li>

@@ -65,14 +65,16 @@ export function readPlannerAnswers(input: PlannerAnswersInput, content: PlannerC
     }
   }
 
-  // The planner sends the range it showed; its lower end is kept as the number.
+  // The planner sends the figure from its budget slider and the range that figure lies in. The
+  // figure is kept as the number; without one, the lower end of the range.
   const band = typeof input.budget_range === "string" ? budgetBands(content.budget).find((item) => item.id === input.budget_range) : undefined;
   const amount = typeof input.budget === "number" ? Math.round(input.budget) : NaN;
-  const budget = band
-    ? band.from || content.budget.min
-    : Number.isFinite(amount) && amount >= content.budget.min && amount <= content.budget.max
+  const budget =
+    Number.isFinite(amount) && amount >= content.budget.min && amount <= content.budget.max
       ? amount
-      : null;
+      : band
+        ? band.from || content.budget.min
+        : null;
   const place = trimLead(input.place, 80) || undefined;
 
   return { answers, notes, budget, ...(band ? { budgetRange: budgetLabel(band, "de") } : {}), ...(place ? { place } : {}) };
