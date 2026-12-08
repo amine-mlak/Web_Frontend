@@ -1,3 +1,5 @@
+import { DEFAULT_OPENING_HOURS, openingHoursLine } from "@/lib/opening-hours";
+
 export type FooterLink = {
   href: string;
   label: string;
@@ -99,7 +101,7 @@ export const footerContact = {
     "BEER GmbH",
     "Badendorf 6",
     "85395 Wolfersdorf",
-    "Mo–Fr 9–18 Uhr · Sa 9–14 Uhr",
+    openingHoursLine(DEFAULT_OPENING_HOURS, "de"),
   ],
 };
 
@@ -146,7 +148,7 @@ const englishFooter: FooterContent = {
     "BEER GmbH",
     "Badendorf 6",
     "85395 Wolfersdorf",
-    "Mon–Fri 9am–6pm · Sat 9am–2pm",
+    openingHoursLine(DEFAULT_OPENING_HOURS, "en"),
   ],
   columns: [
     {

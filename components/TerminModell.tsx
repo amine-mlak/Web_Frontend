@@ -112,8 +112,6 @@ const DE = {
   call: "Lieber kurz anrufen?",
   callText: "Wir sind gerne für Sie da:",
   phoneLabel: "08168 / 909910",
-  // When the phone is answered (Christian Beer, 5 Dec 2026); not the showroom opening hours.
-  phoneHours: "Mo–Fr 8–12 Uhr · 13–18 Uhr",
   doneWith: "mit",
   errService: "Bitte wählen Sie zuerst die Art der Beratung.",
   errWhen: "Bitte wählen Sie einen Tag und eine Uhrzeit.",
@@ -224,7 +222,6 @@ const EN: Copy = {
   call: "Rather call?",
   callText: "We are glad to help:",
   phoneLabel: "+49 8168 909910",
-  phoneHours: "Mon–Fri 8 am–12 pm · 1 pm–6 pm",
   doneWith: "with",
   errService: "Please choose the kind of appointment first.",
   errWhen: "Please choose a day and a time.",
@@ -329,6 +326,10 @@ async function fetchChallenge() {
   return typeof data?.challenge === "string" ? data.challenge : "";
 }
 
+/** Paged: how long a screen takes to fade out, and the next one to fade in. */
+const FADE_MS = 220;
+const fade = "transition-opacity duration-[220ms] ease-out motion-reduce:transition-none";
+
 const noChange = () => () => {};
 /** ?ansicht=danke shows the confirmation with sample values, so it can be looked at without a booking. */
 function wantsSample() {
@@ -340,12 +341,15 @@ export default function TerminModell({
   team,
   heroFoto,
   vorfreude,
+  openingHours,
   showroomFoto,
   paged = false,
 }: {
   locale: Locale;
   team: TeamPerson[];
   heroFoto?: Photo;
+  /** When BEER is there and answers the phone, from the site settings ("Mo–Fr 8–12 und 13–18 Uhr"). */
+  openingHours?: string;
   vorfreude: Vorfreude[];
   showroomFoto?: Photo;
   /** One question per screen with back and next, instead of all four on one page. */
@@ -357,6 +361,7 @@ export default function TerminModell({
   const loadedAt = useRef(0);
   const browsed = useRef(false);
   const moved = useRef(false);
+  const fadeTimer = useRef(0);
   const sample = useSyncExternalStore(noChange, wantsSample, () => false);
 
   /** undefined: loading, null: not reachable. */
@@ -371,6 +376,8 @@ export default function TerminModell({
   const [fields, setFields] = useState({ name: "", email: "", phone: "" });
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [step, setStep] = useState<Step>("service");
+  /** Paged: the screen on show is fading out before the next one comes in. */
+  const [fading, setFading] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
   const [challenge, setChallenge] = useState("");
@@ -517,7 +524,19 @@ export default function TerminModell({
   }
   function go(next: Step) {
     moved.current = true;
-    setStep(next);
+    window.clearTimeout(fadeTimer.current);
+    // No fade for visitors who asked their system for less motion.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setFading(false);
+      setStep(next);
+      return;
+    }
+    // The screen on show fades out, then the next one takes its place and fades in.
+    setFading(true);
+    fadeTimer.current = window.setTimeout(() => {
+      setStep(next);
+      setFading(false);
+    }, FADE_MS);
   }
   function stop(message: string, target: string, at: Step) {
     setError(message);
@@ -736,7 +755,7 @@ export default function TerminModell({
     <div>
       {/* Opening */}
       {paged && index > 0 ? null : (
-      <section className="border-b border-[#ECE6DC] px-5 py-12 md:px-12 md:py-[66px]">
+      <section className={cn("border-b border-[#ECE6DC] px-5 py-12 md:px-12 md:py-[66px]", paged && fade, fading && "opacity-0")}>
         <div className="mx-auto grid max-w-[1180px] items-center gap-10 min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[901px]:gap-14">
           <div>
             <p className={eyebrow}>{ui.eyebrow}</p>
@@ -762,7 +781,8 @@ export default function TerminModell({
       </section>
       )}
 
-      <section id="termin" className="scroll-mt-14 px-5 pt-12 pb-20 md:px-12 md:pt-[72px] md:pb-[110px]">
+      {/* Paged: at least a screen high, so the footer does not jump when a short screen follows a long one. */}
+      <section id="termin" className={cn("scroll-mt-14 px-5 pt-12 pb-20 md:px-12 md:pt-[72px] md:pb-[110px]", paged && "min-h-svh")}>
         {setup === null ? (
           <div className="mx-auto max-w-[640px] text-center">
             <p className={`font-sans text-[16px] font-light leading-[1.7] ${grey}`}>{ui.down}</p>
@@ -786,7 +806,7 @@ export default function TerminModell({
               </label>
             </div>
 
-            <div className="min-w-0">
+            <div className={cn("min-w-0", paged && fade, fading && "opacity-0")}>
               {paged ? (
                 <>
                   <p className={`mb-3.5 text-right font-sans text-[10px] uppercase tracking-[3px] ${grey}`}>{ui.progress.replace("{n}", String(index + 1)).replace("{total}", String(total))}</p>
@@ -1074,7 +1094,7 @@ export default function TerminModell({
                     {ui.phoneLabel}
                   </a>
                 </p>
-                <p className={grey}>{ui.phoneHours}</p>
+                {openingHours ? <p className={grey}>{openingHours}</p> : null}
               </div>
             </aside>
           </form>
