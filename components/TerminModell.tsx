@@ -112,6 +112,8 @@ const DE = {
   call: "Lieber kurz anrufen?",
   callText: "Wir sind gerne für Sie da:",
   phoneLabel: "08168 / 909910",
+  // When the phone is answered (Christian Beer, 5 Dec 2026); not the showroom opening hours.
+  phoneHours: "Mo–Fr 8–12 Uhr · 13–18 Uhr",
   doneWith: "mit",
   errService: "Bitte wählen Sie zuerst die Art der Beratung.",
   errWhen: "Bitte wählen Sie einen Tag und eine Uhrzeit.",
@@ -222,6 +224,7 @@ const EN: Copy = {
   call: "Rather call?",
   callText: "We are glad to help:",
   phoneLabel: "+49 8168 909910",
+  phoneHours: "Mon–Fri 8 am–12 pm · 1 pm–6 pm",
   doneWith: "with",
   errService: "Please choose the kind of appointment first.",
   errWhen: "Please choose a day and a time.",
@@ -341,15 +344,12 @@ export default function TerminModell({
   team,
   heroFoto,
   vorfreude,
-  openingHours,
   showroomFoto,
   paged = false,
 }: {
   locale: Locale;
   team: TeamPerson[];
   heroFoto?: Photo;
-  /** When BEER is there and answers the phone, from the site settings ("Mo–Fr 8–12 und 13–18 Uhr"). */
-  openingHours?: string;
   vorfreude: Vorfreude[];
   showroomFoto?: Photo;
   /** One question per screen with back and next, instead of all four on one page. */
@@ -1094,7 +1094,7 @@ export default function TerminModell({
                     {ui.phoneLabel}
                   </a>
                 </p>
-                {openingHours ? <p className={grey}>{openingHours}</p> : null}
+                <p className={grey}>{ui.phoneHours}</p>
               </div>
             </aside>
           </form>

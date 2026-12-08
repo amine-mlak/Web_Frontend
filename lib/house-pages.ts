@@ -15,7 +15,6 @@ import {
   type HouseShot,
 } from "@/lib/house-photos";
 import type { Locale } from "@/lib/i18n";
-import { DEFAULT_OPENING_HOURS, openingHoursLine, openingHoursParts } from "@/lib/opening-hours";
 import { getRequestLocale } from "@/lib/locale";
 import { photoKey } from "@/lib/utils";
 import { seoFor } from "@/lib/cms-seo";
@@ -162,14 +161,15 @@ const VOICE: Record<Locale, Record<string, Voice>> = {
       emphasis: "ein Ort.",
       statement:
         "Ausstellung und Manufaktur sitzen in Badendorf. Schreiben Sie uns, oder kommen Sie vorbei — für ein geplantes Gespräch empfehlen wir einen Termin.",
-      statementNote: `${openingHoursLine(DEFAULT_OPENING_HOURS, "de")}. T 08168 909910.`,
+      statementNote: "Mo–Fr 9–18 Uhr · Sa 9–14 Uhr. T 08168 909910.",
       closeTitle: "Eine Nachricht genügt.",
       closeText:
         "Kein Callcenter. Die Anfrage landet bei uns in Wolfersdorf.",
       bodyTitle: "BEER GmbH.",
       facts: [
         { value: "Badendorf 6", label: "85395 Wolfersdorf" },
-        ...openingHoursParts(DEFAULT_OPENING_HOURS, "de").map((part) => ({ value: part.days, label: part.times })),
+        { value: "Mo–Fr", label: "9–18 Uhr" },
+        { value: "Sa", label: "9–14 Uhr" },
         { value: "Termin", label: "vor dem Gespräch" },
       ],
       ledger: "Ein Hof. Ausstellung und Werkstatt.",
@@ -326,13 +326,14 @@ const VOICE: Record<Locale, Record<string, Voice>> = {
       emphasis: "one place.",
       statement:
         "Showroom and workshop sit in Badendorf. Write to us, or come by — for a planned conversation we recommend an appointment.",
-      statementNote: `${openingHoursLine(DEFAULT_OPENING_HOURS, "en")}. T 08168 909910.`,
+      statementNote: "Mon–Fri 9am–6pm · Sat 9am–2pm. T 08168 909910.",
       closeTitle: "A note is enough.",
       closeText: "No call centre. The enquiry lands with us in Wolfersdorf.",
       bodyTitle: "BEER GmbH.",
       facts: [
         { value: "Badendorf 6", label: "85395 Wolfersdorf" },
-        ...openingHoursParts(DEFAULT_OPENING_HOURS, "en").map((part) => ({ value: part.days, label: part.times })),
+        { value: "Mon–Fri", label: "9am–6pm" },
+        { value: "Sat", label: "9am–2pm" },
         { value: "Appointment", label: "before the talk" },
       ],
       ledger: "One yard. Showroom and workshop.",

@@ -3,8 +3,6 @@ import { wide } from "@/components/beispiel/stil";
 import { cmsSrc } from "@/lib/beer-photos";
 import { fetchKitchenTopics, fetchProjects } from "@/lib/catalog-api";
 import { getRequestLocale } from "@/lib/locale";
-import { openingHoursLine } from "@/lib/opening-hours";
-import { getSiteSettings } from "@/lib/site-settings";
 import { fetchTeamMembers } from "@/lib/team-members";
 
 /** A dark kitchen for the opening, as in BEER's model; else the first reference with a photo. */
@@ -14,14 +12,14 @@ const SHOWROOM_FOTO = "/cms-uploads/beer_kuechen_aussenbereich_5_b95d14ccdb.jpg"
 
 /**
  * The booking with everything it shows besides the calendar: the opening photo, the team's
- * portraits and roles, the hours, the photo of the building and the three cards of the
+ * portraits and roles, the photo of the building and the three cards of the
  * confirmation. /kontakt shows it on one page, /beispiel/termin-schritte with `paged` one question
  * per screen; both get the same data from here.
  */
 export default async function TerminSeite({ paged }: { paged?: boolean }) {
   const locale = await getRequestLocale();
   const en = locale === "en";
-  const [members, projects, topics, settings] = await Promise.all([fetchTeamMembers(locale), fetchProjects(), fetchKitchenTopics(), getSiteSettings()]);
+  const [members, projects, topics] = await Promise.all([fetchTeamMembers(locale), fetchProjects(), fetchKitchenTopics()]);
   const team = members.map((person) => ({ name: person.name, role: person.role || undefined, photo: person.photo, photoSrcSet: person.photoSrcSet }));
   const hero = projects.find((project) => project.slug === HERO_PROJECT && project.image) ?? projects.find((project) => project.image);
   const letzte = projects.find((project) => project.slug === "muenchen-weiss-design-insel" && project.image) ?? projects.find((project) => project.image);
@@ -59,7 +57,6 @@ export default async function TerminSeite({ paged }: { paged?: boolean }) {
       locale={locale}
       team={team}
       paged={paged}
-      openingHours={openingHoursLine(settings.openingHours, locale)}
       heroFoto={hero ? { src: wide(hero.image, 1280), alt: hero.title } : undefined}
       vorfreude={vorfreude}
       showroomFoto={{

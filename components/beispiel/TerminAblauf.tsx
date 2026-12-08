@@ -23,10 +23,10 @@ const ARTEN: Record<Art, { title: string; text: string; meta: string }> = {
   },
 };
 
-/** SAMPLE TIMES per kind of appointment, inside BEER's hours (Mo–Fr 8–12 and 13–18); Saturdays and Sundays closed. */
+/** SAMPLE TIMES as in BEER's template: per kind of appointment, Saturdays shorter, Sundays closed. */
 const ZEITEN: Record<Art, { slots: string[]; sat: string[] }> = {
-  showroom: { slots: ["08:00", "10:00", "13:30", "15:30"], sat: [] },
-  tel: { slots: ["08:00", "08:30", "09:00", "10:00", "11:00", "13:00", "14:00", "15:30", "16:30"], sat: [] },
+  showroom: { slots: ["09:00", "11:00", "13:30", "15:30"], sat: ["10:00", "12:30"] },
+  tel: { slots: ["09:00", "09:30", "10:00", "11:00", "13:00", "14:00", "15:30", "16:30"], sat: [] },
 };
 
 /** Which sample times show as taken: the template's own rule, so the calendar looks the same. */

@@ -1,4 +1,3 @@
-import { DEFAULT_OPENING_HOURS } from "@/lib/opening-hours";
 import { strapiGet, strapiMediaUrl } from "@/lib/strapi";
 
 /**
@@ -45,7 +44,10 @@ const DEFAULTS: SiteSettings = {
   country: "DE",
   phone: "+49 8168 909910",
   email: "info@beer.de",
-  openingHours: DEFAULT_OPENING_HOURS,
+  openingHours: [
+    { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "09:00", closes: "18:00" },
+    { days: ["Saturday"], opens: "09:00", closes: "14:00" },
+  ],
   sameAs: ["https://www.instagram.com/beer.kuechen/"],
   llmsIntro: "",
 };

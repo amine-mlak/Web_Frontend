@@ -3,7 +3,6 @@ import { fetchCatalog, fetchOpenJobs } from "@/lib/catalog-api";
 import type { CmsSeo } from "@/lib/cms-seo";
 import { GERAETE_KIND_ROUTES, MATERIAL_KIND_ROUTES } from "@/lib/collection-entries";
 import { absoluteUrl } from "@/lib/seo";
-import { formatOpeningHours } from "@/lib/opening-hours";
 import { getSiteSettings, type OpeningHours, type SiteSettings } from "@/lib/site-settings";
 import { fetchFaqHub } from "@/lib/strapi";
 
@@ -44,6 +43,16 @@ const ABOUT_LINES: [path: string, name: string, fallback: string][] = [
   ["/karriere", "Karriere", "Offene Stellen in Werkstatt, Montage und Planung"],
   ["/presse", "Presse und Aktuelles", "Meldungen, Termine und Berichte"],
 ];
+
+const DAY_NAMES: Record<string, string> = {
+  Monday: "Mo",
+  Tuesday: "Di",
+  Wednesday: "Mi",
+  Thursday: "Do",
+  Friday: "Fr",
+  Saturday: "Sa",
+  Sunday: "So",
+};
 
 /** Plain text from CMS rich text or Markdown: no tags, links or emphasis marks, one line. */
 export function plain(text?: string) {
@@ -88,7 +97,13 @@ function link(name: string, path: string, note?: string) {
 }
 
 export function openingHoursText(rows: OpeningHours[]) {
-  return formatOpeningHours(rows, "de").join(", ");
+  return rows
+    .map((row) => {
+      const days = row.days.map((day) => DAY_NAMES[day] ?? day);
+      const span = days.length > 2 ? `${days[0]}–${days[days.length - 1]}` : days.join(", ");
+      return `${span} ${row.opens}–${row.closes} Uhr`;
+    })
+    .join(", ");
 }
 
 function contactLines(settings: SiteSettings, regions: string[]) {
