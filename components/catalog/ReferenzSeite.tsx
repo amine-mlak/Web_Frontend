@@ -1,4 +1,4 @@
-import { kollektionHref } from "@/lib/project-archive";
+import { kollektionPageHref } from "@/lib/kollektion";
 import BildGalerie from "@/components/beispiel/BildGalerie";
 import { Abschluss } from "@/components/beispiel/Rahmen";
 import { body, eyebrow, h2, kursiv, plain, quietLink, wide } from "@/components/beispiel/stil";
@@ -190,7 +190,7 @@ export default function ReferenzSeite({
 
   const head = [
     form ? { label: copy.form, value: form, href: undefined as string | undefined } : null,
-    collection ? { label: copy.collection, value: collection.name, href: kollektionHref(collection.slug) } : null,
+    collection ? { label: copy.collection, value: collection.name, href: kollektionPageHref(collection.slug) } : null,
     project.place ? { label: copy.place, value: project.place, href: undefined } : null,
     designer ? { label: copy.design, value: designer.name, href: "/team" } : null,
   ].filter((item): item is NonNullable<typeof item> => Boolean(item));

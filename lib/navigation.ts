@@ -51,7 +51,7 @@ export const menuPanels: MenuPanel[] = [
           { href: "/kuechen/formen", label: "Küchenformen" },
           { href: "/kuechen/stile", label: "Küchenstile" },
           { href: "/kuechen/besondere", label: "Besondere Küchen" },
-          { href: "/projekte?auswahl=kollektion#auswahl", label: "Kollektion" },
+          { href: "/kuechen/kollektion", label: "Kollektion" },
           { href: "/projekte", label: "Referenzen" },
         ],
       },

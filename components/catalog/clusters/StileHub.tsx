@@ -1,11 +1,11 @@
-import LocaleLink from "@/components/LocaleLink";
 import CollectionJsonLd from "@/components/catalog/CollectionJsonLd";
+import OpeningPhotos from "@/components/catalog/OpeningPhotos";
 import PageEnd from "@/components/catalog/PageEnd";
 import Questions from "@/components/catalog/Questions";
-import { Frame, StatementBand } from "@/components/catalog/collections/parts";
-import ChapterStack from "@/components/catalog/clusters/ChapterStack";
-import { Crumbs, HouseLine } from "@/components/catalog/clusters/parts";
-import type { KitchenTopic } from "@/lib/catalog";
+import { SchemeChoices, SchemeHead, SchemeNoteLink, SchemePanel } from "@/components/catalog/Scheme";
+import { StatementBand } from "@/components/catalog/collections/parts";
+import { HouseLine } from "@/components/catalog/clusters/parts";
+import type { KitchenTopic, Project } from "@/lib/catalog";
 import type { PresentedCluster } from "@/lib/collection-clusters";
 import { pageDepth } from "@/lib/page-depth";
 import { photoKey } from "@/lib/utils";
@@ -13,12 +13,16 @@ import { photoKey } from "@/lib/utils";
 const COPY = {
   de: {
     open: (name: string) => `${name} ansehen`,
+    choose: "Was zur Wahl steht",
+    kitchen: "Zur Küche",
     houses: "Küchen aus unseren Referenzen",
     allProjects: "Alle Referenzen",
     worlds: "Weitere Küchenwelten",
   },
   en: {
     open: (name: string) => `See ${name.charAt(0).toLowerCase()}${name.slice(1)}`,
+    choose: "What there is to choose from",
+    kitchen: "See the kitchen",
     houses: "Kitchens from our references",
     allProjects: "All references",
     worlds: "More kitchen worlds",
@@ -26,17 +30,20 @@ const COPY = {
 } as const;
 
 /**
- * The Küchenstile overview. Each style has a chapter of its own: its photo, what the style is and
- * its key facts. On wide screens a chapter stays in place while the next one slides over it
- * (ChapterStack). Everything comes from the styles' entries; nothing is typed here a second time.
+ * The Küchenstile overview in the page scheme of /geraete (Christian Beer, 5 Dec 2026: "Das
+ * gleiche Schema bitte auch bei Küchenstile"): each style a photo strip that opens with its text
+ * and quiet buttons to its page and two of its kitchens; under the photos the title, then every
+ * style with its key sentence and key facts. Everything comes from the styles' entries.
  */
 export default function StileHub({
   hub,
   topics,
+  projects,
   path,
 }: {
   hub: PresentedCluster;
   topics: KitchenTopic[];
+  projects: Project[];
   path: string;
 }) {
   const copy = COPY[hub.locale === "en" ? "en" : "de"];
@@ -44,99 +51,95 @@ export default function StileHub({
   const used = new Set<string>();
   const unused = (src?: string) => Boolean(src && !used.has(photoKey(src)));
 
-  const chapters = hub.branches.map((branch) => {
-    const slug = branch.href?.split("/").pop();
+  const styles = hub.branches.flatMap((branch) => {
+    if (!branch.href) {
+      return [];
+    }
+    const slug = branch.href.split("/").pop() ?? "";
     const topic = topics.find((item) => item.slug === slug);
     // The entry's own texts, only when they are written in the page's language.
     const own = topic && (!topic.contentLocale || topic.contentLocale === hub.locale) ? topic : undefined;
-    // No photo twice on the page: each chapter takes the first of its photos that is still free.
+    // No photo twice on the page: each style takes the first of its photos that is still free.
     const photo =
       [branch.cover, branch.image, topic?.blocks?.head?.photo?.src].find(unused) || branch.cover || branch.image || "";
     if (photo) {
       used.add(photoKey(photo));
     }
-    return { branch, photo, statement: own?.blocks?.statement, facts: own?.blocks?.facts?.rows ?? [] };
+    // The kitchen the photo shows, if it is one of the references.
+    const source = projects.find((project) => photo && photoKey(project.image) === photoKey(photo));
+    const kitchens = projects
+      .filter((project) => project.image && project !== source && project.topics.some((item) => item.slug === slug))
+      .slice(0, 2);
+    return [
+      {
+        slug,
+        href: branch.href,
+        branch,
+        photo,
+        source,
+        kitchens,
+        statement: own?.blocks?.statement?.text,
+        facts: own?.blocks?.facts?.rows ?? [],
+      },
+    ];
   });
 
+  const photos = styles
+    .filter((style) => style.photo)
+    .map((style) => ({
+      id: style.slug,
+      title: style.branch.title,
+      image: { src: style.photo, alt: style.branch.alt || style.branch.title },
+      panel: (
+        <SchemePanel
+          title={style.branch.title}
+          href={style.href}
+          text={style.branch.text}
+          links={[
+            { href: style.href, label: copy.open(style.branch.title) },
+            ...style.kitchens.map((kitchen) => ({ href: `/projekte/${kitchen.slug}`, label: kitchen.title })),
+          ]}
+          note={
+            style.source ? (
+              <SchemeNoteLink href={`/projekte/${style.source.slug}`}>
+                {copy.kitchen}: {style.source.title}
+              </SchemeNoteLink>
+            ) : null
+          }
+        />
+      ),
+    }));
+
   return (
-    <main className="bg-paper">
+    <main className="bg-paper text-ink">
       <CollectionJsonLd path={path} name={hub.title} description={hub.lede} items={hub.branches} locale={hub.locale} />
-      <header className="grid items-end gap-x-16 gap-y-6 px-5 pb-10 pt-10 sm:px-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:px-gutter lg:pb-14 lg:pt-16">
-        <div>
-          <Crumbs hub={hub} />
-          <h1 className="t-display mt-6 text-ink">
-            {hub.title}
-            {hub.emphasis ? <span className="block">{hub.emphasis}</span> : null}
-          </h1>
-        </div>
-        {hub.lede ? <p className="t-lede max-w-lg text-ink/85 lg:pb-3">{hub.lede}</p> : null}
-      </header>
+      <OpeningPhotos photos={photos} label={hub.title} />
 
-      <ChapterStack>
-        {chapters.map(({ branch, photo, statement, facts }, index) => {
-          const flip = index % 2 === 1;
-          const href = branch.href ?? "/kuechen";
-          return (
-            <section
-              key={href}
-              data-stack-panel=""
-              // The photo takes the wider column on either side.
-              className={`stack-panel grid border-t border-line bg-paper ${
-                flip ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]" : "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"
-              }`}
-              aria-labelledby={`stil-${index}`}
-            >
-              {photo ? (
-                <Frame
-                  src={photo}
-                  alt={branch.alt}
-                  className={`aspect-[4/3] lg:aspect-auto lg:min-h-full ${flip ? "lg:order-2" : ""}`}
-                  sizes="(max-width: 1024px) 100vw, 57vw"
-                  priority={index === 0}
-                  drift
-                />
-              ) : null}
-              <div
-                className={`flex min-w-0 flex-col justify-center px-5 py-9 sm:px-8 lg:py-10 ${
-                  flip ? "lg:pl-edge lg:pr-16" : "lg:pl-16 lg:pr-edge"
-                }`}
-              >
-                <h2 id={`stil-${index}`} className="t-section text-ink">
-                  {branch.title}
-                </h2>
-                {branch.text ? <p className="t-lede mt-4 max-w-lg text-ink/85">{branch.text}</p> : null}
-                {statement?.text ? (
-                  <p className="mt-4 max-w-lg font-sans text-[16px] leading-[1.7] text-muted">{statement.text}</p>
-                ) : null}
-                {facts.length ? (
-                  <dl className="mt-7 grid max-w-lg grid-cols-2 gap-x-6 gap-y-5 border-t border-ink pt-6">
-                    {facts.map((fact) => (
-                      <div key={`${fact.value}-${fact.label}`}>
-                        <dt className="font-serif text-[22px] leading-[1.15] text-ink lg:text-[26px]">{fact.value}</dt>
-                        <dd className="mt-1 font-sans text-[15px] leading-[1.5] text-muted">{fact.label}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                ) : null}
-                <LocaleLink href={href} className="btn-quiet mt-8 self-start">
-                  {copy.open(branch.title)} <span aria-hidden="true">→</span>
-                </LocaleLink>
-              </div>
-            </section>
-          );
-        })}
-      </ChapterStack>
+      <SchemeHead
+        id="stile-hero"
+        title={hub.emphasis ? `${hub.title} ${hub.emphasis}` : hub.title}
+        lede={hub.lede}
+        cta={{ href: hub.ctaHref, label: hub.ctaLabel }}
+        locale={hub.locale}
+        crumbs={{ items: hub.crumbs?.length ? hub.crumbs : [{ href: hub.parentHref ?? "/kuechen", label: hub.parentLabel ?? "" }], current: hub.title }}
+      />
 
-      <div className="relative bg-paper pt-14 lg:pt-20">
-        <HouseLine houses={hub.houses} title={copy.houses} />
-      </div>
-      <div className="px-5 pb-6 sm:px-8 lg:px-gutter">
-        <LocaleLink href="/projekte" className="btn-quiet">
-          {copy.allProjects}
-        </LocaleLink>
-      </div>
+      <SchemeChoices
+        id="stile-wahl"
+        title={copy.choose}
+        items={styles.map((style) => ({
+          href: style.href,
+          title: style.branch.title,
+          text: style.branch.text,
+          note: style.statement,
+          facts: style.facts,
+          more: copy.open(style.branch.title),
+        }))}
+      />
 
-      <StatementBand statement={hub.statement} note={hub.statementNote} rule={false} />
+      <HouseLine houses={hub.houses} title={copy.houses} more={{ href: "/projekte", label: copy.allProjects }} />
+
+      <StatementBand statement={hub.statement} note={hub.statementNote} />
 
       <Questions slugs={depth?.questions} theme={depth?.theme ?? "stile"} title={hub.title} locale={hub.locale} limit={5} />
 

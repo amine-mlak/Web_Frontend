@@ -1,8 +1,8 @@
-import CtaPair from "@/components/CtaPair";
 import type { ReactNode } from "react";
 import LocaleLink from "@/components/LocaleLink";
 import CmsImage from "@/components/CmsImage";
 import OpeningPhotos from "@/components/catalog/OpeningPhotos";
+import { SchemeChoices, SchemeHead, SchemeNoteLink, SchemePanel } from "@/components/catalog/Scheme";
 import type { PresentedHub } from "@/lib/collection-present";
 import type { ApplianceBrandLogo } from "@/lib/appliance-media";
 import { fetchAppliances } from "@/lib/catalog-api";
@@ -153,52 +153,32 @@ export default async function GeraeteCollection({
       title: branch.title,
       image,
       panel: (
-        <>
-          <h2 className="t-section text-paper">
-            <LocaleLink href={branch.href ?? "/beratung"}>
-              {branch.title}
-            </LocaleLink>
-          </h2>
-          <p className="mt-3 max-w-md font-sans text-[17px] leading-relaxed font-light text-paper/90">
-            {branch.text}
-          </p>
-          <ul className="mt-5 flex flex-wrap gap-2">
-            {inGroup(branch.href).map((appliance) => (
-              <li key={appliance.slug}>
-                <LocaleLink
-                  href={`/geraete/${appliance.slug}`}
-                  className="inline-block rounded-full border border-paper/60 bg-ink/20 px-4 py-1.5 font-sans text-[15px] backdrop-blur-sm transition-colors hover:bg-paper hover:text-ink"
-                >
-                  {appliance.name}
-                </LocaleLink>
-              </li>
-            ))}
-          </ul>
-          {maker ? (
-            <p className="mt-5 max-w-xl font-sans text-[14px] leading-relaxed text-paper/70">
-              {photoBy}: {makerBrand?.name ?? maker.brand}.{" "}
-              {makerBrand ? (
-                <LocaleLink
-                  href={`/marken/${makerBrand.slug}`}
-                  className="text-paper underline decoration-messing underline-offset-4"
-                >
-                  {toBrand}: {makerBrand.name}
-                </LocaleLink>
-              ) : null}
-            </p>
-          ) : branch.source ? (
-            <p className="mt-5 max-w-xl font-sans text-[14px] leading-relaxed text-paper/70">
-              {branch.alt}
-              {branch.source.place ? ` · ${branch.source.place}` : ""}.{" "}
-              <LocaleLink
-                href={branch.source.href}
-                className="text-paper underline decoration-messing underline-offset-4"
-              >
-                {kitchen}: {branch.source.project}
-              </LocaleLink>
-            </p>
-          ) : null}
-        </>
+        <SchemePanel
+          title={branch.title}
+          href={branch.href ?? "/beratung"}
+          text={branch.text}
+          links={inGroup(branch.href).map((appliance) => ({ href: `/geraete/${appliance.slug}`, label: appliance.name }))}
+          note={
+            maker ? (
+              <>
+                {photoBy}: {makerBrand?.name ?? maker.brand}.{" "}
+                {makerBrand ? (
+                  <SchemeNoteLink href={`/marken/${makerBrand.slug}`}>
+                    {toBrand}: {makerBrand.name}
+                  </SchemeNoteLink>
+                ) : null}
+              </>
+            ) : branch.source ? (
+              <>
+                {branch.alt}
+                {branch.source.place ? ` · ${branch.source.place}` : ""}.{" "}
+                <SchemeNoteLink href={branch.source.href}>
+                  {kitchen}: {branch.source.project}
+                </SchemeNoteLink>
+              </>
+            ) : null
+          }
+        />
       ),
     };
   });
@@ -208,64 +188,26 @@ export default async function GeraeteCollection({
       {/* The photos come first and leave room for the title in the first screen. */}
       <OpeningPhotos photos={photos} label={hub.indexEyebrow} />
 
-      <section
-        className="px-5 pt-8 pb-10 sm:px-8 lg:px-gutter lg:pt-10 lg:pb-14"
-        aria-labelledby="geraete-hero"
-      >
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-          <h1 id="geraete-hero" className="t-display lg:col-span-6">
-            {hub.title}
-          </h1>
-          <div className="lg:col-span-5 lg:col-start-8">
-            <p className="t-lede text-muted">{hub.lede}</p>
-            <p className="mt-4 font-sans text-[14px] leading-relaxed text-muted">
-              {hub.statementNote}
-            </p>
-            <CtaPair
-              href={hub.ctaHref}
-              label={hub.ctaLabel}
-              locale={hub.locale}
-              className="mt-7"
-            />
-          </div>
-        </div>
-      </section>
+      <SchemeHead
+        id="geraete-hero"
+        title={hub.title}
+        lede={hub.lede}
+        note={hub.statementNote}
+        cta={{ href: hub.ctaHref, label: hub.ctaLabel }}
+        locale={hub.locale}
+      />
 
-      {sorted.length > 0 ? (
-        <section
-          className="px-5 py-16 sm:px-8 lg:px-gutter lg:py-24"
-          aria-labelledby="geraete-wahl"
-        >
-          <h2 id="geraete-wahl" className="t-section">
-            {choice}
-          </h2>
-          <ul className="mt-10 grid gap-x-16 border-t border-line md:grid-cols-2 lg:mt-14">
-            {sorted.map((appliance) => (
-              <li key={appliance.slug} className="border-b border-line py-8">
-                <h3 className="t-item">
-                  <LocaleLink href={`/geraete/${appliance.slug}`}>
-                    {appliance.ueberschrift || appliance.name}
-                  </LocaleLink>
-                </h3>
-                <p className="mt-3 max-w-xl font-sans text-[16px] leading-relaxed text-ink">
-                  {appliance.aussage || appliance.intro}
-                </p>
-                {appliance.hinweis ? (
-                  <p className="mt-2 max-w-xl font-sans text-[16px] leading-relaxed text-muted">
-                    {appliance.hinweis}
-                  </p>
-                ) : null}
-                <LocaleLink
-                  href={`/geraete/${appliance.slug}`}
-                  className="btn-quiet mt-5"
-                >
-                  {more}: {appliance.name}
-                </LocaleLink>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      <SchemeChoices
+        id="geraete-wahl"
+        title={choice}
+        items={sorted.map((appliance) => ({
+          href: `/geraete/${appliance.slug}`,
+          title: appliance.ueberschrift || appliance.name,
+          text: appliance.aussage || appliance.intro,
+          note: appliance.hinweis || undefined,
+          more: `${more}: ${appliance.name}`,
+        }))}
+      />
 
       {brands.length > 0 ? (
         <section

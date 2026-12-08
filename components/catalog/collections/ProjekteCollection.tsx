@@ -3,6 +3,7 @@ import LocaleLink from "@/components/LocaleLink";
 import { TERMIN_HREF } from "@/lib/cta";
 import type { PresentedHub } from "@/lib/collection-present";
 import type { Locale } from "@/lib/i18n";
+import { kollektionPageHref } from "@/lib/kollektion";
 import { KOLLEKTIONEN, kollektionHref } from "@/lib/project-archive";
 
 // Wording from BEER's page design "BEER Referenzen". The number of kitchens is the real one.
@@ -83,7 +84,9 @@ export function KollektionenAbschnitt({ locale, withKitchens, base = "/projekte"
       <ul className="mt-12 grid gap-x-7 gap-y-10 md:grid-cols-3">
         {KOLLEKTIONEN.items.map((item) => (
           <li key={item.slug} className="border-t border-line pt-6">
-            <h3 className="font-serif text-[34px] leading-[1.1] text-bronze">{item.name}</h3>
+            <h3 className="font-serif text-[34px] leading-[1.1] text-bronze">
+              <LocaleLink href={kollektionPageHref(item.slug)}>{item.name}</LocaleLink>
+            </h3>
             <p className="mt-2 font-sans text-[15px] font-medium text-ink">{item.line[lang(locale)]}</p>
             <p className="mt-3 font-sans text-[15px] leading-[1.7] font-light text-muted">{item.text[lang(locale)]}</p>
             {withKitchens.includes(item.slug) ? (

@@ -2,9 +2,10 @@ import LocaleLink from "@/components/LocaleLink";
 import CollectionJsonLd from "@/components/catalog/CollectionJsonLd";
 import PageEnd from "@/components/catalog/PageEnd";
 import OpeningPhotos from "@/components/catalog/OpeningPhotos";
-import CtaPair from "@/components/CtaPair";
 import { MAIN_ACTIONS } from "@/lib/cta";
 import type { ColourEntry } from "@/lib/colour-page";
+import { colourTone, type ColourChoice } from "@/lib/home-colours";
+import { SchemeHead, SchemePanel, type SchemeLink } from "@/components/catalog/Scheme";
 import HouseCard from "@/components/catalog/HouseCard";
 import ProjectFeature from "@/components/catalog/ProjectFeature";
 import { Frame } from "@/components/catalog/collections/parts";
@@ -28,54 +29,67 @@ function projectCount(count: number, locale: PresentedCluster["locale"]) {
   return `${count} ${count === 1 ? "Referenz" : "Referenzen"}`;
 }
 
+/** Greige has no colour page of its own: its kitchens carry the label Grau (taupe and greige count as Grau). */
+const GREIGE_PAGE = "grau";
+
 /**
- * The overview of the colours in the same build as /geraete (Christian Beer, 3 Dec 2026: "das
- * Untermenü bei den Küchenfarben … wie bei den Geräten"): the colours as photo strips across the
- * full width, the chosen one open with its text; then the title, every colour's reading text and
- * the ways to the other kitchen worlds.
+ * The overview of the colours in the page scheme of /geraete. Christian Beer, 5 Dec 2026: quiet
+ * buttons as on the Geräte page, in the kitchens' own tones, and only the four colours of the
+ * start page: Weiß, Schwarz, Greige and "Alle Farben". Every other colour page is a button inside
+ * "Alle Farben" and stays in the list under the title.
  */
-export function FarbenOverview({ hub, colours, path }: { hub: PresentedCluster; colours: ColourEntry[]; path: string }) {
+export function FarbenOverview({
+  hub,
+  colours,
+  choices,
+  path,
+}: {
+  hub: PresentedCluster;
+  colours: ColourEntry[];
+  /** The start page's four colour choices (lib/home-colours.ts). */
+  choices: ColourChoice[];
+  path: string;
+}) {
   const en = hub.locale === "en";
   const view = (name: string) => (en ? `See ${name.charAt(0).toLowerCase()}${name.slice(1)}` : `${name} ansehen`);
-  const photos = colours
-    .filter((colour) => colour.image)
-    .map((colour) => ({
-      id: colour.slug,
-      title: colour.name,
-      image: { src: colour.image, alt: colour.name },
-      panel: (
-        <>
-          <h2 className="t-section flex items-center gap-4 text-paper">
-            <span aria-hidden className="size-7 shrink-0 rounded-full border border-paper/60" style={{ backgroundColor: colour.hex }} />
-            <LocaleLink href={colour.href}>{colour.name}</LocaleLink>
-          </h2>
-          {colour.intro ? (
-            <p className="mt-3 max-w-md font-sans text-[17px] leading-relaxed font-light text-paper/90">{colour.intro}</p>
-          ) : null}
-          <LocaleLink href={colour.href} className="pill pill-light mt-6">
-            {view(colour.name)}
-          </LocaleLink>
-        </>
-      ),
-    }));
+  const button = (colour: ColourEntry, label = view(colour.name)): SchemeLink => ({ href: colour.href, label, tone: colour.hex });
+  const photos = choices
+    .filter((choice) => choice.image)
+    .map((choice, index) => {
+      const own = choice.slug ? colours.find((colour) => colour.slug === choice.slug) : undefined;
+      // A choice in two colours stands for all of them; one in a single colour is Greige.
+      const all = !own && Boolean(choice.split);
+      const greige = !own && !all ? colours.find((colour) => colour.slug === GREIGE_PAGE) : undefined;
+      const links = own
+        ? [button(own)]
+        : all
+          ? colours.map((colour) => button(colour, colour.name))
+          : greige
+            ? [button(greige)]
+            : [];
+      const tone = colourTone(choice);
+      return {
+        id: choice.slug || `farbe-${index}`,
+        title: choice.name,
+        tone,
+        image: { src: choice.image, alt: choice.alt || choice.name },
+        panel: <SchemePanel title={choice.name} href={own?.href} text={choice.text} links={links} tone={tone} />,
+      };
+    });
 
   return (
     <main className="bg-paper text-ink">
       <CollectionJsonLd path={path} name={hub.title} description={hub.lede} items={hub.branches} locale={hub.locale} />
       <OpeningPhotos photos={photos} label={en ? "Choose a colour" : "Farbe wählen"} />
 
-      <section className="px-5 pt-8 pb-10 sm:px-8 lg:px-gutter lg:pt-10 lg:pb-14" aria-labelledby="farben-hero">
-        <Crumbs hub={hub} tone="ink" />
-        <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-          <h1 id="farben-hero" className="t-display lg:col-span-6">
-            {hub.emphasis ? `${hub.title} ${hub.emphasis}` : hub.title}
-          </h1>
-          <div className="lg:col-span-5 lg:col-start-8">
-            {hub.lede ? <p className="t-lede text-muted">{hub.lede}</p> : null}
-            <CtaPair href={MAIN_ACTIONS.termin.href} label={MAIN_ACTIONS.termin.label[en ? "en" : "de"]} locale={hub.locale} className="mt-7" />
-          </div>
-        </div>
-      </section>
+      <SchemeHead
+        id="farben-hero"
+        title={hub.emphasis ? `${hub.title} ${hub.emphasis}` : hub.title}
+        lede={hub.lede}
+        cta={{ href: MAIN_ACTIONS.termin.href, label: MAIN_ACTIONS.termin.label[en ? "en" : "de"] }}
+        locale={hub.locale}
+        crumbs={{ items: hub.crumbs?.length ? hub.crumbs : [{ href: hub.parentHref ?? "/kuechen", label: hub.parentLabel ?? "" }], current: hub.title }}
+      />
 
       {/* All colours with their reading text at once. */}
       <section className="border-t border-line px-5 py-14 sm:px-8 lg:px-gutter lg:py-24" aria-labelledby={hub.statement ? "farben-lesen" : undefined}>

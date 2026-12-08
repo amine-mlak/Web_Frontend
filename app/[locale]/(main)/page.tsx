@@ -1,4 +1,4 @@
-import { kollektionHref } from "@/lib/project-archive";
+import { kollektionPageHref } from "@/lib/kollektion";
 import type { Metadata } from "next";
 import Image from "next/image";
 import FarbenWahl, { type FarbWahl } from "@/components/beispiel/FarbenWahl";
@@ -13,7 +13,8 @@ import { fetchKitchenTopics, fetchProjects } from "@/lib/catalog-api";
 import { projectHref, type Project } from "@/lib/catalog";
 import { seoFor } from "@/lib/cms-seo";
 import { MAIN_ACTIONS } from "@/lib/cta";
-import { fetchHomeStart, HOME_COLOUR_FALLBACK, HOME_REFERENCE_FALLBACK } from "@/lib/home-start";
+import { cmsIsNew, startColourChoices } from "@/lib/home-colours";
+import { fetchHomeStart, HOME_REFERENCE_FALLBACK } from "@/lib/home-start";
 import { getRequestLocale } from "@/lib/locale";
 import { pageMetadata } from "@/lib/seo";
 import FragenListe from "@/components/beispiel/FragenListe";
@@ -37,15 +38,6 @@ const HERO: HeroIntroContent = {
   buttonLabel: "",
   buttonHref: "",
 };
-
-/**
- * Whether the start page entry in the CMS has been filled in its new form. The small line above
- * the references is a field only the new form has; until it is filled, the opening words, the
- * colours and the references come from the change list (code), not from the older entry.
- */
-function cmsIsNew(home: HomeCms) {
-  return Boolean(home.projekte?.eyebrow);
-}
 
 function heroWords(home: HomeCms): HeroIntroContent {
   const panel = home.heroPanel;
@@ -78,14 +70,6 @@ function stilLine(project: Project) {
   return [...new Set(names)].slice(0, 2).join(", ") || project.title;
 }
 
-/** The first sentence of a colour page's opening text, for the panel beside its photo. */
-function firstSentence(text: string) {
-  const clean = plain(text).replace(/[#*_>`]/g, "");
-  const end = clean.search(/[.!?](\s|$)/);
-  const sentence = end > 20 ? clean.slice(0, end + 1) : clean;
-  return sentence.length <= 170 ? sentence : "";
-}
-
 export default async function Home() {
   const locale = await getRequestLocale();
   const [home, start, topics, projects] = await Promise.all([
@@ -113,54 +97,11 @@ export default async function Home() {
         ? { src: wide(project.image, 1600), alt: project.title }
         : null;
     if (!image) return [];
-    return [{ id: item.id, name: item.name, line: item.line, text: item.text, linkLabel: item.linkLabel, href: kollektionHref(item.id === "collection" ? undefined : item.id), image }];
+    return [{ id: item.id, name: item.name, line: item.line, text: item.text, linkLabel: item.linkLabel, href: kollektionPageHref(item.id === "collection" ? undefined : item.id), image }];
   });
 
-  // Farben: colours with a page of their own are picked in the CMS, the other fields follow.
-  const colourPages = topics.filter((topic) => topic.cluster === "farben");
-  // The change list names four choices: Weiß, Schwarz, Greige and "Alle Farben".
-  const colourSlugs = fromCmsForm && home.entdecken?.colourPicks?.length ? home.entdecken.colourPicks : ["weiss", "schwarz"];
-  const fromPages: FarbWahl[] = colourSlugs.flatMap((slug) => {
-    const page = colourPages.find((topic) => topic.slug === slug);
-    if (!page?.image || !page.hex) return [];
-    return [
-      {
-        name: page.name,
-        text: firstSentence(page.intro ?? ""),
-        href: `/kuechen/farben/${page.slug}`,
-        image: page.image,
-        alt: page.name,
-        color: page.hex,
-      },
-    ];
-  });
-  const fromCms: FarbWahl[] = (fromCmsForm ? (home.entdecken?.colors ?? []) : []).map((tile) => ({
-    name: tile.title,
-    text: tile.text ? plain(tile.text) : undefined,
-    href: tile.href,
-    image: tile.image,
-    alt: tile.alt,
-    color: tile.color,
-    split: tile.color2,
-    linkLabel: tile.buttonLabel || undefined,
-  }));
-  const fromCode: FarbWahl[] = HOME_COLOUR_FALLBACK.flatMap((item) => {
-    const project = bySlug(item.fallbackProject);
-    if (!project) return [];
-    return [
-      {
-        name: item.name,
-        text: item.text,
-        href: item.href,
-        image: wide(project.image, 1600),
-        alt: project.title,
-        color: item.color,
-        split: item.split,
-        linkLabel: item.linkLabel,
-      },
-    ];
-  });
-  const farben = [...fromPages, ...(fromCms.length ? fromCms : fromCode)];
+  // Farben: the four choices of the change list (lib/home-colours.ts), also the head of /kuechen/farben.
+  const farben: FarbWahl[] = startColourChoices(home, topics, projects);
 
   // Referenzen: five kitchens, the picked ones first.
   const referencePicks = fromCmsForm && home.projekte?.picks?.length ? home.projekte.picks : HOME_REFERENCE_FALLBACK;

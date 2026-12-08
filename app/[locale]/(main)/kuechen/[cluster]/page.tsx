@@ -8,7 +8,9 @@ import {
 } from "@/lib/catalog";
 import { fetchKitchenTopics, fetchProjects, fetchSitePage } from "@/lib/catalog-api";
 import { clusterMetadata } from "@/lib/collection-clusters";
+import { startColourChoices } from "@/lib/home-colours";
 import { getRequestLocale } from "@/lib/locale";
+import { fetchHomeCms } from "@/lib/strapi";
 
 export const revalidate = 120;
 export const dynamicParams = true;
@@ -49,6 +51,8 @@ export default async function KitchenClusterPage({
     fetchSitePage(cluster),
   ]);
   const inCluster = topicsInCluster(topics, cluster);
+  // Küchenfarben opens on the four colours of the start page.
+  const colourChoices = cluster === "farben" ? startColourChoices(await fetchHomeCms(), topics, projects) : [];
 
   return (
     <KitchenClusterView
@@ -58,6 +62,7 @@ export default async function KitchenClusterPage({
       projects={projects}
       locale={locale}
       page={page}
+      colourChoices={colourChoices}
     />
   );
 }

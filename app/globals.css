@@ -705,6 +705,12 @@ body {
   backdrop-filter: blur(6px);
 }
 
+/* A marker in the kitchen's own tone (Küchenfarben): the colour stands for the plus. */
+.slat-tone {
+  border-color: rgb(255 255 255 / 0.85);
+  color: transparent;
+}
+
 .slat-name,
 .slat-plus {
   transition: opacity 0.4s;
@@ -765,7 +771,8 @@ body {
     right: auto;
     bottom: 0;
     left: 50%;
-    width: calc(100cqw * 7 / 11 + 2px);
+    /* The open strip takes 7 parts, each closed one 1 (five strips: 7 of 11). */
+    width: calc(100cqw * 7 / (6 + var(--slats, 5)) + 2px);
     height: auto;
     translate: -50% 0;
   }
@@ -795,7 +802,7 @@ body {
   }
 
   .slat-panel {
-    width: calc(100cqw * 7 / 11);
+    width: calc(100cqw * 7 / (6 + var(--slats, 5)));
     padding: clamp(22px, 3vw, 44px);
   }
 }
@@ -1149,24 +1156,6 @@ html #cc-main a:focus-visible {
   }
   to {
     transform: translateY(6%);
-  }
-}
-
-/* Küchenstile overview: chapters that stack (ChapterStack.tsx). On wide screens a chapter stays
-   under the header while the next one slides over it; one taller than the screen stops at its end.
-   While it is being covered (--cover, 0 to 1) it steps back a little and darkens. */
-@media (min-width: 1024px) {
-  .stack-panel {
-    position: sticky;
-    top: min(var(--header-space), calc(100svh - var(--panel-h, 0px)));
-    min-height: min(calc(100svh - var(--header-space)), 50rem);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .stack-panel {
-      transform-origin: center top;
-      transform: scale(calc(1 - var(--cover, 0) * 0.035));
-      filter: brightness(calc(1 - var(--cover, 0) * 0.3));
-    }
   }
 }
 

@@ -10,6 +10,8 @@ import {
   MATERIAL_KIND_ROUTES,
 } from "@/lib/collection-entries";
 import { HELPER_PAGES } from "@/lib/helper-pages";
+import { kollektionPageHref } from "@/lib/kollektion";
+import { KOLLEKTIONEN } from "@/lib/project-archive";
 import { absoluteUrl } from "@/lib/seo";
 import { fetchFaqHub } from "@/lib/strapi";
 import { allowSearchIndexing } from "@/lib/umami";
@@ -52,6 +54,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const cluster of KITCHEN_CLUSTERS) {
     add(`/kuechen/${cluster.slug}`);
+  }
+  add(kollektionPageHref());
+  for (const item of KOLLEKTIONEN.items) {
+    add(kollektionPageHref(item.slug));
   }
   for (const route of MATERIAL_KIND_ROUTES) {
     add(route.href);

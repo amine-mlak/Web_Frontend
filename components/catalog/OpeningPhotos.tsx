@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import CmsImage from "@/components/CmsImage";
 
 export type OpeningPhoto = {
@@ -9,6 +9,8 @@ export type OpeningPhoto = {
   image: { src: string; srcSet?: string; alt: string };
   /** Heading, text and links of this photo, rendered on the server. */
   panel: ReactNode;
+  /** A CSS background for the round marker of the strip (Küchenfarben: the kitchen's tone). */
+  tone?: string;
 };
 
 /**
@@ -20,7 +22,8 @@ export default function OpeningPhotos({ photos, label }: { photos: OpeningPhoto[
   const [active, setActive] = useState(0);
 
   return (
-    <section className="slats" aria-label={label}>
+    // The width of the open photo depends on how many strips share the row (--slats in globals.css).
+    <section className="slats" aria-label={label} style={{ "--slats": photos.length } as CSSProperties}>
       {photos.map((photo, index) => {
         const open = index === active;
         return (
@@ -46,7 +49,11 @@ export default function OpeningPhotos({ photos, label }: { photos: OpeningPhoto[
               tabIndex={open ? -1 : undefined}
               onClick={() => setActive(index)}
             >
-              <span className="slat-plus" aria-hidden>
+              <span
+                className={photo.tone ? "slat-plus slat-tone" : "slat-plus"}
+                style={photo.tone ? { background: photo.tone } : undefined}
+                aria-hidden
+              >
                 +
               </span>
               <span className="slat-name">{photo.title}</span>
