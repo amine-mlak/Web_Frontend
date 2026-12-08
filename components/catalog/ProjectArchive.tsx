@@ -51,8 +51,8 @@ const STEP = 12;
 /** One motion for the whole chooser: opacity and transform only, never a height. */
 const MOTION = { duration: 200, easing: "cubic-bezier(0.22, 1, 0.36, 1)" } as const;
 const FADE = "transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
-/** Options per row of a panel: phones, from 640 px, from 1024 px. Every panel uses the same grid. */
-const COLS = { s: 2, m: 3, l: 6 } as const;
+/** Options per row of a panel: from 640 px, from 1024 px. Every panel uses the same grid. */
+const COLS = { m: 3, l: 6 } as const;
 
 function calm() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -126,7 +126,7 @@ function swatch(filter: ArchiveFilter) {
 }
 
 /** A small plan of the kitchen form, drawn in the line colour of the page. */
-function FormIcon({ slug, className = "h-9 w-10 sm:h-11 sm:w-12" }: { slug: string; className?: string }) {
+function FormIcon({ slug, className = "h-11 w-12" }: { slug: string; className?: string }) {
   const shape =
     slug === "l-form" ? (
       <path d="M4 6h36v8H12v20H4z" />
@@ -157,17 +157,10 @@ export default function ProjectArchive({
   houses,
   groups,
   locale,
-  chooser = "a",
 }: {
   houses: ArchiveHouse[];
   groups: ArchiveGroup[];
   locale: Locale;
-  /**
-   * The chooser's look on phones. "a": a row of pills, the choices open under it (in use on
-   * /projekte). "b": one bar that opens a sheet from the bottom of the screen (preview under
-   * /beispiel/referenzen-auswahl). From 640 px both are the same.
-   */
-  chooser?: "a" | "b";
 }) {
   const copy = COPY[locale === "en" ? "en" : "de"];
   // On the server and while the page wakes up nothing is chosen: all references, the first rows.
@@ -215,7 +208,6 @@ export default function ProjectArchive({
   const byVisitor = useRef(false);
   const panelHeight = useRef(0);
   const lastOpen = useRef(openParam);
-  const rowRef = useRef<HTMLUListElement>(null);
   const lastTag = useRef(tag);
 
   const openPanel = (param: string | null) => {
@@ -240,9 +232,9 @@ export default function ProjectArchive({
     tab?.focus({ preventScroll: true });
   };
 
-  // The panel is a block in the page. Opening, closing and (on phones, where each panel is only
-  // as tall as its choices) switching changes the layout once; what stands under the panel then
-  // glides to its new place and the choices fade in. Transform and opacity only, never a height.
+  // The panel is a block in the page. Opening and closing changes the layout once; what stands
+  // under the panel then glides to its new place and the choices fade in. Transform and opacity
+  // only, never a height.
   useLayoutEffect(() => {
     if (lastOpen.current === openParam) return;
     lastOpen.current = openParam;
@@ -256,13 +248,6 @@ export default function ProjectArchive({
     if (openParam) {
       const target = before ? panel.current?.querySelector("[data-on]") : panel.current;
       target?.animate([{ opacity: 0 }, { opacity: 1 }], MOTION);
-      // On phones the row scrolls sideways: the opened question comes into view, the page stays put.
-      const row = rowRef.current;
-      const tab = document.getElementById(`auswahl-frage-${openParam}`);
-      if (row && tab && row.scrollWidth > row.clientWidth) {
-        const left = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
-        row.scrollTo({ left, behavior: calm() ? "auto" : "smooth" });
-      }
     }
   }, [openParam]);
   // A choice changes the kitchens in place: the cards stay, the list comes back softly.
@@ -293,34 +278,30 @@ export default function ProjectArchive({
   // Every panel has the same rows, taken from the question with the most choices.
   const most = Math.max(1, ...groups.map((group) => group.filters.length));
   const rows = {
-    "--rows-s": Math.ceil(most / COLS.s),
     "--rows-m": Math.ceil(most / COLS.m),
     "--rows-l": Math.ceil(most / COLS.l),
   } as CSSProperties;
 
-  // One entry of the chooser row. Phones: a quiet pill in a row that scrolls sideways. From
-  // 640 px: a tab of fixed height with a bronze line exactly under it when open or chosen.
+  // From 640 px: one entry of the chooser row, a tab of fixed height with a bronze line exactly
+  // under it when open or chosen.
   const tab = (on: boolean) =>
     cn(
-      "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 font-sans text-[15px] leading-none whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
-      "sm:-mb-px sm:h-16 sm:gap-2.5 sm:rounded-none sm:border-0 sm:border-b-2 sm:bg-transparent sm:px-0 sm:text-[16px]",
-      on ? "border-bronze bg-gold-soft text-ink sm:border-bronze sm:text-gold" : "border-line text-ink sm:border-transparent sm:hover:text-gold",
+      "-mb-px inline-flex h-16 shrink-0 items-center gap-2.5 border-b-2 font-sans text-[16px] leading-none whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+      on ? "border-bronze text-gold" : "border-transparent text-ink hover:text-gold",
     );
-  // One choice in a panel. Phones: a compact line (small picture, name, count). From 640 px: a
-  // card with the picture on top; where a question has few choices, the picture stands beside the text.
+  // One choice in a panel: a card with the picture on top; where a question has few choices,
+  // the picture stands beside the text.
   const choice = (pressed: boolean, wide: boolean) =>
     cn(
-      "flex aspect-square w-full flex-col rounded-xl border p-2 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
-      "sm:aspect-auto sm:h-full sm:p-2.5",
+      "flex h-full w-full flex-col rounded-xl border p-2.5 text-left transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
       wide && "lg:flex-row lg:items-center lg:gap-7 lg:p-3",
       pressed ? "border-bronze bg-gold-soft" : "border-line bg-white hover:border-bronze/60",
     );
-  const TILE = "relative block min-h-0 w-full flex-1 overflow-hidden rounded-lg sm:h-24 sm:flex-none";
+  const TILE = "relative block h-24 min-h-0 w-full flex-none overflow-hidden rounded-lg";
 
-  // Variant B on phones: one bar, and a sheet that comes up from the bottom of the screen with
-  // the four questions. A choice closes it. The sheet stays in the page and only moves
-  // (transform) and fades (opacity); the page behind keeps its place.
-  const variantB = chooser === "b";
+  // Phones (Christian Beer chose this look on 5 Dec 2026): one bar, and a sheet that comes up from
+  // the bottom of the screen with the four questions. A choice closes it. The sheet stays in the
+  // page and only moves (transform) and fades (opacity); the page behind keeps its place.
   const [sheet, setSheet] = useState(false);
   const [sheetParam, setSheetParam] = useState<string | null>(null);
   const sheetGroup = groups.find((group) => group.param === sheetParam) ?? groups[0];
@@ -331,10 +312,18 @@ export default function ProjectArchive({
   useEffect(() => {
     if (sheet) sheetClose.current?.focus({ preventScroll: true });
   }, [sheet]);
-  const openSheet = () => {
-    setSheetParam(active?.group.param ?? groups[0]?.param ?? null);
+  const openSheet = (param?: string) => {
+    setSheetParam(param ?? asked ?? active?.group.param ?? groups[0]?.param ?? null);
     setSheet(true);
   };
+  // A link that opens a question (/projekte?auswahl=kollektion) opens the sheet at it on phones.
+  const askedOnLoad = useRef(asked);
+  useEffect(() => {
+    const param = askedOnLoad.current;
+    if (!param || !window.matchMedia("(max-width: 639px)").matches) return;
+    setSheetParam(param);
+    setSheet(true);
+  }, []);
   const closeSheet = () => {
     setSheet(false);
     bar.current?.focus({ preventScroll: true });
@@ -370,11 +359,8 @@ export default function ProjectArchive({
       {/* The chooser, directly under the page heading: one row with "Alle Referenzen" and the four
           questions. A question opens its choices in the panel under the row. */}
       <div role="group" aria-label={copy.choose} onKeyDown={onKeyDown} className="relative z-[1] bg-paper">
-        <div className={cn("border-y border-line", variantB && "max-sm:hidden")}>
-          <ul
-            ref={rowRef}
-            className="-mx-5 flex gap-2 overflow-x-auto px-5 py-3 [scrollbar-width:none] sm:mx-0 sm:gap-x-8 sm:overflow-visible sm:p-0 lg:gap-x-10 [&::-webkit-scrollbar]:hidden"
-          >
+        <div className="border-y border-line max-sm:hidden">
+          <ul className="flex gap-x-8 lg:gap-x-10">
             <li className="shrink-0">
               <button type="button" aria-pressed={!active && !openGroup} onClick={showAll} className={tab(!active && !openGroup)}>
                 <span>{copy.all}</span>
@@ -404,9 +390,8 @@ export default function ProjectArchive({
           </ul>
         </div>
 
-        <div id="auswahl-liste" ref={panel} hidden={!openGroup} style={rows} className={cn("rounded-b-2xl bg-karte p-4 sm:p-7", variantB && "max-sm:hidden")}>
-          {/* From 640 px all four sets of choices lie on top of each other in one box of one size and
-              the open one shows. On phones only the open set is there, as tall as its choices. */}
+        <div id="auswahl-liste" ref={panel} hidden={!openGroup} style={rows} className="rounded-b-2xl bg-karte p-7 max-sm:hidden">
+          {/* All four sets of choices lie on top of each other in one box of one size; the open one shows. */}
           <div className="grid">
             {groups.map((group) => {
               const on = openParam === group.param;
@@ -422,13 +407,13 @@ export default function ProjectArchive({
                   aria-hidden={!on}
                   inert={!on}
                   data-on={on ? "" : undefined}
-                  className={cn("col-start-1 row-start-1", FADE, on ? "opacity-100" : "pointer-events-none opacity-0 max-sm:hidden")}
+                  className={cn("col-start-1 row-start-1", FADE, on ? "opacity-100" : "pointer-events-none opacity-0")}
                 >
-                  <p className="font-sans text-[14px] leading-5 font-light text-muted sm:h-6 sm:text-[15px] sm:leading-6">{group.question}</p>
+                  <p className="h-6 font-sans text-[15px] leading-6 font-light text-muted">{group.question}</p>
                   <ul
                     style={fill ? ({ "--n": group.filters.length } as CSSProperties) : undefined}
                     className={cn(
-                      "mt-3 grid grid-cols-2 gap-2 sm:mt-4 sm:grid-cols-3 sm:[grid-template-rows:repeat(var(--rows-m),12rem)] sm:gap-4",
+                      "mt-4 grid grid-cols-3 [grid-template-rows:repeat(var(--rows-m),12rem)] gap-4",
                       fill
                         ? "lg:grid-cols-[repeat(var(--n),minmax(0,1fr))] lg:[grid-template-rows:calc(var(--rows-l)*12rem_+_(var(--rows-l)_-_1)*1rem)]"
                         : "lg:grid-cols-6 lg:[grid-template-rows:repeat(var(--rows-l),12rem)]",
@@ -454,13 +439,13 @@ export default function ProjectArchive({
                             ) : (
                               <span className={cn(tile, "bg-karte")}>
                                 {filter.image ? (
-                                  <CmsImage src={filter.image} srcSet={filter.srcSet} alt="" fill loading="lazy" sizes="(max-width: 639px) 45vw, (max-width: 1023px) 220px, 640px" className="object-cover" />
+                                  <CmsImage src={filter.image} srcSet={filter.srcSet} alt="" fill loading="lazy" sizes="(max-width: 1023px) 220px, 640px" className="object-cover" />
                                 ) : null}
                               </span>
                             )}
-                            <span className={cn("mt-2 block min-w-0 shrink-0 sm:mt-2.5", wide && "lg:mt-0 lg:flex-1")}>
+                            <span className={cn("mt-2.5 block min-w-0 shrink-0", wide && "lg:mt-0 lg:flex-1")}>
                               <span className="block min-w-0">
-                                <span className={cn("block font-sans text-[14px] leading-[18px] font-medium text-ink sm:text-[15px] sm:leading-5", wide && "lg:font-serif lg:text-[32px] lg:leading-[1.1] lg:font-normal lg:text-bronze")}>{filter.label}</span>
+                                <span className={cn("block font-sans text-[15px] leading-5 font-medium text-ink", wide && "lg:font-serif lg:text-[32px] lg:leading-[1.1] lg:font-normal lg:text-bronze")}>{filter.label}</span>
                                 {filter.line ? (
                                   <span className={cn("block font-sans text-[13px] leading-[18px] font-light text-muted", wide && "lg:mt-2 lg:text-[15px] lg:leading-5 lg:font-medium lg:text-ink")}>{filter.line}</span>
                                 ) : null}
@@ -480,8 +465,7 @@ export default function ProjectArchive({
           </div>
         </div>
 
-        {variantB ? (
-          <>
+        {/* Phones: the bar that opens the sheet. */}
             <div className="border-y border-line sm:hidden">
               <button
                 ref={bar}
@@ -489,7 +473,7 @@ export default function ProjectArchive({
                 aria-haspopup="dialog"
                 aria-expanded={sheet}
                 aria-controls="auswahl-blatt"
-                onClick={openSheet}
+                onClick={() => openSheet()}
                 className="flex h-14 w-full items-center gap-3 text-left font-sans text-[15px] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
                 <svg viewBox="0 0 20 14" aria-hidden="true" className="h-3.5 w-5 shrink-0 fill-none stroke-bronze" strokeWidth="1.3">
@@ -502,13 +486,10 @@ export default function ProjectArchive({
                 <span className="shrink-0 text-[13px] text-muted tabular-nums">{matches.length}</span>
               </button>
             </div>
-          </>
-        ) : null}
       </div>
 
-      {/* The sheet of variant B stands outside the chooser's own layer, so it lies over everything
-          on the page (the pills on the photos, the header) while it is open. */}
-      {variantB ? (
+      {/* The sheet stands outside the chooser's own layer, so it lies over everything on the page
+          (the pills on the photos, the header) while it is open. */}
         <div id="auswahl-blatt" inert={!sheet} className={cn("fixed inset-0 z-[70] sm:hidden", sheet ? "visible" : "invisible [transition:visibility_0s_linear_240ms]")}>
           <div aria-hidden="true" onClick={closeSheet} className={cn("absolute inset-0 bg-nacht/45", FADE, sheet ? "opacity-100" : "opacity-0")} />
           <div
@@ -600,7 +581,6 @@ export default function ProjectArchive({
             </div>
           </div>
         </div>
-      ) : null}
 
       <div ref={below}>
       <div className="mt-12 flex flex-wrap items-baseline gap-x-4 gap-y-2 lg:mt-14">
