@@ -19,7 +19,6 @@ const ROUTES: Record<string, Segment> = {
       farben: { en: "colours" },
       inseln: { en: "islands" },
       besondere: { en: "special" },
-      kollektion: { en: "collection" },
     },
   },
   material: {
