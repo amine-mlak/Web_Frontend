@@ -105,6 +105,16 @@ function saveLimit(limit: number) {
   notify();
 }
 
+const PHONE = "(max-width: 639px)";
+function subscribePhone(listener: () => void) {
+  const query = window.matchMedia(PHONE);
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
+}
+function isPhone() {
+  return window.matchMedia(PHONE).matches;
+}
+
 /** Tells the list when a link changes the address without a page load (menu, start page). */
 function AddressWatch() {
   const params = useSearchParams();
@@ -302,9 +312,13 @@ export default function ProjectArchive({
   // Phones (Christian Beer chose this look on 5 Dec 2026): one bar, and a sheet that comes up from
   // the bottom of the screen with the four questions. A choice closes it. The sheet stays in the
   // page and only moves (transform) and fades (opacity); the page behind keeps its place.
-  const [sheet, setSheet] = useState(false);
+  // Open or shut by the visitor; until then a link that opens a question
+  // (/projekte?auswahl=kollektion) opens the sheet at it on phones.
+  const phone = useSyncExternalStore(subscribePhone, isPhone, () => false);
+  const [sheetChoice, setSheet] = useState<boolean | null>(null);
+  const sheet = sheetChoice ?? Boolean(asked && phone);
   const [sheetParam, setSheetParam] = useState<string | null>(null);
-  const sheetGroup = groups.find((group) => group.param === sheetParam) ?? groups[0];
+  const sheetGroup = groups.find((group) => group.param === (sheetParam ?? asked)) ?? groups[0];
   const bar = useRef<HTMLButtonElement>(null);
   const sheetClose = useRef<HTMLButtonElement>(null);
   const sheetBody = useRef<HTMLDivElement>(null);
@@ -316,14 +330,6 @@ export default function ProjectArchive({
     setSheetParam(param ?? asked ?? active?.group.param ?? groups[0]?.param ?? null);
     setSheet(true);
   };
-  // A link that opens a question (/projekte?auswahl=kollektion) opens the sheet at it on phones.
-  const askedOnLoad = useRef(asked);
-  useEffect(() => {
-    const param = askedOnLoad.current;
-    if (!param || !window.matchMedia("(max-width: 639px)").matches) return;
-    setSheetParam(param);
-    setSheet(true);
-  }, []);
   const closeSheet = () => {
     setSheet(false);
     bar.current?.focus({ preventScroll: true });
