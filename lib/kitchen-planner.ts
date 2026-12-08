@@ -261,7 +261,7 @@ export function plannerFallback(locale: Locale): PlannerContent {
         freeText: option.freeText,
       })),
     })),
-    budget: { min: 15000, mid: 35000, max: 100000 },
+    budget: { min: 15000, mid: 35000, max: 75000 },
     done: {
       title: locale === "en" ? "Thank you, {name}. Your kitchen is taking shape." : "Danke, {name}. Ihre Küche nimmt Gestalt an.",
       text:
