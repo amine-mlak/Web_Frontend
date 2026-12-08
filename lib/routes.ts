@@ -19,6 +19,7 @@ const ROUTES: Record<string, Segment> = {
       farben: { en: "colours" },
       inseln: { en: "islands" },
       besondere: { en: "special" },
+      kollektion: { en: "collection" },
     },
   },
   material: {
@@ -53,6 +54,7 @@ const ROUTES: Record<string, Segment> = {
   ueber: { en: "about" },
   team: { en: "team" },
   nachhaltigkeit: { en: "sustainability" },
+  empfehlen: { en: "recommend" },
   karriere: { en: "careers", children: { danke: { en: "thank-you" } } },
   ausstellung: { en: "showroom" },
   katalog: { en: "catalogue" },

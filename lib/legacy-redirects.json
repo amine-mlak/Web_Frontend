@@ -2339,11 +2339,11 @@
   },
   {
    "source": "/pages/empfehlen",
-   "destination": "/kontakt"
+   "destination": "/empfehlen"
   },
   {
    "source": "/en/pages/empfehlen",
-   "destination": "/en/contact"
+   "destination": "/en/recommend"
   },
   {
    "source": "/pages/beer-empfehlen-als-mitarbeiter",
