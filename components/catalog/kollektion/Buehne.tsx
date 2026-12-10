@@ -44,7 +44,7 @@ export default function Buehne({
     // At least one screen high; it grows when the text needs more room, so nothing spills over.
     <section className="bg-paper lg:flex lg:min-h-[calc(100svh-var(--header-space))]" aria-label={label}>
       <div className="grid w-full lg:grid-cols-12">
-        <div className="flex min-w-0 flex-col px-5 pt-12 pb-10 sm:px-8 lg:col-span-5 lg:justify-center lg:px-gutter lg:py-12">
+        <div className="flex min-w-0 flex-col px-5 pt-12 pb-10 sm:px-8 lg:col-span-5 lg:justify-center lg:px-gutter lg:py-12 lg:[@media(max-height:780px)]:py-6">
           {/* The names: a row of buttons on phones, a list on wide screens. */}
           <ul
             className={cn(
@@ -77,7 +77,7 @@ export default function Buehne({
           </ul>
 
           {/* What the chosen entry says, under the list on wide screens. */}
-          <div className="mt-8 hidden min-h-[13rem] lg:block" aria-live="polite">
+          <div className="mt-8 hidden min-h-[13rem] lg:block lg:[@media(max-height:780px)]:mt-5 lg:[@media(max-height:780px)]:min-h-0" aria-live="polite">
             <Detail item={current} />
           </div>
         </div>
@@ -116,7 +116,7 @@ function Detail({ item }: { item: BuehnenEintrag }) {
       {item.text ? <p className="t-lede mt-3 max-w-md text-ink/85">{item.text}</p> : null}
       {item.note ? <p className="mt-3 font-sans text-[14px] text-muted">{item.note}</p> : null}
       {item.thumbs?.length ? (
-        <ul className="mt-6 flex gap-2">
+        <ul className="mt-6 flex gap-2 lg:[@media(max-height:780px)]:hidden">
           {item.thumbs.map((thumb) => (
             <li key={thumb.href}>
               <LocaleLink href={thumb.href} aria-label={thumb.title} className="relative block size-16 overflow-hidden bg-karte lg:size-[4.5rem]">
