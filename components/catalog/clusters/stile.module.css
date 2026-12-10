@@ -61,3 +61,25 @@
 .strips :global(.slat-panel) {
   text-shadow: 0 1px 14px rgb(0 0 0 / 0.35);
 }
+
+/* Short laptop screens: the strip row is only about 360px high. The long names ("Englische
+   Landhausküchen") stay clear of the round marker at the top, and the open strip's text keeps
+   its distance from the top edge. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .strips :global(.slat-name) {
+    font-size: 20px;
+  }
+  .strips :global(.slat-panel) {
+    padding: 20px 28px;
+  }
+  .strips :global(.slat-panel h2) {
+    font-size: 30px;
+  }
+  .strips :global(.slat-panel p) {
+    margin-top: 6px;
+    font-size: 15px;
+  }
+  .strips :global(.slat-panel ul) {
+    margin-top: 10px;
+  }
+}
