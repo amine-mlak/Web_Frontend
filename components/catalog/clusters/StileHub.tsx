@@ -136,7 +136,7 @@ export default function StileHub({
           <div className="lg:col-span-9 lg:col-start-2">
             <Breadcrumbs items={crumbs} current={hub.title} locale={hub.locale} tone="ink" />
             {hub.lede ? (
-              <p data-rise="" className="mt-8 font-serif text-[clamp(30px,4vw,60px)] leading-[1.1] font-medium text-ink">
+              <p className="mt-8 font-serif text-[clamp(30px,4vw,60px)] leading-[1.1] font-medium text-ink">
                 {hub.lede}
               </p>
             ) : null}
