@@ -28,8 +28,8 @@ export default function FuellSatz({
   useScrollFrame(
     ref,
     (box, screen, element) => {
-      // 0 when the sentence enters at the bottom, 1 when its end reaches the upper third.
-      const progress = clamp((screen - box.top) / (screen * 0.62 + box.height * 0.6));
+      // 0 when the sentence enters at the bottom, 1 by the time its top is a little above the middle.
+      const progress = clamp((screen - box.top) / (screen * 0.5 + box.height * 0.5));
       const filled = Math.round(progress * words.length);
       const spans = element.children;
       for (let index = 0; index < spans.length; index++) {
@@ -40,12 +40,12 @@ export default function FuellSatz({
   );
 
   return (
-    <section className={cn("px-5 py-24 sm:px-8 lg:px-gutter lg:py-36", tone === "nacht" ? "bg-nacht" : "bg-paper", className)}>
+    <section className={cn("px-5 py-16 sm:px-8 sm:py-24 lg:px-gutter lg:py-36", tone === "nacht" ? "bg-nacht" : "bg-paper", className)}>
       {kicker ? <p className="mb-6 font-sans text-[16px] font-medium text-bronze lg:mb-8">{kicker}</p> : null}
       <p
         ref={ref}
         className={cn(
-          "max-w-[24ch] font-serif text-[34px] leading-[1.18] font-medium tracking-[-0.01em] sm:text-[46px] lg:max-w-[30ch] lg:text-[clamp(52px,4.6vw,68px)]",
+          "max-w-[24ch] font-serif text-[28px] leading-[1.2] font-medium tracking-[-0.01em] sm:text-[42px] lg:max-w-[30ch] lg:text-[clamp(52px,4.6vw,68px)]",
           tone === "nacht" ? "text-paper" : "text-ink",
         )}
       >
