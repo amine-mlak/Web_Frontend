@@ -34,7 +34,7 @@
 }
 @media (min-width: 1024px) {
   .heroHeight {
-    height: max(20rem, min(60vw, calc(100svh - var(--header-space) - 16rem)));
+    height: max(20rem, min(60vw, calc(100svh - var(--header-space) - 19rem)));
   }
 }
 
