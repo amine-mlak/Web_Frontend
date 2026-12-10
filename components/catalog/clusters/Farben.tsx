@@ -114,15 +114,17 @@ export function FarbenOverview({
 
       {/* BEER's word on choosing a colour, after the colours themselves. */}
       {hub.statement ? (
-        <section className="border-t border-line px-5 py-20 sm:px-8 lg:px-gutter lg:py-28" aria-labelledby="farben-lesen">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-16">
-            <h2 id="farben-lesen" className="t-section max-w-3xl lg:col-span-8">
-              {hub.statement}
-            </h2>
-            {hub.statementNote ? (
-              <p className="max-w-sm font-sans text-[16px] leading-relaxed text-muted lg:col-span-4">{hub.statementNote}</p>
-            ) : null}
-          </div>
+        <section className="border-t border-line px-5 py-16 sm:px-8 lg:px-gutter lg:py-24" aria-labelledby="farben-lesen">
+          {/* The colour dots once more, as a quiet line above the sentence it belongs to. */}
+          <p aria-hidden className="flex gap-2">
+            {chapters.map((chapter) => (
+              <span key={chapter.slug} className="size-3.5 rounded-full border border-ink/15" style={{ backgroundColor: chapter.hex }} />
+            ))}
+          </p>
+          <h2 id="farben-lesen" className="mt-8 max-w-[46rem] font-serif text-[28px] leading-[1.25] font-medium text-ink sm:text-[34px] lg:text-[40px]">
+            {hub.statement}
+          </h2>
+          {hub.statementNote ? <p className="mt-6 max-w-md font-sans text-[16px] leading-relaxed text-muted">{hub.statementNote}</p> : null}
         </section>
       ) : null}
       <PageEnd

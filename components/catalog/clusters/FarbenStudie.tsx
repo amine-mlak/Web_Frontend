@@ -133,24 +133,24 @@ export default function FarbenStudie({ chapters, locale }: { chapters: FarbenKap
                 items.current[index] = node;
               }}
               className={cn(
-                "scroll-mt-[calc(var(--header-space)+1rem)] py-14 transition-opacity duration-700 motion-reduce:transition-none lg:flex lg:min-h-[calc(100svh-var(--header-space))] lg:flex-col lg:justify-center lg:py-20",
+                "scroll-mt-[calc(var(--header-space)+1rem)] py-12 transition-opacity duration-700 motion-reduce:transition-none lg:flex lg:min-h-[calc(100svh-var(--header-space))] lg:flex-col lg:justify-center lg:py-20",
                 index === active ? "lg:opacity-100" : "lg:opacity-35",
                 index > 0 && "border-t border-ink/10 lg:border-0",
               )}
             >
               {/* Phones: the colour's photo above its name. */}
-              <Frame src={chapter.image} alt={chapter.name} className="mb-8 aspect-[4/5] sm:aspect-[3/2] lg:hidden" sizes="100vw" />
-              <div className="flex items-center gap-5">
+              <Frame src={chapter.image} alt={chapter.name} className="mb-7 aspect-[4/3] sm:aspect-[3/2] lg:hidden" sizes="100vw" />
+              <div className="flex items-center gap-4 lg:gap-5">
                 <span
                   aria-hidden
-                  className="size-14 shrink-0 rounded-full border border-ink/15 shadow-[inset_0_-6px_14px_rgba(0,0,0,0.12)] lg:size-16"
+                  className="size-9 shrink-0 rounded-full border border-ink/15 shadow-[inset_0_-4px_10px_rgba(0,0,0,0.12)] sm:size-12 lg:size-16"
                   style={{ backgroundColor: chapter.hex }}
                 />
-                <h2 className="font-serif text-[40px] leading-[1.02] font-medium text-ink hyphens-none sm:text-[48px] lg:text-[56px]">
+                <h2 className="font-serif text-[34px] leading-[1.05] font-medium text-ink hyphens-none sm:text-[44px] lg:text-[56px]">
                   <LocaleLink href={chapter.href}>{chapter.name}</LocaleLink>
                 </h2>
               </div>
-              <p className="mt-7 max-w-[34rem] font-sans text-[17px] leading-[1.75] text-ink/85">{chapter.text}</p>
+              <p className="mt-5 max-w-[34rem] font-sans text-[16px] leading-[1.7] text-ink/85 lg:mt-7 lg:text-[17px] lg:leading-[1.75]">{chapter.text}</p>
               <p className="mt-6 flex flex-wrap items-baseline gap-x-6 gap-y-2 font-sans text-[15px]">
                 <LocaleLink href={chapter.href} className="border-b border-bronze pb-[3px] !text-gold hover:!text-bronze">
                   {view(chapter.name)}
@@ -161,16 +161,16 @@ export default function FarbenStudie({ chapters, locale }: { chapters: FarbenKap
               {chapter.kitchens.length ? (
                 // Kitchens built in this colour: a row to swipe on phones, three small photos beside the text on wide screens.
                 <ul
-                  className="-mx-5 mt-9 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
+                  className="-mx-5 mt-8 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden"
                   aria-label={en ? `${chapter.name} we have built` : `${chapter.name} aus unseren Referenzen`}
                 >
                   {chapter.kitchens.map((kitchen, at) => (
-                    <li key={kitchen.href} className={cn("w-[62vw] shrink-0 snap-start sm:w-[38vw] lg:w-auto", at >= 3 && "lg:hidden")}>
+                    <li key={kitchen.href} className={cn("w-[44vw] shrink-0 snap-start sm:w-[30vw] lg:w-auto", at >= 3 && "lg:hidden")}>
                       <LocaleLink href={kitchen.href} className="group block">
                         <span className="relative block aspect-[4/5] overflow-hidden bg-karte">
-                          <CmsImage src={kitchen.image} srcSet={kitchen.srcSet} alt={kitchen.title} fill loading="lazy" sizes="(max-width: 1024px) 62vw, 12vw" className="object-cover" />
+                          <CmsImage src={kitchen.image} srcSet={kitchen.srcSet} alt={kitchen.title} fill loading="lazy" sizes="(max-width: 1024px) 44vw, 12vw" className="object-cover" />
                         </span>
-                        <span className="mt-3 block font-sans text-[14px] leading-snug text-ink/85 underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-ink/40">
+                        <span className="mt-2.5 block font-sans text-[13px] leading-snug text-ink/85 lg:text-[14px] underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-ink/40">
                           {kitchen.title}
                         </span>
                       </LocaleLink>
