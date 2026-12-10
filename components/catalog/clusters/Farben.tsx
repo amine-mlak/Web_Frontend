@@ -15,6 +15,7 @@ import type { PresentedTopic } from "@/lib/collection-topics";
 import TopicReading from "@/components/catalog/clusters/TopicReading";
 import { PageGuide, PageQuestions } from "@/components/catalog/PageDepth";
 import FarbenStudie, { type FarbenKapitel } from "@/components/catalog/clusters/FarbenStudie";
+import { photoKey } from "@/lib/utils";
 
 /** The study opens on the start page's colours: Weiß, Schwarz, then Grau (where Greige leads). */
 const STUDY_ORDER = ["weiss", "schwarz", "grau"];
@@ -81,6 +82,8 @@ export function FarbenOverview({
       };
     });
 
+  // The large photo of each colour is not shown again in another colour's row of kitchens.
+  const covers = new Set(colours.map((colour) => photoKey(colour.image)));
   const rank = (slug: string) => (STUDY_ORDER.includes(slug) ? STUDY_ORDER.indexOf(slug) : STUDY_ORDER.length);
   const chapters: FarbenKapitel[] = [...colours]
     .sort((first, second) => rank(first.slug) - rank(second.slug))
@@ -92,7 +95,7 @@ export function FarbenOverview({
       image: colour.image,
       text: colour.reading || colour.intro,
       count: colour.count,
-      kitchens: colour.houses.map((house) => ({ href: house.href, title: house.title, image: house.image, srcSet: house.srcSet })),
+      kitchens: colour.houses.filter((house) => !covers.has(photoKey(house.image))).map((house) => ({ href: house.href, title: house.title, image: house.image, srcSet: house.srcSet })),
     }));
 
   return (
