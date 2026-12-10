@@ -54,6 +54,7 @@ export function SchemePanel({
   links = [],
   note,
   tone,
+  noteWide = false,
 }: {
   title: string;
   /** The page the name leads to. Without one the name is plain text. */
@@ -66,6 +67,8 @@ export function SchemePanel({
   note?: ReactNode;
   /** The tone beside the name (Küchenfarben). */
   tone?: string;
+  /** The note only from 1024px wide, where the open strip has room for it. */
+  noteWide?: boolean;
 }) {
   return (
     <>
@@ -80,7 +83,9 @@ export function SchemePanel({
         <p className="mt-3 max-w-md font-sans text-[17px] leading-relaxed font-light text-paper/90">{text}</p>
       ) : null}
       <SchemeLinks links={links} />
-      {note ? <p className="mt-5 max-w-xl font-sans text-[14px] leading-relaxed text-paper/70">{note}</p> : null}
+      {note ? (
+        <p className={cn("mt-5 max-w-xl font-sans text-[14px] leading-relaxed text-paper/70", noteWide && "max-lg:hidden")}>{note}</p>
+      ) : null}
     </>
   );
 }

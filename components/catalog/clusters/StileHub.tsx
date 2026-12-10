@@ -99,6 +99,7 @@ export default function StileHub({
             { href: style.href, label: copy.open(style.branch.title) },
             ...style.kitchens.map((kitchen) => ({ href: `/projekte/${kitchen.slug}`, label: kitchen.title, wide: true })),
           ]}
+          noteWide
           note={
             style.source ? (
               <SchemeNoteLink href={`/projekte/${style.source.slug}`}>
