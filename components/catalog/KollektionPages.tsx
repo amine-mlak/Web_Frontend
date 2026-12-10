@@ -5,25 +5,28 @@ import EndBand from "@/components/catalog/EndBand";
 import { Frame } from "@/components/catalog/Frame";
 import OpeningPhotos from "@/components/catalog/OpeningPhotos";
 import { SchemeHead, SchemeLinks, SchemePanel } from "@/components/catalog/Scheme";
-import { StatementBand } from "@/components/catalog/collections/parts";
 import { Breadcrumbs } from "@/components/catalog/clusters/parts";
-import KollektionMosaik from "@/components/catalog/kollektion/KollektionMosaik";
-import KollektionReihe from "@/components/catalog/kollektion/KollektionReihe";
-import KollektionVergleich, { type VergleichEntry } from "@/components/catalog/kollektion/KollektionVergleich";
+import FokusKarussell from "@/components/catalog/kollektion/FokusKarussell";
+import FuellSatz from "@/components/catalog/kollektion/FuellSatz";
+import KollektionStapel, { type StapelKarte } from "@/components/catalog/kollektion/KollektionStapel";
 import LevelSteps from "@/components/catalog/kollektion/LevelSteps";
+import QuerReihe from "@/components/catalog/kollektion/QuerReihe";
+import SaeulenGalerie, { type SaeulenFoto } from "@/components/catalog/kollektion/SaeulenGalerie";
 import type { Project } from "@/lib/catalog";
 import { MAIN_ACTIONS } from "@/lib/cta";
 import type { Locale } from "@/lib/i18n";
 import { KOLLEKTION_PATH, kollektionPageHref, type KollektionEntry, type KollektionOverview } from "@/lib/kollektion";
 import { KOLLEKTIONEN, kollektionHref } from "@/lib/project-archive";
-import { cn, photoKey } from "@/lib/utils";
+import { photoKey } from "@/lib/utils";
 
 /**
  * The BEER Kollektion: the overview /kuechen/kollektion and one page each for Pure, Pro and
- * Premium. The overview opens with the sub-menu of /geraete (photo strips with quiet buttons);
- * below it the three collections pass beside a photo that stays, then their kitchens in a row.
- * A collection's page opens on a full photo with its text, then its kitchens, details from
- * them, and the three side by side. Texts: the CMS entries "Kollektionen" and BEER's design.
+ * Premium. The heads stay as Amine approved them (overview: the sub-menu of /geraete; collection:
+ * a full photo with its text). Below them every section follows a reference, listed in
+ * docs/internal/design-refs-kollektion-2026-12-10.md: a sentence that fills while scrolling, the
+ * three collections as photo cards that stack, the kitchens in a row that moves sideways or a
+ * focus carousel, details in drifting columns. Texts: the CMS entries "Kollektionen" and BEER's
+ * reference page design.
  */
 
 const COPY = {
@@ -33,7 +36,8 @@ const COPY = {
     references: "Referenzen",
     houses: "Küchen aus unseren Referenzen",
     allReferences: "Alle Referenzen",
-    kitchen: "Zur Küche",
+    previous: "Zurück",
+    next: "Weiter",
     open: (title: string) => `${title} ansehen`,
     count: (n: number) => `${n} ${n === 1 ? "Referenz" : "Referenzen"}`,
   },
@@ -43,7 +47,8 @@ const COPY = {
     references: "References",
     houses: "Kitchens from our references",
     allReferences: "All references",
-    kitchen: "See the kitchen",
+    previous: "Back",
+    next: "Next",
     open: (title: string) => `See ${title}`,
     count: (n: number) => `${n} ${n === 1 ? "reference" : "references"}`,
   },
@@ -69,16 +74,14 @@ function mixed(entries: KollektionEntry[]) {
   return rows;
 }
 
-function vergleichEntries(entries: KollektionEntry[], locale: Locale): VergleichEntry[] {
+function stapelCards(entries: KollektionEntry[], locale: Locale): StapelKarte[] {
   const copy = copyFor(locale);
   return entries.map((entry) => {
-    // The photo that stays is a kitchen of the collection the strips above do not show already.
+    // Each card shows a kitchen of its collection the strips at the top do not show already.
     const strip = photoOf(entry);
     const kitchen = entry.kitchens.find((item) => photoKey(item.image) !== photoKey(strip));
-    const rest = entry.kitchens.filter((item) => item !== kitchen);
     return {
       slug: entry.slug,
-      title: entry.title,
       name: entry.name,
       line: entry.line,
       text: entry.text,
@@ -87,16 +90,27 @@ function vergleichEntries(entries: KollektionEntry[], locale: Locale): Vergleich
       open: copy.open(entry.title),
       examples: entry.kitchens.length ? { href: kollektionHref(entry.slug), label: entry.linkLabel } : undefined,
       count: entry.kitchens.length ? copy.count(entry.kitchens.length) : undefined,
-      photo: kitchen
-        ? {
-            src: kitchen.image,
-            alt: kitchen.title,
-            kitchen: { href: `/projekte/${kitchen.slug}`, label: `${copy.kitchen}: ${kitchen.title}` },
-          }
-        : { src: strip, alt: entry.title },
-      thumbs: rest.slice(0, 3).map((item) => ({ href: `/projekte/${item.slug}`, title: item.title, image: item.image })),
+      photo: kitchen ? { src: kitchen.image, alt: kitchen.title } : { src: strip, alt: entry.title },
     };
   });
+}
+
+/** Details from the galleries of a collection's kitchens: up to two per kitchen, never a cover. */
+function details(kitchens: Project[]): SaeulenFoto[] {
+  const used = new Set<string>();
+  const found: SaeulenFoto[] = [];
+  for (const round of [0, 1]) {
+    for (const kitchen of kitchens) {
+      const photo = (kitchen.bildergalerie ?? []).filter(
+        (frame) => photoKey(frame.src) !== photoKey(kitchen.image) && !used.has(photoKey(frame.src)),
+      )[round === 0 ? 0 : 1];
+      if (!photo) continue;
+      used.add(photoKey(photo.src));
+      found.push({ src: photo.src, srcSet: photo.srcSet, alt: photo.alt, href: `/projekte/${kitchen.slug}`, kitchen: kitchen.title });
+      if (found.length === 9) return found;
+    }
+  }
+  return found.length >= 6 ? found.slice(0, found.length - (found.length % 3)) : [];
 }
 
 export function KollektionOverviewPage({ data, locale }: { data: KollektionOverview; locale: Locale }) {
@@ -152,22 +166,24 @@ export function KollektionOverviewPage({ data, locale }: { data: KollektionOverv
         crumbs={{ items: [{ href: "/kuechen", label: copy.kitchens }], current: data.title }}
       />
 
-      <KollektionVergleich
-        entries={vergleichEntries(data.entries, locale)}
-        heading={copy.compare}
-        question={KOLLEKTIONEN.question[lang]}
-      />
+      <FuellSatz text={KOLLEKTIONEN.question[lang]} />
 
-      <KollektionReihe
-        id="kollektion-referenzen"
+      <KollektionStapel cards={stapelCards(data.entries, locale)} label={copy.compare} />
+
+      <QuerReihe
         title={copy.houses}
-        kitchens={mixed(data.entries)}
-        collectionOf={(kitchen) => (kitchen.kollektion ? (titleOf.get(kitchen.kollektion.slug) ?? "") : "")}
-        more={
-          <LocaleLink href={kollektionHref()} className="btn-quiet">
-            {copy.allReferences}
-          </LocaleLink>
-        }
+        kitchens={mixed(data.entries).map((kitchen) => ({
+          href: `/projekte/${kitchen.slug}`,
+          title: kitchen.title,
+          image: kitchen.image,
+          srcSet: kitchen.srcSet,
+          place: kitchen.place,
+          collection: { slug: kitchen.kollektion?.slug ?? "", title: titleOf.get(kitchen.kollektion?.slug ?? "") ?? "" },
+        }))}
+        all={{ label: copy.allReferences, href: kollektionHref() }}
+        more={Object.fromEntries(
+          data.entries.map((entry) => [entry.slug, { href: kollektionHref(entry.slug), label: entry.linkLabel }]),
+        )}
       />
 
       <EndBand
@@ -178,72 +194,6 @@ export function KollektionOverviewPage({ data, locale }: { data: KollektionOverv
         locale={locale}
       />
     </main>
-  );
-}
-
-/** The three collections side by side on a collection's page; the one being shown stands out. */
-function KollektionNebeneinander({
-  entries,
-  current,
-  locale,
-}: {
-  entries: KollektionEntry[];
-  current: string;
-  locale: Locale;
-}) {
-  const copy = copyFor(locale);
-  const lang = locale === "en" ? "en" : "de";
-  return (
-    <section className="bg-karte px-5 py-20 sm:px-8 lg:px-gutter lg:py-28" aria-labelledby="kollektion-nebeneinander">
-      <h2 id="kollektion-nebeneinander" data-rise="" className="t-title max-w-3xl text-ink">
-        {copy.compare}
-      </h2>
-      <p className="t-lede mt-5 max-w-xl text-muted">{KOLLEKTIONEN.question[lang]}</p>
-      <ul className="mt-12 grid gap-4 md:grid-cols-3 lg:mt-16 lg:gap-5">
-        {entries.map((entry) => {
-          const here = entry.slug === current;
-          return (
-            <li
-              key={entry.slug}
-              className={cn(
-                "flex flex-col overflow-hidden border-b-2 px-6 pt-7 pb-8 lg:px-8 lg:pt-9 lg:pb-10",
-                here ? "border-messing bg-nacht text-paper" : "border-ink/15 bg-paper text-ink",
-              )}
-            >
-              {photoOf(entry) ? (
-                <Frame
-                  src={photoOf(entry)}
-                  alt={entry.title}
-                  className="-mx-6 -mt-7 mb-7 aspect-[16/10] lg:-mx-8 lg:-mt-9 lg:mb-9"
-                  sizes="(max-width: 768px) 100vw, 31vw"
-                />
-              ) : null}
-              <LevelSteps level={entry.level} tone={here ? "paper" : "ink"} />
-              <h3 className="mt-5 font-serif text-[52px] leading-none font-medium lg:text-[64px]">
-                {here ? entry.name : <LocaleLink href={kollektionPageHref(entry.slug)}>{entry.name}</LocaleLink>}
-              </h3>
-              {entry.line ? (
-                <p className={cn("mt-3 font-sans text-[15px] font-medium", here ? "text-messing" : "text-bronze")}>{entry.line}</p>
-              ) : null}
-              {entry.short ? (
-                <p className={cn("mt-3 font-sans text-[16px] leading-relaxed", here ? "text-paper/80" : "text-muted")}>{entry.short}</p>
-              ) : null}
-              <div className="mt-auto pt-7">
-                {here ? (
-                  entry.kitchens.length ? (
-                    <p className="font-sans text-[14px] text-paper/60">{copy.count(entry.kitchens.length)}</p>
-                  ) : null
-                ) : (
-                  <LocaleLink href={kollektionPageHref(entry.slug)} className="btn-quiet">
-                    {copy.open(entry.title)}
-                  </LocaleLink>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
   );
 }
 
@@ -322,21 +272,39 @@ export function KollektionEntryPage({
         </div>
       </section>
 
-      <KollektionReihe
-        id="kollektion-referenzen"
-        title={copy.references}
-        kitchens={kitchens}
-        more={
-          <LocaleLink href={kollektionHref(entry.slug)} className="btn-quiet">
-            {entry.linkLabel}
-          </LocaleLink>
-        }
-      />
-      <KollektionMosaik kitchens={kitchens} label={entry.title} />
-      {/* A collection without reference kitchens yet: BEER's longer text about it stands in their place. */}
-      {kitchens.length === 0 ? <StatementBand statement={entry.design} rule={false} /> : null}
+      {/* BEER's longer text about the collection, filling while it passes. */}
+      {entry.design ? <FuellSatz text={entry.design} kicker={entry.line} /> : null}
 
-      <KollektionNebeneinander entries={data.entries} current={entry.slug} locale={locale} />
+      {kitchens.length ? (
+        <section className="bg-paper pb-20 lg:pb-28" aria-labelledby="kollektion-referenzen">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 px-5 pb-10 sm:px-8 lg:px-gutter lg:pb-14">
+            <h2 id="kollektion-referenzen" className="t-title text-ink">
+              {copy.references}
+            </h2>
+            <LocaleLink href={kollektionHref(entry.slug)} className="btn-quiet">
+              {entry.linkLabel}
+            </LocaleLink>
+          </div>
+          <FokusKarussell
+            label={copy.references}
+            previous={copy.previous}
+            next={copy.next}
+            kitchens={kitchens.map((kitchen) => ({
+              href: `/projekte/${kitchen.slug}`,
+              title: kitchen.title,
+              image: kitchen.image,
+              srcSet: kitchen.srcSet,
+              place: kitchen.place,
+            }))}
+          />
+        </section>
+      ) : null}
+
+      <SaeulenGalerie photos={details(kitchens)} label={entry.title} />
+
+      <div className="bg-paper pt-3 sm:pt-4">
+        <KollektionStapel cards={stapelCards(data.entries, locale)} current={entry.slug} label={copy.compare} />
+      </div>
 
       <EndBand
         title={data.closing.title}
