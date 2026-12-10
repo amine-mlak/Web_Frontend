@@ -27,6 +27,17 @@
   }
 }
 
+/* The hero photo fits the first screen together with the title above it, so the buttons on it are
+   in view at once. */
+.heroHeight {
+  height: max(18rem, min(120vw, calc(100svh - var(--header-space) - 23rem)));
+}
+@media (min-width: 1024px) {
+  .heroHeight {
+    height: max(20rem, min(60vw, calc(100svh - var(--header-space) - 16rem)));
+  }
+}
+
 /* A photo laid over another: hero buttons, the style panel, the kitchen beside the pointer. */
 .heroLayer,
 .revealLayer,

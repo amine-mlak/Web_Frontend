@@ -61,7 +61,7 @@ export default function StileHero({ styles, kitchenLabel }: { styles: StileHeroS
 
   return (
     <div ref={frame} className={css.heroFrame} style={{ "--open": "0" } as CSSProperties}>
-      <div className={cn(css.heroClip, "photo-mood relative h-[min(78svh,60vw)] min-h-[26rem] overflow-hidden bg-nacht")}>
+      <div className={cn(css.heroClip, css.heroHeight, "photo-mood relative overflow-hidden bg-nacht")}>
         {styles.map((style, index) =>
           index === 0 || warm ? (
             <div
@@ -85,9 +85,12 @@ export default function StileHero({ styles, kitchenLabel }: { styles: StileHeroS
 
         {/* The sub-menu: the styles as the quiet buttons of /geraete. */}
         <nav className={cn(css.heroMenu, "absolute inset-x-0 bottom-0 z-[2] pb-6 lg:pb-9")} aria-label={styles.map((s) => s.title).join(", ")}>
-          <ul className="flex flex-wrap gap-2" onPointerEnter={() => setWarm(true)} onPointerLeave={() => setActive(0)}>
+          {/* Phones: one row to swipe through; wide screens: the buttons wrap. */}
+          <ul
+            className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
+            onPointerEnter={() => setWarm(true)} onPointerLeave={() => setActive(0)}>
             {styles.map((style, index) => (
-              <li key={style.href}>
+              <li key={style.href} className="shrink-0">
                 <LocaleLink
                   href={style.href}
                   onPointerEnter={() => setActive(index)}

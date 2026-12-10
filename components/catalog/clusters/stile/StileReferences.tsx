@@ -43,7 +43,7 @@ export default function StileReferences({
   const [fading, setFading] = useState(false);
   const target = useRef({ x: 0, y: 0 });
 
-  const shown = kitchens.filter((kitchen) => !filter || kitchen.styles.includes(filter)).slice(0, 12);
+  const shown = kitchens.filter((kitchen) => !filter || kitchen.styles.includes(filter)).slice(0, 8);
   const usedStyles = styles.filter((style) => kitchens.some((kitchen) => kitchen.styles.includes(style.href)));
   const styleName = (href: string) => styles.find((style) => style.href === href)?.title ?? "";
 
@@ -122,7 +122,7 @@ export default function StileReferences({
                 href={kitchen.href}
                 onPointerEnter={() => setHovered(index)}
                 className={cn(
-                  "group grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-4 py-4 transition-opacity duration-300 sm:grid-cols-[5.5rem_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-x-10 lg:py-6",
+                  "group grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-4 py-4 transition-opacity duration-300 sm:grid-cols-[5.5rem_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-x-10 lg:py-5",
                   hovered >= 0 && hovered !== index && "lg:opacity-45",
                 )}
               >
@@ -130,7 +130,7 @@ export default function StileReferences({
                   <CmsImage src={kitchen.image} srcSet={kitchen.srcSet} alt="" fill sizes="6rem" className="object-cover" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-serif text-[22px] leading-tight text-ink sm:text-[26px] lg:text-[clamp(28px,2.6vw,40px)]">{kitchen.title}</span>
+                  <span className="block font-serif text-[22px] leading-tight text-ink sm:text-[26px] lg:text-[clamp(26px,2.2vw,34px)]">{kitchen.title}</span>
                   <span className="mt-1 block font-sans text-[14px] text-muted lg:hidden">
                     {[kitchen.styles.map(styleName).join(", "), kitchen.place].filter(Boolean).join(" · ")}
                   </span>

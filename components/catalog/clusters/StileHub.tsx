@@ -97,17 +97,18 @@ export default function StileHub({
     };
   });
 
-  // The reference kitchens built in these styles, each once, with the styles it belongs to.
+  // The reference kitchens built in these styles, each once, with the styles it belongs to. Taken
+  // in turns from the styles, so the list does not start with one style only.
   const kitchens: StileKitchen[] = [];
-  for (const entry of entries) {
-    for (const project of entry.tagged) {
-      const href = `/projekte/${project.slug}`;
-      const known = kitchens.find((item) => item.href === href);
-      if (known) {
-        known.styles.push(entry.href);
-      } else {
-        kitchens.push({ href, title: project.title, place: project.place, image: project.image, srcSet: project.srcSet, styles: [entry.href] });
-      }
+  const longest = Math.max(0, ...entries.map((entry) => entry.tagged.length));
+  const turns = Array.from({ length: longest }, (_, at) => entries.flatMap((entry) => (entry.tagged[at] ? [{ entry, project: entry.tagged[at] }] : []))).flat();
+  for (const { entry, project } of turns) {
+    const href = `/projekte/${project.slug}`;
+    const known = kitchens.find((item) => item.href === href);
+    if (known) {
+      known.styles.push(entry.href);
+    } else {
+      kitchens.push({ href, title: project.title, place: project.place, image: project.image, srcSet: project.srcSet, styles: [entry.href] });
     }
   }
 
