@@ -35,7 +35,7 @@ export function EditorialKapitel({
         id={id}
         data-rise=""
         className={cn(
-          "font-serif text-[88px] leading-[0.85] font-normal tracking-[-0.02em] text-ink sm:text-[140px] lg:text-[clamp(160px,17vw,260px)]",
+          "font-serif text-[clamp(56px,19vw,88px)] leading-[0.85] font-normal tracking-[-0.02em] text-ink sm:text-[140px] lg:text-[clamp(160px,17vw,260px)]",
           flip && "lg:text-right",
         )}
       >
