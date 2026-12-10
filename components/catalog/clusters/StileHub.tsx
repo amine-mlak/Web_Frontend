@@ -5,6 +5,7 @@ import Questions from "@/components/catalog/Questions";
 import { SchemeHead, SchemeNoteLink, SchemePanel } from "@/components/catalog/Scheme";
 import ChapterStack from "@/components/catalog/clusters/ChapterStack";
 import StileChapter from "@/components/catalog/clusters/StileChapter";
+import styles from "@/components/catalog/clusters/stile.module.css";
 import LocaleLink from "@/components/LocaleLink";
 import { HouseLine } from "@/components/catalog/clusters/parts";
 import type { KitchenTopic, Project } from "@/lib/catalog";
@@ -119,7 +120,9 @@ export default function StileHub({
   return (
     <main className="bg-paper text-ink">
       <CollectionJsonLd path={path} name={hub.title} description={hub.lede} items={hub.branches} locale={hub.locale} />
-      <OpeningPhotos photos={photos} label={hub.title} />
+      <div className={styles.strips}>
+        <OpeningPhotos photos={photos} label={hub.title} />
+      </div>
 
       <SchemeHead
         id="stile-hero"
