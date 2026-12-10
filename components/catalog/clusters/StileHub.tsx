@@ -121,7 +121,7 @@ export default function StileHub({
         <div className={cn(css.openerSide, "relative")}>
           {opener[1] ? <Frame src={opener[1].src} alt={opener[1].alt} className="absolute inset-0" sizes="(max-width: 1024px) 50vw, 25vw" eager drift /> : null}
           <span className={css.openerShade} aria-hidden />
-          <h1 id="stile-title" className="absolute inset-x-4 top-1/2 z-[1] -translate-y-1/2 text-center font-serif text-[clamp(26px,2.7vw,44px)] leading-none font-medium tracking-[0.06em] text-paper uppercase">
+          <h1 id="stile-title" className="absolute inset-x-3 top-1/2 z-[1] -translate-y-1/2 text-center font-serif text-[clamp(18px,4.8vw,26px)] leading-none font-medium tracking-[0.04em] text-paper uppercase lg:text-[clamp(26px,2.3vw,38px)] lg:tracking-[0.06em]">
             {hub.title}
           </h1>
         </div>
@@ -131,7 +131,7 @@ export default function StileHub({
       </section>
 
       {/* 2. Intro and 3. the sub-menu under it. */}
-      <section className="px-5 pt-14 pb-16 sm:px-8 lg:px-gutter lg:pt-24 lg:pb-28">
+      <section className="px-5 pt-12 pb-16 sm:px-8 lg:px-gutter lg:pt-14 lg:pb-28">
         <div className="lg:grid lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-9 lg:col-start-2">
             <Breadcrumbs items={crumbs} current={hub.title} locale={hub.locale} tone="ink" />
@@ -169,7 +169,7 @@ export default function StileHub({
                   <Frame key={photo.src} src={photo.src} alt="" className="aspect-square" sizes="(max-width: 768px) 50vw, 28vw" drift />
                 ))}
               </LocaleLink>
-              <h2 data-rise="" className="mt-6 font-serif text-[clamp(30px,3.4vw,50px)] leading-[1.05] font-medium tracking-[0.04em] text-ink uppercase">
+              <h2 data-rise="" className="mt-6 font-serif text-[clamp(28px,3.4vw,50px)] leading-[1.05] font-medium tracking-[0.03em] text-ink uppercase">
                 <LocaleLink href={world.href}>{world.title}</LocaleLink>
               </h2>
               <LocaleLink href={world.href} className="pill pill-primary mt-5 !px-5 !py-2 !text-[14px]">
@@ -203,7 +203,7 @@ export default function StileHub({
           </div>
           {/* As SieMatic Homes: each kitchen a large photo and, beside it, a smaller second photo with
               the name and its style under it; the sides swap from one kitchen to the next. */}
-          <ul className="mt-14 space-y-20 lg:mt-20 lg:space-y-36">
+          <ul className="mt-14 space-y-20 lg:mt-20 lg:space-y-28">
             {homes.map((home, index) => {
               const flip = index % 2 === 1;
               return (
