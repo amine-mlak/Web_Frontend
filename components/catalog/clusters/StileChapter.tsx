@@ -92,7 +92,7 @@ export default function StileChapter({
           : null}
         {/* Which kitchen the photo shows. */}
         {shown || photoKitchen ? (
-          <p className="pointer-events-none absolute bottom-4 left-5 right-5 z-[1] font-sans text-[14px] leading-snug text-paper/90 sm:left-8 lg:bottom-6">
+          <p className="pointer-events-none absolute bottom-4 left-5 right-20 z-[1] font-sans text-[14px] leading-snug text-paper/90 sm:left-8 lg:right-8 lg:bottom-6">
             {kitchenLabel}: {shown ? shown.title : photoKitchen?.title}
             {shown?.place ? <span className="text-paper/70"> · {shown.place}</span> : null}
           </p>
