@@ -66,7 +66,7 @@ export default function QuerGalerie({ photos, label }: { photos: GalerieFoto[]; 
                   srcSet={pair.large.srcSet}
                   alt={pair.large.alt}
                   fill
-                  loading="lazy"
+                  loading="eager"
                   sizes="(min-width: 1024px) 55vw, 86vw"
                   className="object-cover"
                 />
@@ -84,7 +84,7 @@ export default function QuerGalerie({ photos, label }: { photos: GalerieFoto[]; 
                       srcSet={pair.small.srcSet}
                       alt={pair.small.alt}
                       fill
-                      loading="lazy"
+                      loading="eager"
                       sizes="(min-width: 1024px) 17vw, 42vw"
                       className="object-cover"
                     />
