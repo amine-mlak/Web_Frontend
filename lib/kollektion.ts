@@ -26,6 +26,8 @@ export type KollektionEntry = {
   text: string;
   /** One sentence from BEER's reference page design ("Eigene Lösungen, entwickelt nur für Ihr Projekt."). */
   short: string;
+  /** The longer text of BEER's reference page design for the collection. */
+  design: string;
   /** Pure 1, Pro 2, Premium 3: how much freedom the collection gives. */
   level: number;
   /** "Beispiele der Kollektion Pro ansehen": the way to the reference list with this collection chosen. */
@@ -59,6 +61,7 @@ export async function fetchKollektionen(locale: Locale, projects: Project[]): Pr
       line: en ? (coded?.line.en ?? "") : strip.line || coded?.line.de || "",
       text: en ? (coded?.text.en ?? "") : strip.text,
       short: coded?.short[en ? "en" : "de"] ?? "",
+      design: coded?.text[en ? "en" : "de"] ?? "",
       level: index + 1,
       linkLabel: en ? `See ${strip.name} references` : strip.linkLabel,
       image: strip.image,

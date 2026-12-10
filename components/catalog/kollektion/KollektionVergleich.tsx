@@ -83,7 +83,8 @@ export default function KollektionVergleich({
                   alt={index === active ? entry.photo.alt : ""}
                   aria-hidden={index === active ? undefined : true}
                   fill
-                  loading={index === 0 ? undefined : "lazy"}
+                  // Only three photos: all load at once, so a quick scroll never shows the last one.
+                  loading="eager"
                   sizes="(max-width: 1024px) 100vw, 56vw"
                   className={cn(
                     "object-cover transition-[opacity,scale] duration-[900ms] ease-out motion-reduce:transition-none",

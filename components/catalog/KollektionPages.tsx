@@ -4,8 +4,8 @@ import CollectionJsonLd from "@/components/catalog/CollectionJsonLd";
 import EndBand from "@/components/catalog/EndBand";
 import { Frame } from "@/components/catalog/Frame";
 import OpeningPhotos from "@/components/catalog/OpeningPhotos";
-import PageEnd from "@/components/catalog/PageEnd";
 import { SchemeHead, SchemeLinks, SchemePanel } from "@/components/catalog/Scheme";
+import { StatementBand } from "@/components/catalog/collections/parts";
 import { Breadcrumbs } from "@/components/catalog/clusters/parts";
 import KollektionMosaik from "@/components/catalog/kollektion/KollektionMosaik";
 import KollektionReihe from "@/components/catalog/kollektion/KollektionReihe";
@@ -170,9 +170,10 @@ export function KollektionOverviewPage({ data, locale }: { data: KollektionOverv
         }
       />
 
-      <PageEnd
+      <EndBand
         title={data.closing.title}
         text={data.closing.text}
+        image={data.image || data.entries.find((entry) => entry.kitchens.length)?.kitchens[1]?.image}
         primary={{ href: data.closing.buttonHref, label: data.closing.buttonLabel }}
         locale={locale}
       />
@@ -332,6 +333,8 @@ export function KollektionEntryPage({
         }
       />
       <KollektionMosaik kitchens={kitchens} label={entry.title} />
+      {/* A collection without reference kitchens yet: BEER's longer text about it stands in their place. */}
+      {kitchens.length === 0 ? <StatementBand statement={entry.design} rule={false} /> : null}
 
       <KollektionNebeneinander entries={data.entries} current={entry.slug} locale={locale} />
 
