@@ -44,6 +44,8 @@ export type KollektionOverview = {
   entries: KollektionEntry[];
   /** The start page's closing band. */
   closing: { title: string; text: string; buttonLabel: string; buttonHref: string };
+  /** The start page's planner band ("Welche Küche passt zu Ihnen?"), CMS block "planer". */
+  planner: { title: string; text: string; buttonLabel: string; buttonHref: string };
 };
 
 export async function fetchKollektionen(locale: Locale, projects: Project[]): Promise<KollektionOverview> {
@@ -69,6 +71,7 @@ export async function fetchKollektionen(locale: Locale, projects: Project[]): Pr
     };
   });
   const closing = start.closing;
+  const planner = start.planner;
   return {
     title: en ? "BEER Collection" : intro.name,
     text: en
@@ -76,6 +79,12 @@ export async function fetchKollektionen(locale: Locale, projects: Project[]): Pr
       : intro.text,
     image: intro.image,
     entries,
+    planner: {
+      title: [planner.title, planner.emphasis].filter(Boolean).join(" "),
+      text: planner.text,
+      buttonLabel: planner.buttonLabel,
+      buttonHref: planner.buttonHref,
+    },
     // English: the closing words of the reference page design.
     closing: en
       ? {

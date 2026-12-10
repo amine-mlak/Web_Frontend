@@ -1,32 +1,30 @@
 import CtaPair from "@/components/CtaPair";
-import LocaleLink from "@/components/LocaleLink";
 import CollectionJsonLd from "@/components/catalog/CollectionJsonLd";
-import EndBand from "@/components/catalog/EndBand";
 import { Frame } from "@/components/catalog/Frame";
 import OpeningPhotos from "@/components/catalog/OpeningPhotos";
 import { SchemeHead, SchemeLinks, SchemePanel } from "@/components/catalog/Scheme";
 import { Breadcrumbs } from "@/components/catalog/clusters/parts";
-import FokusKarussell from "@/components/catalog/kollektion/FokusKarussell";
-import FuellSatz from "@/components/catalog/kollektion/FuellSatz";
-import KollektionStapel, { type StapelKarte } from "@/components/catalog/kollektion/KollektionStapel";
+import DreiKacheln, { type Kachel } from "@/components/catalog/kollektion/DreiKacheln";
+import DunklesBand from "@/components/catalog/kollektion/DunklesBand";
+import KuechenAuswahl from "@/components/catalog/kollektion/KuechenAuswahl";
+import KuechenGeschichte from "@/components/catalog/kollektion/KuechenGeschichte";
 import LevelSteps from "@/components/catalog/kollektion/LevelSteps";
-import QuerReihe from "@/components/catalog/kollektion/QuerReihe";
-import SaeulenGalerie, { type SaeulenFoto } from "@/components/catalog/kollektion/SaeulenGalerie";
+import QuerGalerie, { type GalerieFoto } from "@/components/catalog/kollektion/QuerGalerie";
+import WeltenKarten from "@/components/catalog/kollektion/WeltenKarten";
 import type { Project } from "@/lib/catalog";
 import { MAIN_ACTIONS } from "@/lib/cta";
 import type { Locale } from "@/lib/i18n";
 import { KOLLEKTION_PATH, kollektionPageHref, type KollektionEntry, type KollektionOverview } from "@/lib/kollektion";
-import { KOLLEKTIONEN, kollektionHref } from "@/lib/project-archive";
+import { kollektionHref } from "@/lib/project-archive";
 import { photoKey } from "@/lib/utils";
 
 /**
  * The BEER Kollektion: the overview /kuechen/kollektion and one page each for Pure, Pro and
- * Premium. The heads stay as Amine approved them (overview: the sub-menu of /geraete; collection:
- * a full photo with its text). Below them every section follows a reference, listed in
- * docs/internal/design-refs-kollektion-2026-12-10.md: a sentence that fills while scrolling, the
- * three collections as photo cards that stack, the kitchens in a row that moves sideways or a
- * focus carousel, details in drifting columns. Texts: the CMS entries "Kollektionen" and BEER's
- * reference page design.
+ * Premium. The heads stay as Amine approved them. Everything below follows SieMatic's style world
+ * pages section by section (docs/internal/design-refs-kollektion-2026-12-10.md): the collections
+ * as cards, a band of photos that moves sideways, a reference kitchen in two staggered columns,
+ * a photo with small pictures to choose from, the planner on dark ground, three tiles at the end.
+ * Texts: the CMS entries "Kollektionen", the kitchens' own texts, the start page's planner block.
  */
 
 const COPY = {
@@ -36,8 +34,13 @@ const COPY = {
     references: "Referenzen",
     houses: "Küchen aus unseren Referenzen",
     allReferences: "Alle Referenzen",
-    previous: "Zurück",
-    next: "Weiter",
+    toKitchen: "Zur Küche",
+    worlds: "Weitere Seiten",
+    tiles: [
+      { href: "/kuechen/stile", title: "Küchenstile" },
+      { href: "/kuechen/formen", title: "Küchenformen" },
+      { href: "/projekte", title: "Referenzen" },
+    ],
     open: (title: string) => `${title} ansehen`,
     count: (n: number) => `${n} ${n === 1 ? "Referenz" : "Referenzen"}`,
   },
@@ -47,8 +50,13 @@ const COPY = {
     references: "References",
     houses: "Kitchens from our references",
     allReferences: "All references",
-    previous: "Back",
-    next: "Next",
+    toKitchen: "See the kitchen",
+    worlds: "More pages",
+    tiles: [
+      { href: "/kuechen/stile", title: "Kitchen styles" },
+      { href: "/kuechen/formen", title: "Kitchen layouts" },
+      { href: "/projekte", title: "References" },
+    ],
     open: (title: string) => `See ${title}`,
     count: (n: number) => `${n} ${n === 1 ? "reference" : "references"}`,
   },
@@ -74,50 +82,42 @@ function mixed(entries: KollektionEntry[]) {
   return rows;
 }
 
-function stapelCards(entries: KollektionEntry[], locale: Locale): StapelKarte[] {
-  const copy = copyFor(locale);
-  return entries.map((entry) => {
-    // Each card shows a kitchen of its collection the strips at the top do not show already.
-    const strip = photoOf(entry);
-    const kitchen = entry.kitchens.find((item) => photoKey(item.image) !== photoKey(strip));
-    return {
-      slug: entry.slug,
-      name: entry.name,
-      line: entry.line,
-      text: entry.text,
-      level: entry.level,
-      href: kollektionPageHref(entry.slug),
-      open: copy.open(entry.title),
-      examples: entry.kitchens.length ? { href: kollektionHref(entry.slug), label: entry.linkLabel } : undefined,
-      count: entry.kitchens.length ? copy.count(entry.kitchens.length) : undefined,
-      photo: kitchen ? { src: kitchen.image, alt: kitchen.title } : { src: strip, alt: entry.title },
-    };
-  });
+/** A detail from a kitchen's gallery that is not its cover. */
+function detailOf(kitchen: Project, skip = 0) {
+  return (kitchen.bildergalerie ?? []).filter((frame) => photoKey(frame.src) !== photoKey(kitchen.image) && !frame.portrait)[skip];
 }
 
-/** Details from the galleries of a collection's kitchens: up to two per kitchen, never a cover. */
-function details(kitchens: Project[]): SaeulenFoto[] {
+/** Photos for the band that moves sideways: a kitchen large, then a detail or another kitchen small. */
+function galleryPhotos(kitchens: Project[], withDetails: boolean): GalerieFoto[] {
+  const photos: GalerieFoto[] = [];
   const used = new Set<string>();
-  const found: SaeulenFoto[] = [];
-  for (const round of [0, 1]) {
-    for (const kitchen of kitchens) {
-      const photo = (kitchen.bildergalerie ?? []).filter(
-        (frame) => photoKey(frame.src) !== photoKey(kitchen.image) && !used.has(photoKey(frame.src)),
-      )[round === 0 ? 0 : 1];
-      if (!photo) continue;
-      used.add(photoKey(photo.src));
-      found.push({ src: photo.src, srcSet: photo.srcSet, alt: photo.alt, href: `/projekte/${kitchen.slug}`, kitchen: kitchen.title });
-      if (found.length === 9) return found;
+  const add = (src: string | undefined, srcSet: string | undefined, alt: string, kitchen: Project) => {
+    if (!src || used.has(photoKey(src))) return;
+    used.add(photoKey(src));
+    photos.push({ src, srcSet, alt, href: `/projekte/${kitchen.slug}`, kitchen: kitchen.title });
+  };
+  kitchens.slice(0, 12).forEach((kitchen, index) => {
+    if (photos.length >= 12) return;
+    add(kitchen.image, kitchen.srcSet, kitchen.title, kitchen);
+    const detail = withDetails ? detailOf(kitchen) : undefined;
+    if (detail) add(detail.src, detail.srcSet, detail.alt, kitchen);
+    else if (!withDetails && kitchens[index + 6]) {
+      const other = kitchens[index + 6];
+      add(other.image, other.srcSet, other.title, other);
     }
-  }
-  return found.length >= 6 ? found.slice(0, found.length - (found.length % 3)) : [];
+  });
+  return photos.slice(0, photos.length - (photos.length % 2));
+}
+
+/** The three tiles at the end of a page. */
+function tilesFor(items: { href: string; title: string; button: string; photo?: { src: string; alt: string } }[]): Kachel[] {
+  return items.flatMap((item) => (item.photo ? [{ href: item.href, title: item.title, button: item.button, image: item.photo.src, alt: item.photo.alt }] : []));
 }
 
 export function KollektionOverviewPage({ data, locale }: { data: KollektionOverview; locale: Locale }) {
   const copy = copyFor(locale);
   const lang = locale === "en" ? "en" : "de";
   const termin = MAIN_ACTIONS.termin;
-  const titleOf = new Map(data.entries.map((entry) => [entry.slug, entry.title]));
 
   // The sub-menu of /geraete: each collection a strip that opens with its text and quiet buttons.
   const photos = data.entries
@@ -166,32 +166,44 @@ export function KollektionOverviewPage({ data, locale }: { data: KollektionOverv
         crumbs={{ items: [{ href: "/kuechen", label: copy.kitchens }], current: data.title }}
       />
 
-      <FuellSatz text={KOLLEKTIONEN.question[lang]} />
-
-      <KollektionStapel cards={stapelCards(data.entries, locale)} label={copy.compare} />
-
-      <QuerReihe
-        title={copy.houses}
-        kitchens={mixed(data.entries).map((kitchen) => ({
-          href: `/projekte/${kitchen.slug}`,
-          title: kitchen.title,
-          image: kitchen.image,
-          srcSet: kitchen.srcSet,
-          place: kitchen.place,
-          collection: { slug: kitchen.kollektion?.slug ?? "", title: titleOf.get(kitchen.kollektion?.slug ?? "") ?? "" },
-        }))}
-        all={{ label: copy.allReferences, href: kollektionHref() }}
-        more={Object.fromEntries(
-          data.entries.map((entry) => [entry.slug, { href: kollektionHref(entry.slug), label: entry.linkLabel }]),
-        )}
+      <WeltenKarten
+        label={data.title}
+        cards={data.entries.map((entry) => {
+          const strip = photoOf(entry);
+          const kitchen = entry.kitchens.find((item) => photoKey(item.image) !== photoKey(strip));
+          const detail = kitchen ? detailOf(kitchen) : undefined;
+          return {
+            slug: entry.slug,
+            name: entry.name,
+            href: kollektionPageHref(entry.slug),
+            button: copy.open(entry.title),
+            photos: kitchen
+              ? [{ src: kitchen.image, alt: kitchen.title }, ...(detail ? [{ src: detail.src, alt: detail.alt }] : [])]
+              : [{ src: strip, alt: entry.title }],
+          };
+        })}
       />
 
-      <EndBand
-        title={data.closing.title}
-        text={data.closing.text}
-        image={data.image || data.entries.find((entry) => entry.kitchens.length)?.kitchens[1]?.image}
-        primary={{ href: data.closing.buttonHref, label: data.closing.buttonLabel }}
-        locale={locale}
+      <QuerGalerie label={copy.houses} photos={galleryPhotos(mixed(data.entries), false)} />
+
+      <DunklesBand
+        title={data.planner.title}
+        text={data.planner.text}
+        button={{ href: data.planner.buttonHref, label: data.planner.buttonLabel }}
+        photo={(() => {
+          const kitchen = mixed(data.entries)[3];
+          return kitchen ? { src: kitchen.image, alt: kitchen.title } : undefined;
+        })()}
+      />
+
+      <DreiKacheln
+        label={copy.worlds}
+        tiles={tilesFor(
+          copy.tiles.map((tile, index) => {
+            const kitchen = mixed(data.entries)[12 + index];
+            return { ...tile, button: copy.open(tile.title), photo: kitchen ? { src: kitchen.image, alt: kitchen.title } : undefined };
+          }),
+        )}
       />
     </main>
   );
@@ -216,6 +228,9 @@ export function KollektionEntryPage({
     ...entry.kitchens.filter((kitchen) => photoKey(kitchen.image) !== photoKey(photo)),
     ...entry.kitchens.filter((kitchen) => photoKey(kitchen.image) === photoKey(photo)),
   ];
+  // The first kitchen with its own text is told in full; the others fill the band and the choice.
+  const featured = kitchens.find((kitchen) => kitchen.intro && detailOf(kitchen));
+  const rest = kitchens.filter((kitchen) => kitchen !== featured);
 
   return (
     <main className="bg-paper">
@@ -272,45 +287,53 @@ export function KollektionEntryPage({
         </div>
       </section>
 
-      {/* BEER's longer text about the collection, filling while it passes. */}
-      {entry.design ? <FuellSatz text={entry.design} kicker={entry.line} /> : null}
-
-      {kitchens.length ? (
-        <section className="bg-paper pb-20 lg:pb-28" aria-labelledby="kollektion-referenzen">
-          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4 px-5 pb-10 sm:px-8 lg:px-gutter lg:pb-14">
-            <h2 id="kollektion-referenzen" className="t-title text-ink">
-              {copy.references}
-            </h2>
-            <LocaleLink href={kollektionHref(entry.slug)} className="btn-quiet">
-              {entry.linkLabel}
-            </LocaleLink>
-          </div>
-          <FokusKarussell
-            label={copy.references}
-            previous={copy.previous}
-            next={copy.next}
-            kitchens={kitchens.map((kitchen) => ({
-              href: `/projekte/${kitchen.slug}`,
-              title: kitchen.title,
-              image: kitchen.image,
-              srcSet: kitchen.srcSet,
-              place: kitchen.place,
-            }))}
-          />
-        </section>
+      {featured ? (
+        <KuechenGeschichte
+          title={featured.title}
+          text={featured.intro}
+          href={`/projekte/${featured.slug}`}
+          more={copy.toKitchen}
+          photo={{ src: featured.image, srcSet: featured.srcSet, alt: featured.title }}
+          detail={detailOf(featured)}
+        />
       ) : null}
 
-      <SaeulenGalerie photos={details(kitchens)} label={entry.title} />
+      <QuerGalerie label={entry.title} photos={galleryPhotos(rest, true)} />
 
-      <div className="bg-paper pt-3 sm:pt-4">
-        <KollektionStapel cards={stapelCards(data.entries, locale)} current={entry.slug} label={copy.compare} />
-      </div>
+      {rest.length ? (
+        <KuechenAuswahl
+          title={copy.references}
+          count={copy.count(entry.kitchens.length)}
+          open={copy.toKitchen}
+          all={{ href: kollektionHref(entry.slug), label: entry.linkLabel }}
+          kitchens={rest.slice(-6).map((kitchen) => ({
+            href: `/projekte/${kitchen.slug}`,
+            title: kitchen.title,
+            place: kitchen.place,
+            image: kitchen.image,
+            srcSet: kitchen.srcSet,
+          }))}
+        />
+      ) : null}
 
-      <EndBand
-        title={data.closing.title}
-        text={data.closing.text}
-        primary={{ href: data.closing.buttonHref, label: data.closing.buttonLabel }}
-        locale={locale}
+      <DunklesBand
+        title={data.planner.title}
+        text={data.planner.text}
+        button={{ href: data.planner.buttonHref, label: data.planner.buttonLabel }}
+        photo={(() => {
+          const kitchen = rest[1] ?? mixed(data.entries)[3];
+          return kitchen ? { src: kitchen.image, alt: kitchen.title } : undefined;
+        })()}
+      />
+
+      <DreiKacheln
+        label={copy.worlds}
+        tiles={tilesFor([
+          ...data.entries
+            .filter((item) => item.slug !== entry.slug)
+            .map((item) => ({ href: kollektionPageHref(item.slug), title: item.title, button: copy.open(item.title), photo: photoOf(item) ? { src: photoOf(item), alt: item.title } : undefined })),
+          { href: KOLLEKTION_PATH, title: data.title, button: copy.open(data.title), photo: data.image ? { src: data.image, alt: data.title } : (mixed(data.entries)[5] ? { src: mixed(data.entries)[5].image, alt: mixed(data.entries)[5].title } : undefined) },
+        ])}
       />
     </main>
   );
