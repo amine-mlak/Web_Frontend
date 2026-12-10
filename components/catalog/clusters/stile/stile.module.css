@@ -1,99 +1,41 @@
-/* Küchenstile page (v3). Motion only where the visitor did not ask for less. */
+/* Küchenstile page (v4, after SieMatic). */
 
-/* Hero photo: framed at first, open to the full width once scrolled (--open 0 to 1, StileHero).
-   clip-path only, so nothing in the layout moves. */
-.heroClip {
-  --inset: calc((1 - var(--open, 1)) * 5vw);
-  clip-path: inset(0 var(--inset) round calc((1 - var(--open, 1)) * 4px));
+/* Opener: on wide screens the three photos fill the first screen under the header. Phones: the
+   room on top, the two narrow photos side by side under it. */
+.openerRoom {
+  aspect-ratio: 4 / 5;
 }
-.heroImg {
-  transform: scale(calc(1.06 - var(--open, 1) * 0.06));
-  transform-origin: center 40%;
-}
-.heroMenu {
-  padding-left: calc(var(--inset) + 1.25rem);
-  padding-right: calc(var(--inset) + 1.25rem);
-}
-@media (min-width: 640px) {
-  .heroMenu {
-    padding-left: calc(var(--inset) + 2rem);
-    padding-right: calc(var(--inset) + 2rem);
-  }
+.openerSide {
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
 }
 @media (min-width: 1024px) {
-  .heroMenu {
-    padding-left: calc(var(--inset) + max(3.5rem, (100vw - 83rem) / 2));
-    padding-right: calc(var(--inset) + max(3.5rem, (100vw - 83rem) / 2));
+  .opener {
+    height: max(30rem, calc(100svh - var(--header-space)));
+  }
+  .openerRoom,
+  .openerSide {
+    aspect-ratio: auto;
+    height: 100%;
   }
 }
 
-/* The hero photo fits the first screen together with the title above it, so the buttons on it are
-   in view at once. */
-.heroHeight {
-  height: max(18rem, min(120vw, calc(100svh - var(--header-space) - 23rem)));
-}
-@media (min-width: 1024px) {
-  .heroHeight {
-    height: max(20rem, min(60vw, calc(100svh - var(--header-space) - 19rem)));
-  }
-}
-
-/* A photo laid over another: hero buttons, the style panel, the kitchen beside the pointer. */
-.heroLayer,
-.revealLayer,
-.floaterLayer {
-  opacity: 0;
-  transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.heroLayer[data-on],
-.revealLayer[data-on],
-.floaterLayer[data-on],
-.heroBase {
-  opacity: 1;
-}
-
-/* Soft dark shade so white text stays readable on bright photos. */
-.heroShade {
+/* Soft shade so the white page name on the middle photo stays readable. */
+.openerShade {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
+  background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.38), rgb(0 0 0 / 0.12) 70%);
+}
+
+/* Dark closing photo: white text on the left half stays readable. */
+.closeShade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background:
-    linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.38) 30%, rgb(0 0 0 / 0) 58%),
-    linear-gradient(to bottom, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0) 22%);
-}
-
-/* The seven styles: on wide screens each text block takes most of a screen, the photo panel stays
-   under the header. */
-@media (min-width: 1024px) {
-  .revealBlock {
-    min-height: calc(100svh - var(--header-space));
-  }
-  .revealPanel {
-    position: sticky;
-    top: var(--header-space);
-    height: calc(100svh - var(--header-space));
-  }
-}
-/* The photo beside the pointer in the reference list. */
-.floater {
-  width: 22rem;
-  aspect-ratio: 4 / 3;
-  opacity: 0;
-  transition: opacity 250ms ease-out;
-}
-.floater[data-on] {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .heroLayer,
-  .revealLayer,
-  .floaterLayer,
-  .floater {
-    transition: none;
-  }
-  .heroImg {
-    transform: none;
-  }
+    linear-gradient(to right, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.4) 55%, rgb(0 0 0 / 0.2)),
+    linear-gradient(to top, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0) 50%);
 }
