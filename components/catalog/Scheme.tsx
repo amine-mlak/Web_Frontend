@@ -17,6 +17,8 @@ export type SchemeLink = {
   label: string;
   /** A CSS colour or gradient: the link shows it as a small dot (the kitchen's tone). */
   tone?: string;
+  /** Only from 1024px wide: on phones the open strip has no room for more than a few buttons. */
+  wide?: boolean;
 };
 
 /** The quiet buttons in a strip's panel, on the photo. */
@@ -27,7 +29,7 @@ export function SchemeLinks({ links, className }: { links: SchemeLink[]; classNa
   return (
     <ul className={cn("mt-5 flex flex-wrap gap-2", className)}>
       {links.map((link) => (
-        <li key={`${link.href}-${link.label}`}>
+        <li key={`${link.href}-${link.label}`} className={link.wide ? "max-lg:hidden" : undefined}>
           <LocaleLink
             href={link.href}
             className="inline-flex items-center gap-2 rounded-full border border-paper/60 bg-ink/20 px-4 py-1.5 font-sans text-[15px] backdrop-blur-sm transition-colors hover:bg-paper hover:text-ink"

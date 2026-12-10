@@ -67,7 +67,7 @@ export function KollektionOverviewPage({ data, locale }: { data: KollektionOverv
           links={
             entry.kitchens.length
               ? [
-                  ...entry.kitchens.slice(0, 3).map((kitchen) => ({ href: `/projekte/${kitchen.slug}`, label: kitchen.title })),
+                  ...entry.kitchens.slice(0, 3).map((kitchen) => ({ href: `/projekte/${kitchen.slug}`, label: kitchen.title, wide: true })),
                   { href: kollektionHref(entry.slug), label: entry.linkLabel },
                 ]
               : []
