@@ -24,6 +24,10 @@ export type KollektionEntry = {
   title: string;
   line: string;
   text: string;
+  /** One sentence from BEER's reference page design ("Eigene Lösungen, entwickelt nur für Ihr Projekt."). */
+  short: string;
+  /** Pure 1, Pro 2, Premium 3: how much freedom the collection gives. */
+  level: number;
   /** "Beispiele der Kollektion Pro ansehen": the way to the reference list with this collection chosen. */
   linkLabel: string;
   image?: string;
@@ -45,14 +49,17 @@ export async function fetchKollektionen(locale: Locale, projects: Project[]): Pr
   const en = locale === "en";
   const [intro, ...strips] = start.strips;
   const word = KOLLEKTIONEN[en ? "en" : "de"];
-  const entries = strips.map((strip): KollektionEntry => {
+  const entries = strips.map((strip, index): KollektionEntry => {
     const coded = KOLLEKTIONEN.items.find((item) => item.slug === strip.id);
     return {
       slug: strip.id,
       name: strip.name,
       title: `${word} ${strip.name}`,
-      line: en ? (coded?.line.en ?? "") : strip.line,
+      // The CMS line first; Pure and Premium have none there, BEER's design names one for each.
+      line: en ? (coded?.line.en ?? "") : strip.line || coded?.line.de || "",
       text: en ? (coded?.text.en ?? "") : strip.text,
+      short: coded?.short[en ? "en" : "de"] ?? "",
+      level: index + 1,
       linkLabel: en ? `See ${strip.name} references` : strip.linkLabel,
       image: strip.image,
       kitchens: projects.filter((project) => project.image && project.kollektion?.slug === strip.id),

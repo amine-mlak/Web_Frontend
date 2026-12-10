@@ -19,6 +19,8 @@ export type SchemeLink = {
   tone?: string;
   /** Only from 1024px wide: on phones the open strip has no room for more than a few buttons. */
   wide?: boolean;
+  /** The page the visitor is on: the button is filled and marked as the current page. */
+  current?: boolean;
 };
 
 /** The quiet buttons in a strip's panel, on the photo. */
@@ -32,7 +34,11 @@ export function SchemeLinks({ links, className }: { links: SchemeLink[]; classNa
         <li key={`${link.href}-${link.label}`} className={link.wide ? "max-lg:hidden" : undefined}>
           <LocaleLink
             href={link.href}
-            className="inline-flex items-center gap-2 rounded-full border border-paper/60 bg-ink/20 px-4 py-1.5 font-sans text-[15px] backdrop-blur-sm transition-colors hover:bg-paper hover:text-ink"
+            aria-current={link.current ? "page" : undefined}
+            className={cn(
+              "inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-sans text-[15px] backdrop-blur-sm transition-colors hover:bg-paper hover:text-ink",
+              link.current ? "border-paper bg-paper text-ink" : "border-paper/60 bg-ink/20",
+            )}
           >
             {link.tone ? (
               <span aria-hidden className="size-3.5 shrink-0 rounded-full border border-paper/80" style={{ background: link.tone }} />
