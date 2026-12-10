@@ -321,7 +321,8 @@ export function KollektionEntryPage({
         text={data.planner.text}
         button={{ href: data.planner.buttonHref, label: data.planner.buttonLabel }}
         photo={(() => {
-          const kitchen = rest[1] ?? mixed(data.entries)[3];
+          // A kitchen the band above does not show (it takes the first four).
+          const kitchen = rest[4] ?? rest[1] ?? mixed(data.entries)[3];
           return kitchen ? { src: kitchen.image, alt: kitchen.title } : undefined;
         })()}
       />
