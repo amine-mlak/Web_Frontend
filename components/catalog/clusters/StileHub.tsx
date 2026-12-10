@@ -1,13 +1,12 @@
+import CtaPair from "@/components/CtaPair";
+import LocaleLink from "@/components/LocaleLink";
 import CollectionJsonLd from "@/components/catalog/CollectionJsonLd";
-import OpeningPhotos from "@/components/catalog/OpeningPhotos";
 import PageEnd from "@/components/catalog/PageEnd";
 import Questions from "@/components/catalog/Questions";
-import { SchemeHead, SchemeNoteLink, SchemePanel } from "@/components/catalog/Scheme";
-import ChapterStack from "@/components/catalog/clusters/ChapterStack";
-import StileChapter from "@/components/catalog/clusters/StileChapter";
-import stileCss from "@/components/catalog/clusters/stile.module.css";
-import LocaleLink from "@/components/LocaleLink";
-import { HouseLine } from "@/components/catalog/clusters/parts";
+import { Breadcrumbs } from "@/components/catalog/clusters/parts";
+import StileHero from "@/components/catalog/clusters/stile/StileHero";
+import StileReferences, { type StileKitchen } from "@/components/catalog/clusters/stile/StileReferences";
+import StileReveal from "@/components/catalog/clusters/stile/StileReveal";
 import type { KitchenTopic, Project } from "@/lib/catalog";
 import type { PresentedCluster } from "@/lib/collection-clusters";
 import { pageDepth } from "@/lib/page-depth";
@@ -19,6 +18,7 @@ const COPY = {
     kitchen: "Zur Küche",
     houses: "Küchen aus unseren Referenzen",
     allProjects: "Alle Referenzen",
+    all: "Alle",
     worlds: "Weitere Küchenwelten",
   },
   en: {
@@ -26,17 +26,21 @@ const COPY = {
     kitchen: "See the kitchen",
     houses: "Kitchens from our references",
     allProjects: "All references",
+    all: "All",
     worlds: "More kitchen worlds",
   },
 } as const;
 
 /**
- * The Küchenstile overview. On top the sub-menu of /geraete (Christian Beer, 3 and 5 Dec 2026):
- * each style a photo strip that opens with its text and quiet buttons, then the title. Below, each
- * style has a chapter of its own (ST-1, approved 24 Nov 2026): its photo large, what the style is,
- * its key facts and up to three kitchens from the references built in it; pointing at one lays its
- * photo over the style's. On wide screens a chapter stays in place while the next one slides over
- * it (ChapterStack). Everything comes from the styles' entries and the references.
+ * The Küchenstile overview (v3, 10 Dec 2026, built from references, see
+ * docs/internal/design-refs-stile-2026-12-10.md):
+ * 1. Title, then a photo that opens to the full width while scrolling; on it the sub-menu, the
+ *    seven styles as the quiet buttons of /geraete (Christian Beer, 3 and 5 Dec 2026).
+ * 2. The seven styles: their texts scroll past one photo panel that stays and cross-fades.
+ * 3. The reference kitchens built in these styles: a list to filter by style, the photo beside
+ *    the pointer.
+ * 4. The page's sentence on dark ground, the questions and the page end.
+ * Everything comes from the hub, the styles' entries and the references.
  */
 export default function StileHub({
   hub,
@@ -52,119 +56,99 @@ export default function StileHub({
   const copy = COPY[hub.locale === "en" ? "en" : "de"];
   const depth = pageDepth(path);
   const used = new Set<string>();
-  const unused = (src?: string) => Boolean(src && !used.has(photoKey(src)));
+  const take = (candidates: (string | undefined)[]) => {
+    const photo = candidates.find((src) => src && !used.has(photoKey(src))) || candidates.find(Boolean) || "";
+    if (photo) used.add(photoKey(photo));
+    return photo;
+  };
+  const kitchenOf = (photo: string) => {
+    const project = projects.find((item) => photo && item.image && photoKey(item.image) === photoKey(photo));
+    return project ? { href: `/projekte/${project.slug}`, title: project.title } : undefined;
+  };
 
-  const styles = hub.branches.flatMap((branch) => {
-    if (!branch.href) {
-      return [];
-    }
+  const entries = hub.branches.flatMap((branch) => {
+    if (!branch.href) return [];
     const slug = branch.href.split("/").pop() ?? "";
     const topic = topics.find((item) => item.slug === slug);
     // The entry's own texts, only when they are written in the page's language.
     const own = topic && (!topic.contentLocale || topic.contentLocale === hub.locale) ? topic : undefined;
-    // No photo twice on the page: each style takes the first of its photos that is still free.
-    const photo =
-      [branch.cover, branch.image, topic?.blocks?.head?.photo?.src].find(unused) || branch.cover || branch.image || "";
-    if (photo) {
-      used.add(photoKey(photo));
-    }
-    // The kitchen the photo shows, if it is one of the references.
-    const source = projects.find((project) => photo && photoKey(project.image) === photoKey(photo));
-    const kitchens = projects
-      .filter((project) => project.image && project !== source && project.topics.some((item) => item.slug === slug))
-      .slice(0, 3);
-    return [
-      {
-        slug,
-        href: branch.href,
-        branch,
-        photo,
-        source,
-        kitchens,
-        statement: own?.blocks?.statement?.text,
-        facts: own?.blocks?.facts?.rows ?? [],
-      },
-    ];
+    const tagged = projects.filter((project) => project.image && project.topics.some((item) => item.slug === slug));
+    return [{ slug, href: branch.href, branch, topic, own, tagged }];
   });
 
-  // Kitchens the chapters show already; the references row below brings others.
-  const shownKitchens = new Set(styles.flatMap((style) => style.kitchens.map((kitchen) => `/projekte/${kitchen.slug}`)));
+  // Each style has two photos: one for the hero, another for its place in the list of styles.
+  // No photo twice on the page.
+  const heroStyles = entries.map((entry) => {
+    const photo = take([entry.branch.cover, entry.branch.image, entry.topic?.blocks?.head?.photo?.src]);
+    return { href: entry.href, title: entry.branch.title, photo, alt: entry.branch.alt || entry.branch.title, kitchen: kitchenOf(photo) };
+  });
+  const revealStyles = entries.map((entry) => {
+    const photo = take([entry.topic?.blocks?.head?.photo?.src, entry.branch.image, entry.branch.cover, ...entry.tagged.map((item) => item.image)]);
+    return {
+      href: entry.href,
+      title: entry.branch.title,
+      text: entry.branch.text,
+      statement: entry.own?.blocks?.statement?.text,
+      facts: entry.own?.blocks?.facts?.rows ?? [],
+      photo,
+      alt: entry.branch.alt || entry.branch.title,
+      kitchen: kitchenOf(photo),
+      more: copy.open(entry.branch.title),
+    };
+  });
 
-  const photos = styles
-    .filter((style) => style.photo)
-    .map((style) => ({
-      id: style.slug,
-      title: style.branch.title,
-      image: { src: style.photo, alt: style.branch.alt || style.branch.title },
-      panel: (
-        <SchemePanel
-          title={style.branch.title}
-          href={style.href}
-          text={style.branch.text}
-          links={[
-            { href: style.href, label: copy.open(style.branch.title) },
-            ...style.kitchens.slice(0, 2).map((kitchen) => ({ href: `/projekte/${kitchen.slug}`, label: kitchen.title, wide: true })),
-          ]}
-          noteWide
-          note={
-            style.source ? (
-              <SchemeNoteLink href={`/projekte/${style.source.slug}`}>
-                {copy.kitchen}: {style.source.title}
-              </SchemeNoteLink>
-            ) : null
-          }
-        />
-      ),
-    }));
+  // The reference kitchens built in these styles, each once, with the styles it belongs to.
+  const kitchens: StileKitchen[] = [];
+  for (const entry of entries) {
+    for (const project of entry.tagged) {
+      const href = `/projekte/${project.slug}`;
+      const known = kitchens.find((item) => item.href === href);
+      if (known) {
+        known.styles.push(entry.href);
+      } else {
+        kitchens.push({ href, title: project.title, place: project.place, image: project.image, srcSet: project.srcSet, styles: [entry.href] });
+      }
+    }
+  }
+
+  const crumbs = hub.crumbs?.length ? hub.crumbs : [{ href: hub.parentHref ?? "/kuechen", label: hub.parentLabel ?? "" }];
 
   return (
     <main className="bg-paper text-ink">
       <CollectionJsonLd path={path} name={hub.title} description={hub.lede} items={hub.branches} locale={hub.locale} />
-      <div className={stileCss.strips}>
-        <OpeningPhotos photos={photos} label={hub.title} />
-      </div>
 
-      <SchemeHead
-        id="stile-hero"
-        title={hub.emphasis ? `${hub.title} ${hub.emphasis}` : hub.title}
-        lede={hub.lede}
-        cta={{ href: hub.ctaHref, label: hub.ctaLabel }}
-        locale={hub.locale}
-        crumbs={{ items: hub.crumbs?.length ? hub.crumbs : [{ href: hub.parentHref ?? "/kuechen", label: hub.parentLabel ?? "" }], current: hub.title }}
+      {/* 1. Title and the photo that opens, with the sub-menu on it. */}
+      <section aria-labelledby="stile-hero">
+        <div className="px-5 pt-8 pb-10 sm:px-8 lg:px-gutter lg:pt-12 lg:pb-14">
+          <Breadcrumbs items={crumbs} current={hub.title} locale={hub.locale} tone="ink" />
+          <div className="mt-6 grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-8">
+            <h1 id="stile-hero" className="t-display lg:col-span-7">
+              {hub.emphasis ? `${hub.title} ${hub.emphasis}` : hub.title}
+            </h1>
+            <div className="lg:col-span-5">
+              {hub.lede ? <p className="t-lede text-muted">{hub.lede}</p> : null}
+              <CtaPair href={hub.ctaHref} label={hub.ctaLabel} locale={hub.locale} className="mt-7" />
+            </div>
+          </div>
+        </div>
+        <StileHero styles={heroStyles} kitchenLabel={copy.kitchen} />
+      </section>
+
+      {/* 2. The seven styles. */}
+      <section className="mt-16 lg:mt-24" aria-label={hub.title}>
+        <StileReveal styles={revealStyles} kitchenLabel={copy.kitchen} />
+      </section>
+
+      {/* 3. The reference kitchens. */}
+      <StileReferences
+        title={copy.houses}
+        kitchens={kitchens}
+        styles={entries.map((entry) => ({ href: entry.href, title: entry.branch.title }))}
+        all={copy.all}
+        more={{ href: "/projekte", label: copy.allProjects }}
       />
 
-      <ChapterStack>
-        {styles.map((style, index) => (
-          <StileChapter
-            key={style.href}
-            index={index}
-            title={style.branch.title}
-            href={style.href}
-            photo={style.photo}
-            alt={style.branch.alt || style.branch.title}
-            photoKitchen={style.source ? { href: `/projekte/${style.source.slug}`, title: style.source.title } : undefined}
-            text={style.branch.text}
-            statement={style.statement}
-            facts={style.facts}
-            kitchens={style.kitchens.map((kitchen) => ({
-              href: `/projekte/${kitchen.slug}`,
-              title: kitchen.title,
-              place: kitchen.place,
-              image: kitchen.image,
-              srcSet: kitchen.srcSet,
-            }))}
-            kitchensTitle={copy.houses}
-            kitchenLabel={copy.kitchen}
-            more={copy.open(style.branch.title)}
-            flip={index % 2 === 1}
-            first={index === 0}
-          />
-        ))}
-      </ChapterStack>
-
-      <HouseLine houses={hub.houses.filter((house) => !shownKitchens.has(house.href))} title={copy.houses} more={{ href: "/projekte", label: copy.allProjects }} />
-
-      {/* After the bright chapters a dark band: the page's sentence, and the way to every reference. */}
+      {/* 4. The page's sentence on dark ground, the questions, the page end. */}
       {hub.statement ? (
         <section className="bg-nacht px-5 py-16 text-paper sm:px-8 lg:px-gutter lg:py-28">
           <div className="grid gap-x-12 gap-y-8 lg:grid-cols-12 lg:items-end">
