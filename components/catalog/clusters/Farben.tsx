@@ -14,6 +14,10 @@ import type { ClusterHouse, ClusterSwatch, PresentedCluster } from "@/lib/collec
 import type { PresentedTopic } from "@/lib/collection-topics";
 import TopicReading from "@/components/catalog/clusters/TopicReading";
 import { PageGuide, PageQuestions } from "@/components/catalog/PageDepth";
+import FarbenStudie, { type FarbenKapitel } from "@/components/catalog/clusters/FarbenStudie";
+
+/** The study opens on the start page's colours: Weiß, Schwarz, then Grau (where Greige leads). */
+const STUDY_ORDER = ["weiss", "schwarz", "grau"];
 
 function isLight(hex: string) {
   const raw = hex.replace("#", "");
@@ -77,6 +81,20 @@ export function FarbenOverview({
       };
     });
 
+  const rank = (slug: string) => (STUDY_ORDER.includes(slug) ? STUDY_ORDER.indexOf(slug) : STUDY_ORDER.length);
+  const chapters: FarbenKapitel[] = [...colours]
+    .sort((first, second) => rank(first.slug) - rank(second.slug))
+    .map((colour) => ({
+      slug: colour.slug,
+      name: colour.name,
+      hex: colour.hex,
+      href: colour.href,
+      image: colour.image,
+      text: colour.reading || colour.intro,
+      count: colour.count,
+      kitchens: colour.houses.map((house) => ({ href: house.href, title: house.title, image: house.image, srcSet: house.srcSet })),
+    }));
+
   return (
     <main className="bg-paper text-ink">
       <CollectionJsonLd path={path} name={hub.title} description={hub.lede} items={hub.branches} locale={hub.locale} />
@@ -91,10 +109,13 @@ export function FarbenOverview({
         crumbs={{ items: hub.crumbs?.length ? hub.crumbs : [{ href: hub.parentHref ?? "/kuechen", label: hub.parentLabel ?? "" }], current: hub.title }}
       />
 
-      {/* All colours with their reading text at once. */}
-      <section className="border-t border-line px-5 py-14 sm:px-8 lg:px-gutter lg:py-24" aria-labelledby={hub.statement ? "farben-lesen" : undefined}>
-        {hub.statement ? (
-          <div className="mb-12 grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-16">
+      {/* The colours one by one: the photo and the page's tone follow the colour being read. */}
+      <FarbenStudie chapters={chapters} locale={hub.locale} />
+
+      {/* BEER's word on choosing a colour, after the colours themselves. */}
+      {hub.statement ? (
+        <section className="border-t border-line px-5 py-20 sm:px-8 lg:px-gutter lg:py-28" aria-labelledby="farben-lesen">
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-16">
             <h2 id="farben-lesen" className="t-section max-w-3xl lg:col-span-8">
               {hub.statement}
             </h2>
@@ -102,27 +123,8 @@ export function FarbenOverview({
               <p className="max-w-sm font-sans text-[16px] leading-relaxed text-muted lg:col-span-4">{hub.statementNote}</p>
             ) : null}
           </div>
-        ) : null}
-        <ul className="border-t border-line">
-          {colours.map((colour) => (
-            <li key={colour.slug} className="grid gap-4 border-b border-line py-8 lg:grid-cols-12 lg:gap-16">
-              <h3 className="t-feature flex items-center gap-4 self-start hyphens-none lg:col-span-4">
-                <span aria-hidden className="size-6 shrink-0 rounded-full border border-ink/20" style={{ backgroundColor: colour.hex }} />
-                {colour.name}
-              </h3>
-              <div className="lg:col-span-8">
-                <p className="max-w-2xl font-sans text-[17px] leading-[1.7] text-ink/85">{colour.reading || colour.intro}</p>
-                <LocaleLink
-                  href={colour.href}
-                  className="mt-4 inline-block font-sans text-[15px] underline decoration-current/40 underline-offset-[5px] hover:decoration-current"
-                >
-                  {view(colour.name)}
-                </LocaleLink>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+        </section>
+      ) : null}
       <PageEnd
         closing={false}
         title={hub.closeTitle}

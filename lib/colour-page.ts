@@ -32,10 +32,11 @@ export function isLightColour(hex: string) {
 }
 
 /**
- * The colours of the overview, each with the texts of its own CMS entry and three kitchens built
- * in it. A kitchen is shown under one colour only, and never the kitchen of the colour's own photo.
+ * The colours of the overview, each with the texts of its own CMS entry and up to `perColour`
+ * kitchens built in it. A kitchen is shown under one colour only, and never the kitchen of the
+ * colour's own photo.
  */
-export function colourEntries(hub: PresentedCluster, topics: KitchenTopic[], projects: Project[]): ColourEntry[] {
+export function colourEntries(hub: PresentedCluster, topics: KitchenTopic[], projects: Project[], perColour = 8): ColourEntry[] {
   const used = new Set<string>();
   return hub.branches.flatMap((branch) => {
     const slug = branch.href?.split("/").pop() ?? "";
@@ -46,7 +47,7 @@ export function colourEntries(hub: PresentedCluster, topics: KitchenTopic[], pro
     }
     const built = projects.filter((project) => project.image && project.topics.some((item) => item.slug === slug));
     const fresh = built.filter((project) => photoKey(project.image) !== photoKey(image) && !used.has(project.slug));
-    const picked = [...fresh, ...built.filter((project) => !fresh.includes(project))].slice(0, 3);
+    const picked = [...fresh, ...built.filter((project) => !fresh.includes(project))].slice(0, perColour);
     for (const project of picked) used.add(project.slug);
     const reading =
       (topic.lesetext ?? "")
