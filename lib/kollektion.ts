@@ -23,6 +23,8 @@ export type KollektionEntry = {
   /** "Kollektion Pro" / "Collection Pro": the page title and the pill on reference cards. */
   title: string;
   line: string;
+  /** The line from the CMS only ("Unsere Manufaktur-Kollektion"); empty where the CMS has none. */
+  zeile: string;
   text: string;
   /** One sentence from BEER's reference page design ("Eigene Lösungen, entwickelt nur für Ihr Projekt."). */
   short: string;
@@ -61,6 +63,7 @@ export async function fetchKollektionen(locale: Locale, projects: Project[]): Pr
       title: `${word} ${strip.name}`,
       // The CMS line first; Pure and Premium have none there, BEER's design names one for each.
       line: en ? (coded?.line.en ?? "") : strip.line || coded?.line.de || "",
+      zeile: en ? "" : strip.line,
       text: en ? (coded?.text.en ?? "") : strip.text,
       short: coded?.short[en ? "en" : "de"] ?? "",
       design: coded?.text[en ? "en" : "de"] ?? "",
