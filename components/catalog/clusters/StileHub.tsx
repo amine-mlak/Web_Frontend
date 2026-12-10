@@ -5,7 +5,7 @@ import Questions from "@/components/catalog/Questions";
 import { SchemeHead, SchemeNoteLink, SchemePanel } from "@/components/catalog/Scheme";
 import ChapterStack from "@/components/catalog/clusters/ChapterStack";
 import StileChapter from "@/components/catalog/clusters/StileChapter";
-import { StatementBand } from "@/components/catalog/collections/parts";
+import LocaleLink from "@/components/LocaleLink";
 import { HouseLine } from "@/components/catalog/clusters/parts";
 import type { KitchenTopic, Project } from "@/lib/catalog";
 import type { PresentedCluster } from "@/lib/collection-clusters";
@@ -161,7 +161,23 @@ export default function StileHub({
 
       <HouseLine houses={hub.houses.filter((house) => !shownKitchens.has(house.href))} title={copy.houses} more={{ href: "/projekte", label: copy.allProjects }} />
 
-      <StatementBand statement={hub.statement} note={hub.statementNote} />
+      {/* After the bright chapters a dark band: the page's sentence, and the way to every reference. */}
+      {hub.statement ? (
+        <section className="bg-nacht px-5 py-16 text-paper sm:px-8 lg:px-gutter lg:py-28">
+          <div className="grid gap-x-12 gap-y-8 lg:grid-cols-12 lg:items-end">
+            <p className="t-lead text-paper lg:col-span-7">{hub.statement}</p>
+            <div className="lg:col-span-4 lg:col-start-9">
+              {hub.statementNote ? <p className="max-w-md font-sans text-[16px] leading-relaxed text-paper/70">{hub.statementNote}</p> : null}
+              <LocaleLink
+                href="/projekte"
+                className="mt-6 inline-flex items-center gap-2 border-b border-messing pb-1 font-sans text-[15px] text-paper transition-colors hover:text-messing"
+              >
+                {copy.allProjects} <span aria-hidden="true">→</span>
+              </LocaleLink>
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <Questions slugs={depth?.questions} theme={depth?.theme ?? "stile"} title={hub.title} locale={hub.locale} limit={5} />
 

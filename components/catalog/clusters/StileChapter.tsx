@@ -119,9 +119,13 @@ export default function StileChapter({
         {kitchens.length ? (
           <div className="mt-8 max-w-lg">
             <p className="font-sans text-[14px] text-muted">{kitchensTitle}</p>
-            <ul className="mt-3 grid grid-cols-3 gap-3" onPointerLeave={() => setActive(-1)}>
+            {/* On phones a row to swipe through, from 1024px three in a row beside the photo. */}
+            <ul
+              className="-mx-5 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 [scrollbar-width:none] sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0"
+              onPointerLeave={() => setActive(-1)}
+            >
               {kitchens.map((kitchen, at) => (
-                <li key={kitchen.href}>
+                <li key={kitchen.href} className="w-[44%] shrink-0 snap-start sm:w-[30%] lg:w-auto">
                   <LocaleLink
                     href={kitchen.href}
                     onPointerEnter={() => setActive(at)}
