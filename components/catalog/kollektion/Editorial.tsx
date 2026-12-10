@@ -63,6 +63,8 @@ export function EditorialKapitel({
               ))}
             </div>
           ) : null}
+          {/* At least this much room between the links and the small photo. */}
+          {small ? <div className="hidden shrink-0 lg:block lg:h-16" aria-hidden /> : null}
           {small ? (
             <Frame
               src={small.src}

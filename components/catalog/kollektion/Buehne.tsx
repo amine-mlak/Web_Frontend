@@ -41,8 +41,9 @@ export default function Buehne({
   if (!current) return null;
 
   return (
-    <section className="bg-paper lg:h-[calc(100svh-var(--header-space))] lg:min-h-[40rem]" aria-label={label}>
-      <div className="grid h-full lg:grid-cols-12">
+    // At least one screen high; it grows when the text needs more room, so nothing spills over.
+    <section className="bg-paper lg:flex lg:min-h-[calc(100svh-var(--header-space))]" aria-label={label}>
+      <div className="grid w-full lg:grid-cols-12">
         <div className="flex min-w-0 flex-col px-5 pt-12 pb-10 sm:px-8 lg:col-span-5 lg:justify-center lg:px-gutter lg:py-12">
           {/* The names: a row of buttons on phones, a list on wide screens. */}
           <ul
@@ -64,7 +65,7 @@ export default function Buehne({
                       "cursor-pointer rounded-full border px-4 py-2 text-left font-sans text-[15px] whitespace-nowrap transition-colors duration-300 lg:rounded-none lg:border-0 lg:px-0 lg:whitespace-normal",
                       on ? "border-ink bg-ink text-paper lg:bg-transparent lg:text-ink" : "border-line text-ink lg:text-ink/30 lg:hover:text-ink/60",
                       big
-                        ? "lg:py-1 lg:font-serif lg:text-[clamp(64px,6.4vw,104px)] lg:leading-[1]"
+                        ? "lg:py-1 lg:font-serif lg:text-[clamp(56px,5.6vw,96px)] lg:leading-[1]"
                         : "lg:block lg:max-w-full lg:truncate lg:py-1.5 lg:font-serif lg:text-[22px] lg:leading-[1.25]",
                     )}
                   >
@@ -81,7 +82,7 @@ export default function Buehne({
           </div>
         </div>
 
-        <div className="photo-mood relative aspect-[4/3] overflow-hidden bg-nacht lg:col-span-7 lg:aspect-auto lg:h-full">
+        <div className="photo-mood relative aspect-[4/3] overflow-hidden bg-nacht lg:col-span-7 lg:aspect-auto">
           {items.map((item, index) => (
             <CmsImage
               key={item.id}
