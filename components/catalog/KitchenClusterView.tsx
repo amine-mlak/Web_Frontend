@@ -6,7 +6,6 @@ import StileHub from "@/components/catalog/clusters/StileHub";
 import type { KitchenCluster, KitchenTopic, Project, SitePage } from "@/lib/catalog";
 import { presentCluster } from "@/lib/collection-clusters";
 import { colourEntries } from "@/lib/colour-page";
-import type { ColourChoice } from "@/lib/home-colours";
 import type { Locale } from "@/lib/i18n";
 
 /** Every kitchen world (Farben, Stile, Formen, Inseln, Besondere) shares one overview layout. */
@@ -16,22 +15,19 @@ export default function KitchenClusterView({
   projects,
   locale,
   page,
-  colourChoices = [],
 }: {
   cluster: KitchenCluster;
   topics: KitchenTopic[];
   projects: Project[];
   locale: Locale;
   page?: SitePage | null;
-  /** Küchenfarben: the start page's four colour choices, which open the overview. */
-  colourChoices?: ColourChoice[];
 }) {
   const hub = presentCluster(cluster.slug, locale, topics, projects, page);
   const path = `/kuechen/${cluster.slug}`;
-  // The colours have their own overview: the start page's four choices as photo strips.
+  // The colours have their own overview: one page that takes the chosen colour.
   const colours = cluster.slug === "farben" ? colourEntries(hub, topics, projects) : [];
   if (colours.length > 1) {
-    return <FarbenOverview hub={hub} colours={colours} choices={colourChoices} path={path} />;
+    return <FarbenOverview hub={hub} colours={colours} path={path} />;
   }
   // The islands have an overview of their own: three chapters instead of three photo tiles.
   if (cluster.slug === "inseln") {
