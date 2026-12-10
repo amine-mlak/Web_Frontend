@@ -2,7 +2,6 @@ import CtaPair from "@/components/CtaPair";
 import LocaleLink from "@/components/LocaleLink";
 import CollectionJsonLd from "@/components/catalog/CollectionJsonLd";
 import { Frame } from "@/components/catalog/Frame";
-import PageEnd from "@/components/catalog/PageEnd";
 import Questions from "@/components/catalog/Questions";
 import { Breadcrumbs } from "@/components/catalog/clusters/parts";
 import css from "@/components/catalog/clusters/stile/stile.module.css";
@@ -88,12 +87,12 @@ export default function StileHub({
   });
 
   // 6. Reference kitchens, taken in turns from the styles, each once, with a photo not used above.
-  const homes: { href: string; title: string; place?: string; styles: string[]; photo: Photo }[] = [];
+  const homes: { href: string; title: string; place?: string; styles: string[]; photo: Photo; detail: Photo | null }[] = [];
   const longest = Math.max(0, ...entries.map((entry) => entry.tagged.length));
-  for (let at = 0; at < longest && homes.length < 6; at++) {
+  for (let at = 0; at < longest && homes.length < 4; at++) {
     for (const entry of entries) {
       const project = entry.tagged[at];
-      if (!project || homes.length >= 6) continue;
+      if (!project || homes.length >= 4) continue;
       const href = `/projekte/${project.slug}`;
       const known = homes.find((item) => item.href === href);
       if (known) {
@@ -101,12 +100,14 @@ export default function StileHub({
         continue;
       }
       const photo = take([project.image], project.title);
-      if (photo) homes.push({ href, title: project.title, place: project.place, styles: [entry.title], photo });
+      if (photo) {
+        const detail = take(project.gallery.map((frame) => frame.src), project.title);
+        homes.push({ href, title: project.title, place: project.place, styles: [entry.title], photo, detail });
+      }
     }
   }
 
   const crumbs = hub.crumbs?.length ? hub.crumbs : [{ href: hub.parentHref ?? "/kuechen", label: hub.parentLabel ?? "" }];
-  const close = take([hub.closeImage, hub.statementImage, hub.statementImageB], hub.closeTitle);
 
   return (
     <main className="bg-paper text-ink">
@@ -132,10 +133,10 @@ export default function StileHub({
       {/* 2. Intro and 3. the sub-menu under it. */}
       <section className="px-5 pt-14 pb-16 sm:px-8 lg:px-gutter lg:pt-24 lg:pb-28">
         <div className="lg:grid lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-7 lg:col-start-4">
+          <div className="lg:col-span-9 lg:col-start-2">
             <Breadcrumbs items={crumbs} current={hub.title} locale={hub.locale} tone="ink" />
             {hub.lede ? (
-              <p data-rise="" className="mt-8 font-serif text-[clamp(30px,3.4vw,52px)] leading-[1.12] font-medium text-ink">
+              <p data-rise="" className="mt-8 font-serif text-[clamp(30px,4vw,60px)] leading-[1.1] font-medium text-ink">
                 {hub.lede}
               </p>
             ) : null}
@@ -200,24 +201,33 @@ export default function StileHub({
               {copy.allProjects}
             </LocaleLink>
           </div>
-          <ul className="mt-14 space-y-20 lg:mt-20 lg:space-y-32">
+          {/* As SieMatic Homes: each kitchen a large photo and, beside it, a smaller second photo with
+              the name and its style under it; the sides swap from one kitchen to the next. */}
+          <ul className="mt-14 space-y-20 lg:mt-20 lg:space-y-36">
             {homes.map((home, index) => {
-              const layout = [
-                { photo: "lg:col-span-7", text: "lg:col-span-4 lg:col-start-9 lg:self-center", ratio: "aspect-[4/3]" },
-                { photo: "lg:col-span-5 lg:col-start-7 lg:row-start-1", text: "lg:col-span-4 lg:col-start-2 lg:row-start-1 lg:self-end", ratio: "aspect-[4/5]" },
-                { photo: "lg:col-span-9 lg:col-start-2", text: "lg:col-span-4 lg:col-start-2", ratio: "aspect-[16/9]" },
-              ][index % 3];
+              const flip = index % 2 === 1;
               return (
                 <li key={home.href}>
-                  <LocaleLink href={home.href} className="group grid gap-6 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-6">
-                    <Frame src={home.photo.src} alt={home.photo.alt} className={cn(layout.ratio, layout.photo)} sizes="(max-width: 1024px) 100vw, 60vw" drift />
-                    <span className={cn("block", layout.text)}>
-                      <span className="block font-serif text-[clamp(26px,2.4vw,38px)] leading-[1.1] font-medium text-ink group-hover:underline group-hover:decoration-1 group-hover:underline-offset-[6px]">
-                        {home.title}
-                      </span>
-                      <span className="mt-3 block font-sans text-[15px] text-muted">
-                        {home.styles.join(", ")}
-                        {home.place ? ` · ${home.place}` : ""}
+                  <LocaleLink href={home.href} className="group grid gap-6 lg:grid-cols-12 lg:gap-x-8">
+                    <Frame
+                      src={home.photo.src}
+                      alt={home.photo.alt}
+                      className={cn("aspect-[4/3] lg:col-span-7", flip && "lg:order-2 lg:col-start-6")}
+                      sizes="(max-width: 1024px) 100vw, 56vw"
+                      drift
+                    />
+                    <span className={cn("flex flex-col gap-6 lg:col-span-4", flip ? "lg:order-1 lg:col-start-1" : "lg:col-start-9", "lg:pt-[18%]")}>
+                      {home.detail ? (
+                        <Frame src={home.detail.src} alt={home.detail.alt} className="hidden aspect-[4/3] lg:block" sizes="28vw" drift />
+                      ) : null}
+                      <span className="block">
+                        <span className="block font-serif text-[clamp(26px,2.4vw,38px)] leading-[1.1] font-medium text-ink group-hover:underline group-hover:decoration-1 group-hover:underline-offset-[6px]">
+                          {home.title}
+                        </span>
+                        <span className="mt-3 block font-sans text-[16px] text-muted">
+                          {home.styles.join(", ")}
+                          {home.place ? ` · ${home.place}` : ""}
+                        </span>
                       </span>
                     </span>
                   </LocaleLink>
@@ -230,25 +240,35 @@ export default function StileHub({
 
       <Questions slugs={depth?.questions} theme={depth?.theme ?? "stile"} title={hub.title} locale={hub.locale} limit={5} />
 
-      {/* 8. Dark closing photo with the next step, then the page-end tiles. */}
-      <section className="relative isolate overflow-hidden bg-nacht text-paper">
-        {close ? <Frame src={close.src} alt="" className="absolute inset-0 -z-10" sizes="100vw" drift /> : null}
-        <span className={css.closeShade} aria-hidden />
-        <div className="relative px-5 py-24 sm:px-8 lg:px-gutter lg:py-40">
-          <h2 data-rise="" className="max-w-3xl font-serif text-[clamp(32px,3.8vw,58px)] leading-[1.1] font-medium text-paper">
-            {hub.closeTitle}
-          </h2>
-          {hub.closeText ? <p className="mt-6 max-w-xl font-sans text-[17px] leading-relaxed text-paper/85">{hub.closeText}</p> : null}
-          <CtaPair href={hub.ctaHref} label={hub.ctaLabel} locale={hub.locale} tone="image" className="mt-9" />
-        </div>
+      {/* 8. As SieMatic's Küchen ending: one dark band with the closing line and the buttons, then
+          large photo tiles to the related kitchen pages. */}
+      <section className="bg-nacht px-5 pt-20 pb-16 text-paper sm:px-8 lg:px-gutter lg:pt-28 lg:pb-24" aria-labelledby="stile-close">
+        <h2 id="stile-close" data-rise="" className="max-w-3xl font-serif text-[clamp(32px,3.8vw,58px)] leading-[1.1] font-medium text-paper">
+          {hub.closeTitle}
+        </h2>
+        {hub.closeText ? <p className="mt-6 max-w-xl font-sans text-[17px] leading-relaxed text-paper/80">{hub.closeText}</p> : null}
+        <CtaPair href={hub.ctaHref} label={hub.ctaLabel} locale={hub.locale} tone="image" className="mt-9" />
+        {hub.siblings.length ? (
+          <nav className="mt-16 lg:mt-20" aria-label={copy.worlds}>
+            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {hub.siblings
+                .filter((sibling) => sibling.image)
+                .slice(0, 4)
+                .map((sibling) => (
+                  <li key={sibling.href}>
+                    <LocaleLink href={sibling.href} className="group block">
+                      <Frame src={sibling.image} alt="" className="aspect-[4/5]" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
+                      <span className="mt-4 block font-serif text-[26px] leading-tight text-paper group-hover:underline group-hover:decoration-1 group-hover:underline-offset-[6px]">
+                        {sibling.title}
+                      </span>
+                      {sibling.text ? <span className="mt-1 block font-sans text-[15px] text-paper/70">{sibling.text}</span> : null}
+                    </LocaleLink>
+                  </li>
+                ))}
+            </ul>
+          </nav>
+        ) : null}
       </section>
-      <PageEnd
-        title={hub.closeTitle}
-        tiles={hub.siblings.map((sibling) => ({ href: sibling.href, title: sibling.title, text: sibling.text, image: sibling.image }))}
-        tilesTitle={copy.worlds}
-        locale={hub.locale}
-        closing={false}
-      />
     </main>
   );
 }

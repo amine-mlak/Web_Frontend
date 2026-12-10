@@ -11,7 +11,8 @@
 }
 @media (min-width: 1024px) {
   .opener {
-    height: max(30rem, calc(100svh - var(--header-space)));
+    /* As on SieMatic: the photos take most of the first screen, the intro shows under them. */
+    height: max(28rem, calc((100svh - var(--header-space)) * 0.82));
   }
   .openerRoom,
   .openerSide {
@@ -27,15 +28,4 @@
   z-index: 1;
   pointer-events: none;
   background: radial-gradient(ellipse at center, rgb(0 0 0 / 0.38), rgb(0 0 0 / 0.12) 70%);
-}
-
-/* Dark closing photo: white text on the left half stays readable. */
-.closeShade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(to right, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.4) 55%, rgb(0 0 0 / 0.2)),
-    linear-gradient(to top, rgb(0 0 0 / 0.35), rgb(0 0 0 / 0) 50%);
 }
